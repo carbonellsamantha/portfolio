@@ -1,0 +1,110 @@
+/* Shared page layout — used by index.html and work.html (Figma: page frames at 1440).
+   Requires tokens.css, theme.css, typography.css, components.css. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'Montserrat', sans-serif;
+  --content-width: var(--layout-content-width);
+  --text-measure: var(--layout-text-measure);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--font-size-15);
+  line-height: var(--line-height-175);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Layout ───────────────────────────────────────────────── */
+.container {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: 0 var(--space-8);
+}
+
+/* ── Hero (Figma: Hero) ───────────────────────────────────── */
+.hero {
+  padding: var(--space-8) 0 var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.hero-eyebrow {
+  font-size: var(--font-size-14);
+  font-family: var(--font-display);
+  color: var(--ink-soft);
+  line-height: var(--line-height-100);
+}
+.hero-eyebrow .purple { color: var(--purple); }
+.hero h1 {
+  font-family: var(--font-body);
+  font-size: clamp(2.2rem, 5vw, 3.25rem);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-115);
+  color: var(--ink);
+}
+/* Landing-page hero that holds the content below it (Work) */
+.hero-stacked { padding-bottom: var(--space-16); }
+
+/* ── Wave divider (Figma: Wave Divider) ───────────────────── */
+.wave-divider {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: 0 var(--space-8);
+  overflow: hidden;
+  line-height: 0;
+}
+.wave-divider img { display: block; width: 100%; height: auto; }
+
+/* ── Case studies ─────────────────────────────────────────── */
+.case-studies { padding: var(--space-16) 0; }
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  margin-bottom: var(--space-8);
+}
+.section-heading {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--ink);
+}
+.case-studies-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+/* ── Footer (Figma: Footer) ───────────────────────────────── */
+footer {
+  padding: var(--space-24) 0 var(--space-32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  text-align: center;
+}
+.footer-heading { color: var(--ink); }
+.footer-email {
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-regular);
+  color: var(--ink-soft);
+}
+.footer-email a { color: var(--purple); text-decoration: underline; text-underline-offset: 2px; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.hero h1 { animation: fadeUp 0.55s ease both; }
+
+@media (max-width: 768px) {
+  .case-studies-grid { grid-template-columns: 1fr; }
+}

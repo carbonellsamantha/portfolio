@@ -1,0 +1,16 @@
+/* Maps the legacy page variables to design tokens (css/tokens.css).
+   Light/dark switching comes from the tokens — no per-page dark blocks needed. */
+:root {
+  --purple:       var(--color-text-brand);
+  --purple-light: var(--color-bg-accent-subtle);
+  --pink:         var(--color-pink-300);
+  --ink:          var(--color-text-primary);
+  --ink-soft:     var(--color-text-secondary);
+  --bg:           var(--color-bg-page);
+  --border:       var(--color-border-default);
+  --green:        var(--color-bg-success);
+  --green-dark:   var(--color-bg-success-strong);
+  --bg-light:     var(--color-bg-subtle);
+  --bg-nav:       var(--color-bg-subtle);
+  --container-width: calc(var(--content-width) + 4rem); /* content width + 2rem side padding */
+}

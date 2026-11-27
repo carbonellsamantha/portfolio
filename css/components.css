@@ -1,0 +1,161 @@
+/* Shared components — Button + Nav (home + about)
+   Figma: "button" (Hierarchy × Bold text × State) and "Nav" (node 2003:17878). */
+
+/* ── Button — Figma: "button" ─────────────────────────────────
+   .btn-primary | .btn-secondary | .btn-tertiary ; bold label: .btn-strong or aria-current
+   States: :hover, :active (pressed) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2-5);
+  min-height: 48px;
+  padding: var(--space-3) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-130);
+  color: var(--color-text-brand);
+}
+.btn-strong, .btn[aria-current] { font-weight: var(--font-weight-bold); }
+.btn:focus-visible { outline: 2px solid var(--color-border-brand); outline-offset: 2px; }
+
+.btn-primary { background: var(--color-bg-control); color: var(--color-text-on-brand); }
+.btn-primary:hover  { background: var(--color-bg-button-hover); }
+.btn-primary:active { background: var(--color-bg-button-pressed); }
+
+.btn-secondary { box-shadow: inset 0 0 0 1px var(--color-border-default); }
+.btn-secondary:hover  { box-shadow: inset 0 0 0 1px var(--color-border-brand); }
+.btn-secondary:active {
+  background: var(--color-bg-button-subtle-pressed);
+  color: var(--color-text-button-subtle-pressed);
+  box-shadow: inset 0 0 0 1px var(--color-border-brand);
+}
+
+.btn-tertiary:hover  { box-shadow: inset 0 0 0 1px var(--color-border-default); }
+.btn-tertiary:active { box-shadow: inset 0 0 0 1px var(--color-border-brand); }
+
+/* ── Nav — Figma: "Nav" (Shrink=False / Shrink=True) ───────────
+   Fixed to the top of every page. Large at the top (Shrink=False); js/nav.js adds .is-shrunk once the
+   page is scrolled (Shrink=True: smaller logo, subtle fill, bottom border + shadow).
+   Pages reserve the large nav's height with body padding-top, so nothing jumps when it shrinks. */
+body { padding-top: var(--nav-offset, var(--layout-nav-height)); }
+
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: transparent;
+  box-shadow: none;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.site-nav-inner {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: var(--space-16) var(--space-8) var(--space-4);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: padding 0.25s ease;
+}
+.site-nav .nav-logo {
+  display: block;
+  width: var(--layout-nav-logo);
+  height: var(--layout-nav-logo);
+  border-radius: var(--radius-md);
+  object-fit: contain;
+  transition: width 0.25s ease, height 0.25s ease;
+}
+.site-nav .nav-links { display: flex; gap: 0; align-items: center; }
+
+.site-nav.is-shrunk {
+  background: var(--color-bg-subtle);
+  box-shadow: 0 1px 0 var(--color-border-default), var(--shadow-nav);
+}
+.site-nav.is-shrunk .site-nav-inner { padding-top: var(--space-8); }
+.site-nav.is-shrunk .nav-logo {
+  width: var(--layout-nav-logo-shrunk);
+  height: var(--layout-nav-logo-shrunk);
+}
+
+@media (max-width: 640px) {
+  :root { --nav-offset: calc(var(--space-6) + 48px + var(--space-2)); }
+  .site-nav-inner { padding: var(--space-6) var(--space-4) var(--space-2); }
+  .site-nav.is-shrunk .site-nav-inner { padding-top: var(--space-3); }
+  .site-nav .nav-logo { width: 48px; height: 48px; }
+  .site-nav.is-shrunk .nav-logo { width: var(--layout-nav-logo-shrunk); height: var(--layout-nav-logo-shrunk); }
+  .site-nav .btn { padding-left: var(--space-2); padding-right: var(--space-2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav, .site-nav-inner, .site-nav .nav-logo { transition: none; }
+}
+
+/* Viewport frame — purple inset border around the browser window.
+   Mirrors the inside stroke (layout/frame-width, color/border/frame) on every Figma screen. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  border: var(--layout-frame-width) solid var(--color-border-frame);
+  pointer-events: none;
+  z-index: 2000;
+}
+@media (max-width: 768px) { body::before { border-width: calc(var(--layout-frame-width) / 2); } }
+
+/* ── Philosophy card (home) — Figma: "Philosophy Card" ───────── */
+.phil-card {
+  background: var(--color-bg-accent-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+.phil-card-category { color: var(--color-text-brand); }
+.phil-card-title    { color: var(--color-text-primary); }
+.phil-card-body     { color: var(--color-text-secondary); }
+
+/* ── Case card (home) — Figma: "Case Card" ───────────────────── */
+.case-card {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.case-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.case-card-thumb { width: 100%; aspect-ratio: 228 / 171; overflow: hidden; }
+.case-card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.case-card-thumb .thumb-placeholder {
+  width: 100%; height: 100%;
+  background: linear-gradient(37deg, var(--color-bg-media-start) 14.6%, var(--color-bg-media-end) 85.4%);
+}
+.case-card-label { padding: var(--space-4); display: flex; align-items: center; }
+.case-card-title { color: var(--color-text-primary); }
+
+/* ── Tag (Figma: Tag) ───────────────────────────────────────── */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  background: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-100);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
+}

@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Generate css/tokens.css and css/typography.css from design-system/tokens.json.
+tokens.json is the source of truth (Tokens Studio format). Run:  python3 design-system/build-tokens.py
+"""
+import json, re, os
+here = os.path.dirname(os.path.abspath(__file__))
+data = json.load(open(os.path.join(here, 'tokens.json')))
+REM = {15.2, 15.52, 18.4, 24, 26, 32}          # sizes the live site writes in rem
+WEIGHT = {'Regular': 400, 'Medium': 500, 'SemiBold': 600, 'Bold': 700, 'Black': 900}
+
+def flat(node, path=()):
+    if isinstance(node, dict) and 'value' in node and 'type' in node:
+        yield path, node
+    elif isinstance(node, dict):
+        for k, v in node.items():
+            yield from flat(v, path + (k,))
+
+def lookup(ref):
+    """Resolve '{a.b.c}' against all sets; returns the token dict."""
+    key = ref.strip('{}').split('.')
+    for s in ('primitives', 'typography'):
+        n = data[s]
+        try:
+            for k in key: n = n[k]
+            return n
+        except (KeyError, TypeError):
+            continue
+    raise KeyError(ref)
+
+def resolve(v):
+    while isinstance(v, str) and v.startswith('{'):
+        v = lookup(v)['value']
+    return v
+
+def name(path, prefix=''): return '--' + prefix + '-'.join(p.replace('.', '-').replace('_', '-') for p in path)
+def px(v): return v + 'px' if float(v) == int(float(v)) else v + 'px'
+def size_css(v):
+    f = float(v)
+    return ('%grem' % (f / 16)) if f in REM else ('%gpx' % f)
+
+prim = []
+def prim_value(t):
+    v, ty = t['value'], t['type']
+    if ty == 'borderRadius': return v if v.endswith('%') else v + 'px'
+    if ty == 'boxShadow': return '%spx %spx %spx %s' % (v['x'], v['y'], v['blur'], v['color']) if v['spread'] == '0' else '%spx %spx %spx %spx %s' % (v['x'], v['y'], v['blur'], v['spread'], v['color'])
+    if ty == 'sizing': return v if not v.isdigit() else v + 'px'
+    if ty == 'spacing':
+        if v.startswith('{'): return 'var(' + name(tuple(v.strip('{}').split('.'))) + ')'
+        return v + 'px' if int(v) in (2, 6, 10) else ('%grem' % (int(v) / 16))
+    return v
+for p, t in flat(data['primitives']): prim.append((name(p), prim_value(t)))
+
+def semantic(setname):
+    return [(name(p), 'var(' + name(tuple(t['value'].strip('{}').split('.'))) + ')') for p, t in flat(data[setname])]
+
+typo_vars = []
+for p, t in flat(data['typography']['fontFamilies']): typo_vars.append((name(p, 'font-family-'), "'%s', %s" % (t['value'], 'Georgia, serif' if p[0] == 'display' else 'sans-serif')))
+for p, t in flat(data['typography']['fontWeights']): typo_vars.append((name(p, 'font-weight-'), str(WEIGHT[t['value']])))
+for p, t in flat(data['typography']['fontSizes']): typo_vars.append((name(p, 'font-size-'), size_css(t['value'])))
+for p, t in flat(data['typography']['lineHeights']): typo_vars.append((name(p, 'line-height-'), t['value']))
+
+def block(rows, indent='  '): return '\n'.join('%s%s: %s;' % (indent, k, v) for k, v in rows)
+light, dark = semantic('semantic/light'), semantic('semantic/dark')
+dark_changed = [r for r in dark if r not in light]
+
+css = '/* GENERATED from design-system/tokens.json. Do not edit by hand; run design-system/build-tokens.py */\n'
+css += ':root {\n  /* Primitives */\n' + block(prim) + '\n\n  /* Semantic: light (default) */\n' + block(light) + '\n\n  /* Typography */\n' + block(typo_vars) + '\n}\n\n'
+css += '/* Semantic: dark. Only tokens whose value differs from light are listed. */\n@media (prefers-color-scheme: dark) {\n  :root {\n' + block(dark_changed, '    ') + '\n  }\n}\n'
+open(os.path.join(here, '..', 'css', 'tokens.css'), 'w').write(css)
+
+ty = '/* GENERATED from design-system/tokens.json. Do not edit by hand. */\n'
+for p, t in flat(data['typography']['text']):
+    v = t['value']; fam = v['fontFamily'].strip('{}').split('.')[1]
+    wt = v['fontWeight'].strip('{}').split('.')[1]; sz = v['fontSize'].strip('{}').split('.')[1]; lh = v['lineHeight'].strip('{}').split('.')[1]
+    m = re.search(r'font-size (clamp\(.*\))', t.get('description', ''))
+    size = m.group(1) if m else 'var(--font-size-%s)' % sz.replace('_', '-')
+    ty += '.text-%s {\n  font-family: var(--font-family-%s);\n  font-weight: var(--font-weight-%s);\n  font-size: %s;\n  line-height: var(--line-height-%s);\n}\n' % (p[0], fam, wt, size, lh)
+open(os.path.join(here, '..', 'css', 'typography.css'), 'w').write(ty)
+print('tokens.css: %d primitives, %d semantic (%d differ in dark), %d type vars; typography.css: %d classes' % (len(prim), len(light), len(dark_changed), len(typo_vars), ty.count('{')))

@@ -9,313 +9,62 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="images/S-logomark-nobg.png" />
   <link rel="apple-touch-icon" href="images/S-logomark-nobg.png" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/typography.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/page.css" />
   <style>
-    /* ── Reset & Variables ─────────────────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --purple:       #723b7d;
-      --purple-light: #f7f3f7;
-      --ink:          #1A1A1A;
-      --ink-soft:     #444;
-      --ink-muted:    #777;
-      --bg:           #FFFFFF;
-      --border:       #c8c8c8;
-
-      --font-display: 'Playfair Display', Georgia, serif;
-      --font-body:    'Montserrat', sans-serif;
-
-      --content-width: 1024px;
-      --text-measure: 65ch;
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: var(--font-body);
-      font-size: 15px;
-      line-height: 1.75;
-      color: var(--ink);
-      background: var(--bg);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ── Layout ────────────────────────────────────────────────── */
-    .container {
-      max-width: var(--content-width);
-      margin: 0 auto;
-      padding: 0 2rem;
-    }
-
-    /* ── Nav ───────────────────────────────────────────────────── */
-    nav {
-      padding: 1rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      max-width: var(--content-width);
-      margin: 0 auto;
-      padding-top: 64px;
-    }
-
-    .nav-logo {
-      width: 80px;
-      height: 80px;
-      object-fit: contain;
-    }
-
-    .nav-link {
-      font-family: var(--font-body);
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--purple);
-      text-decoration: underline;
-      margin-left: 2rem;
-    }
-    .nav-link:hover { opacity: 0.75; }
-    .nav-resume {
-      font-family: var(--font-body);
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--purple);
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-
-    .nav-resume:hover { opacity: 0.75; }
-
-    /* ── Hero ──────────────────────────────────────────────────── */
-    .hero {
-      padding: 2rem 0 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .hero-eyebrow {
-      font-size: 14px;
-      font-family: var(--font-display);
-      color: var(--ink-soft);
-      line-height: 1;
-    }
-
-    .hero-eyebrow .purple { color: var(--purple); }
-
-    .hero h1 {
-      font-family: var(--font-body);
-      font-size: clamp(2.2rem, 5vw, 3.25rem);
-      font-weight: 700;
-      line-height: 1.15;
-      color: var(--ink);
-    }
-
+    /* Page-specific styles. Shared layout lives in css/page.css. */
     .hero-mission {
       font-family: var(--font-display);
       font-size: clamp(1.1rem, 2vw, 1.375rem);
-      font-weight: 600;
-      line-height: 1.7;
+      font-weight: var(--font-weight-semibold);
+      line-height: var(--line-height-170);
       color: var(--ink);
       max-width: var(--text-measure);
     }
 
     .hero-sub {
-      font-size: 14px;
+      font-size: var(--font-size-14);
       font-family: var(--font-body);
-      font-weight: 400;
-      line-height: 1.75;
+      font-weight: var(--font-weight-regular);
+      line-height: var(--line-height-175);
       color: var(--ink-soft);
       max-width: var(--text-measure);
     }
 
     /* ── Philosophy Cards ──────────────────────────────────────── */
-    .philosophy {
-      padding: 0 0 4rem;
-    }
-
+    .philosophy { padding: 0 0 var(--space-16); }
     .philosophy-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 1rem;
+      gap: var(--space-4);
     }
-
-    .phil-card {
-      background: var(--purple-light);
-      border-radius: 8px;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .phil-card-category {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 10px;
-      color: var(--purple);
-      line-height: 1;
-    }
-
-    .phil-card-title {
-      font-family: var(--font-body);
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.3;
-    }
-
-    .phil-card-body {
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 1.65;
-      color: var(--ink-soft);
-    }
-
-    /* ── Wave Divider ──────────────────────────────────────────── */
-    .wave-divider {
-      max-width: var(--content-width);
-      margin: 0 auto;
-      padding: 0 2rem;
-      overflow: hidden;
-      line-height: 0;
-    }
-
-    .wave-divider img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-
-    /* ── Case Studies ──────────────────────────────────────────── */
-    .case-studies {
-      padding: 4rem 0;
-    }
-
-    .section-heading {
-      font-family: var(--font-display);
-      font-size: 1.625rem;
-      font-weight: 700;
-      color: var(--ink);
-      margin-bottom: 1.25rem;
-    }
-
-    .case-studies-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
-    }
-
-    .case-card {
-      text-decoration: none;
-      color: inherit;
-      display: flex;
-      flex-direction: column;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 4px 4px rgba(0,0,0,0.16);
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-
-    .case-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-    }
-
-    .case-card-thumb {
-      width: 100%;
-      aspect-ratio: 228 / 171;
-      overflow: hidden;
-    }
-
-    .case-card-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .case-card-thumb .thumb-placeholder {
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(37deg, #1a5c3a 14.6%, #2d7a50 85.4%);
-    }
-
-    .case-card-label {
-      padding: 1rem;
-      display: flex;
-      align-items: center;
-    }
-
-    .case-card-title {
-      font-family: var(--font-body);
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.3;
-    }
-
-    /* ── Footer ────────────────────────────────────────────────── */
-    footer {
-      padding: 4rem 0 8rem;
-    }
-
-    .footer-email {
-      font-size: 14px;
-      font-weight: 400;
-      color: var(--ink-soft);
-    }
-
-    .footer-email a {
-      color: var(--purple);
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-
-    /* ── Animations ────────────────────────────────────────────── */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .hero h1      { animation: fadeUp 0.55s ease both; }
     .hero-mission { animation: fadeUp 0.55s ease 0.1s both; }
     .hero-sub     { animation: fadeUp 0.55s ease 0.2s both; }
-    .philosophy   { animation: fadeUp 0.55s ease 0.25s both; }
+    .philosophy { animation: fadeUp 0.55s ease 0.25s both; }
 
-    /* ── Responsive ────────────────────────────────────────────── */
     @media (max-width: 768px) {
-      .philosophy-grid   { grid-template-columns: 1fr 1fr; }
-      .case-studies-grid { grid-template-columns: 1fr; }
+      .philosophy-grid { grid-template-columns: 1fr 1fr; }
     }
-
     @media (max-width: 480px) {
-      .philosophy-grid   { grid-template-columns: 1fr; }
-    }
-    /* ── Dark Mode ─────────────────────────────────────────────── */
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --purple:       #a673b4;
-        --purple-light: #1e1828;
-        --ink:          #f0f0f0;
-        --ink-soft:     #aaa;
-        --ink-muted:    #666;
-        --bg:           #0f0f0f;
-        --border:       #333;
-      }
-      body { background: var(--bg); }
-      .case-card { background: #1a1a1a; }
+      .philosophy-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
   <!-- Nav -->
-  <nav>
-    <a href="index.html"><img src="images/S-logomark-nobg.png" class="nav-logo" alt="Smashley logo" /></a>
-    <div style="display:flex;gap:2rem;align-items:center;">
-      <a class="nav-link" href="about.html">About Me</a>
-      <a class="nav-resume" href="https://drive.google.com/file/d/1CLvbRAupjjdPRGroU3NVHGh6mayMVma5/view" target="_blank" rel="noopener">Resume ➹</a>
+  <nav class="site-nav" aria-label="Main">
+    <div class="site-nav-inner">
+      <a href="index.html"><img src="images/S-logomark-nobg.png" class="nav-logo" alt="Smashley logo" /></a>
+      <div class="nav-links">
+        <a class="btn btn-tertiary" href="index.html" aria-current="page">Home</a>
+        <a class="btn btn-tertiary" href="work.html">Work</a>
+        <a class="btn btn-tertiary" href="about.html">About</a>
+        <a class="btn btn-tertiary" href="https://drive.google.com/file/d/1G9TrXLYH16OkREdlIOL3gDqtN0_CCx2w/view?usp=sharing" target="_blank" rel="noopener">Resume ➹</a>
+      </div>
     </div>
   </nav>
 
@@ -336,27 +85,27 @@
       <div class="philosophy-grid">
 
         <div class="phil-card">
-          <p class="phil-card-category">Craft</p>
-          <p class="phil-card-title">Beauty is function.</p>
-          <p class="phil-card-body">I believe in the Aesthetic-Usability Effect—design without beauty lacks emotion. I'm an artist at heart, and I design for how things feel, not just how they work.</p>
+          <p class="phil-card-category text-label-category">Craft</p>
+          <p class="phil-card-title text-title-card">Beauty is function.</p>
+          <p class="phil-card-body text-body-sm">I believe in the Aesthetic-Usability Effect—design without beauty lacks emotion. I'm an artist at heart, and I design for how things feel, not just how they work.</p>
         </div>
 
         <div class="phil-card">
-          <p class="phil-card-category">Execution</p>
-          <p class="phil-card-title">Release &amp; refine.</p>
-          <p class="phil-card-body">Traditional UX steps still have their place, but they can slow progress when overused—so be intentional about when to use them, explore options faster with AI.</p>
+          <p class="phil-card-category text-label-category">Execution</p>
+          <p class="phil-card-title text-title-card">Release &amp; refine.</p>
+          <p class="phil-card-body text-body-sm">Traditional UX steps still have their place, but they can slow progress when overused—so be intentional about when to use them, explore options faster with AI.</p>
         </div>
 
         <div class="phil-card">
-          <p class="phil-card-category">Team dynamics</p>
-          <p class="phil-card-title">Operations are key.</p>
-          <p class="phil-card-body">As AI makes it easier for anyone to ship products to users, operations matter more than ever—helping teams collaborate, stay aligned, make intentional decisions.</p>
+          <p class="phil-card-category text-label-category">Team dynamics</p>
+          <p class="phil-card-title text-title-card">Operations are key.</p>
+          <p class="phil-card-body text-body-sm">As AI makes it easier for anyone to ship products to users, operations matter more than ever—helping teams collaborate, stay aligned, make intentional decisions.</p>
         </div>
 
         <div class="phil-card">
-          <p class="phil-card-category">Mindset</p>
-          <p class="phil-card-title">Be curious &amp; adapt.</p>
-          <p class="phil-card-body">12 years in the industry, one thing is clear—just when you think you've figured it out, everything changes. Stay curious, keep learning, and adapt.</p>
+          <p class="phil-card-category text-label-category">Mindset</p>
+          <p class="phil-card-title text-title-card">Be curious &amp; adapt.</p>
+          <p class="phil-card-body text-body-sm">12 years in the industry, one thing is clear—just when you think you've figured it out, everything changes. Stay curious, keep learning, and adapt.</p>
         </div>
 
       </div>
@@ -373,7 +122,10 @@
 
     <!-- Case Studies -->
     <section class="case-studies" id="work">
-      <h2 class="section-heading">Case studies:</h2>
+      <div class="section-header">
+        <h2 class="section-heading">Case studies:</h2>
+        <a class="btn btn-secondary btn-strong" href="work.html">View all</a>
+      </div>
       <div class="case-studies-grid">
 
 
@@ -381,14 +133,14 @@
           <div class="case-card-thumb">
             <video src="images/CheckoutPromo.mov" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;" aria-label="Accelerated Checkout Promo"></video>
           </div>
-          <div class="case-card-label"><p class="case-card-title">Accelerated Checkout</p></div>
+          <div class="case-card-label"><p class="case-card-title text-title-card">Accelerated Checkout</p></div>
         </a>
 
         <a href="order-ahead-menu.html" class="case-card">
           <div class="case-card-thumb">
             <video src="images/OrderAheadMenuPromo.mov" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;" aria-label="Order Ahead Menu Promo"></video>
           </div>
-          <div class="case-card-label"><p class="case-card-title">Order Ahead Menu</p></div>
+          <div class="case-card-label"><p class="case-card-title text-title-card">Order Ahead Menu</p></div>
         </a>
 
 
@@ -397,14 +149,14 @@
           <div class="case-card-thumb">
             <video src="images/SizeConsolidationPromo.mp4" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;" aria-label="Product Size Consolidation Promo"></video>
           </div>
-          <div class="case-card-label"><p class="case-card-title">Product Size Consolidation</p></div>
+          <div class="case-card-label"><p class="case-card-title text-title-card">Product Size Consolidation</p></div>
         </a>
 
         <a href="ai-chat.html" class="case-card">
           <div class="case-card-thumb">
             <video src="images/AIChatPromo.mov" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;" aria-label="AI Chat Promo"></video>
           </div>
-          <div class="case-card-label"><p class="case-card-title">Customer Facing AI Chat</p></div>
+          <div class="case-card-label"><p class="case-card-title text-title-card">Customer Facing AI Chat</p></div>
         </a>
 
       </div>
@@ -419,9 +171,11 @@
 
   <div class="container">
     <footer>
-      <p class="footer-email">Reach me at <a href="mailto:carbonellsam@gmail.com" target="_blank" rel="noopener noreferrer">carbonellsam@gmail.com ➹</a></p>
+      <h2 class="footer-heading text-display-section">Let's build something meaningful.</h2>
+      <p class="footer-email">Reach me at <a href="mailto:hello@smashley.net" target="_blank" rel="noopener noreferrer">hello@smashley.net ➹</a></p>
     </footer>
   </div>
 
+  <script src="js/nav.js" defer></script>
 </body>
 </html>

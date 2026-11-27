@@ -53,9 +53,11 @@ Page content is 1026px wide (`layout/content-width`). `--container-width` = cont
 | `.carousel-counter` | Carousel Counter |
 | `.carousel-dot` (`.active`) | Carousel Dot (State) |
 | `.carousel-card` | Carousel Card |
+| `.clients` / `.clients-logos` / `.client-logo` (inline SVG sprite at top of `index.html`) | "Selected companies & clients" frame; logos bound to `color/text/primary`, plate to `color/bg/page` |
 | `body::before` viewport frame | screen stroke bound to `color/border/frame` + `layout/frame-width` |
 
 ## Known gaps
+- Client logos are monochrome (JB Hunt's yellow accent is not carried into code). To add a logo, add a `<symbol id="logo-name">` to the sprite and a matching `<svg class="client-logo"><use href="#logo-name"/></svg>`; marks must have no hardcoded fill so they follow `--color-text-primary`.
 - `layout/page-margin` (207px) is design-time only: it is the side margin at the 1440 frame; in code the content is centered at `--layout-content-width`.
 - Emoji and carousel icon strokes are not bound to variables. Thumbnail gradients use `color/bg/media-start` / `media-end` (`--color-bg-media-*`).
 

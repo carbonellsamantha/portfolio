@@ -149,6 +149,17 @@
     .cs-full-image img { width: 100%; height: auto; display: block; }
     .cs-full-image .placeholder { width: 100%; background: linear-gradient(37deg, var(--color-bg-media-start) 14.6%, var(--color-bg-media-end) 85.4%); border-radius: var(--radius-md); }
 
+
+    /* ── Inline figures & wide hero ──────────────────────────────── */
+    .cs-hero-image-wide { aspect-ratio: 1026 / 615; }
+    .cs-figure { margin: var(--space-4) 0 var(--space-6); }
+    .cs-figure img { width: 100%; height: auto; display: block; border-radius: var(--radius-md); }
+
+
+    /* ── Inline citations (superscript numbers link to sources) ──── */
+    .cs-finding-text .cs-cite { color: var(--color-text-brand); text-decoration: none; padding: 0 var(--space-0-5); font-weight: var(--font-weight-semibold); }
+    .cs-finding-text .cs-cite:hover, .cs-finding-text .cs-cite:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
+
     /* ── Solution cards ──────────────────────────────────────────── */
     .cs-solution-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); margin: var(--space-4) 0; }
 

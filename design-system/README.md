@@ -83,7 +83,9 @@ Keep the palette small — add a new primitive only when no existing step fits.
 - In code use `var(--space-*)` / `var(--spacing-*)`; no raw px/rem for padding, margin or gap.
 
 ## Pages
-`index.html` (Home), `work.html` (Work landing, linked from the nav and from "View all"), `about.html`, and the four case studies. Figma frames: Homepage, Work, About Me, Case Study.
+`index.html` (Home), `work.html` (Work landing, linked from the nav and from "View all"), `about.html`, and the five case studies (including `nuano.html`, listed first on Home and Work). Figma frames: Homepage, Work, About Me, Case Study, Case Study — Nuano.
+
+Nuano's temporary visuals are exported as small hand-built SVGs in `images/nuano/` (live text, Inter with system fallback). Replace them with final art by swapping the files or the `img` paths; the page markup doesn't change.
 
 ## Nav behavior
 Large nav (`layout/nav-height` 160, logo `layout/nav-logo` 80) at the top of the page; once scrolled more than 16px `js/nav.js` adds `.is-shrunk` (`layout/nav-mini-height` 96, logo `layout/nav-logo-shrunk` 32, `color/bg/subtle` fill, bottom border, `shadow/nav`). The nav is `position: fixed`; `body` reserves the large height, so the page never jumps. Every page (home, work, about, four case studies) includes the same markup + `js/nav.js`. Case-study pages mark Work with `aria-current="true"`.

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+      // Simple password protection (not secure for sensitive info)
+      (function() {
+        var password = "letmein"; // Change this to your desired password
+        var entered = sessionStorage.getItem("case_study_pw");
+        if (entered !== password) {
+          var input = prompt("This case study is password protected. Please enter the password:");
+          if (input !== password) {
+            document.body.innerHTML = "<div style='display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;font-size:1.5rem;color:#a00;'>Access denied.</div>";
+            throw new Error("Access denied");
+          } else {
+            sessionStorage.setItem("case_study_pw", password);
+          }
+        }
+      })();
+    </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuano — Smashley's Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="images/S-logomark-nobg.png" />
+  <link rel="apple-touch-icon" href="images/S-logomark-nobg.png" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/case-study.css" />
+  <link rel="stylesheet" href="css/carousel.css" />
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav class="site-nav" aria-label="Main">
+    <div class="site-nav-inner">
+      <a href="index.html"><img src="images/S-logomark-nobg.png" class="nav-logo" alt="Smashley logo" /></a>
+      <div class="nav-links">
+        <a class="btn btn-tertiary" href="index.html">Home</a>
+        <a class="btn btn-tertiary" href="work.html" aria-current="true">Work</a>
+        <a class="btn btn-tertiary" href="about.html">About</a>
+        <a class="btn btn-tertiary" href="https://drive.google.com/file/d/1G9TrXLYH16OkREdlIOL3gDqtN0_CCx2w/view?usp=sharing" target="_blank" rel="noopener">Resume ➹</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- Hero -->
+    <section class="cs-hero">
+      <h1>Nuano</h1>
+      <p class="cs-hero-intro">From market opportunity to functioning software in under three months: a listening-first Japanese learning product built through AI-assisted development.</p>
+      <div class="cs-hero-image cs-hero-image-wide">
+        <img src="images/nuano/nuano-hero.svg" width="1026" height="615" alt="Nuano app screens: home, listening review and answer reveal" />
+      </div>
+      <div class="cs-meta">
+        <div class="cs-meta-item">
+          <span class="cs-meta-icon">👤</span>
+          <div><p class="cs-meta-label">Project</p><p class="cs-meta-value">Independent</p></div>
+        </div>
+        <div class="cs-meta-item">
+          <span class="cs-meta-icon">📅</span>
+          <div><p class="cs-meta-label">Timeline</p><p class="cs-meta-value">3 months</p></div>
+        </div>
+        <div class="cs-meta-item">
+          <span class="cs-meta-icon">⏱️</span>
+          <div><p class="cs-meta-label">Year</p><p class="cs-meta-value">2026</p></div>
+        </div>
+        <div class="cs-meta-item">
+          <span class="cs-meta-icon">🎨</span>
+          <div><p class="cs-meta-label">Role</p><p class="cs-meta-value">Founder & Designer</p></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
+
+  <div class="container">
+    <section class="cs-section">
+      <div class="cs-section-title">
+        <div class="cs-section-icon">🎯</div>
+        <h2>Context &amp; Challenge</h2>
+      </div>
+      <div class="cs-inner">
+        <p class="cs-body">After 2+ years of studying Japanese, trying tons of studying apps, and paying for many subscriptions, I noticed that even as new products keep popping up, the old tried-and-true apps Anki and WaniKani remain the most recommended go-tos. Their staying power comes from something simple: spaced repetition. Both use SRS algorithms to schedule reviews, showing you a flashcard again right before you're about to forget it. They work, and they're amazing, but I was struggling with three major problems.</p>
+        <p class="cs-body"><strong>Words change meaning with context</strong>, so reviewing the same flashcard of a word inside the same example sentence teaches only a slice of its uses. Take "take": "I'll take this one, please" means choosing or accepting something, while "What's your take on that?" asks for an opinion. Knowing a word in one context doesn't mean understanding it in another, especially with unfamiliar grammar or sentence structure.<br><br><strong>Pure listening practice.</strong> Many apps pair audio with text, but research suggests learners, especially beginners, can rely too heavily on captions as a crutch, making their listening comprehension lag behind. During my trip to Japan, I noticed I knew words when written but couldn't catch them in conversation at natural speed.<br><br><strong>Unrealistic promises.</strong> The market is flooded with "fluent in 3 months" and "just 15 minutes a day" claims, and measuring myself against them made me feel like I was doing something wrong. People I met in real life who had reached fluency all told me those promises aren't real. Language learning is a journey, not a shortcut, and I wanted to build something with honest claims.</p>
+        <p class="cs-body">Those problems inspired me to make Nuano: a listening-first vocabulary experience built on FSRS, where every review brings a fresh, never-before-seen sentence, helping learners recognize and understand words across meanings, grammatical forms, speakers, and situations.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
+
+  <div class="container">
+    <section class="cs-section">
+      <div class="cs-section-title">
+        <div class="cs-section-icon">💡</div>
+        <h2>Research &amp; Discovery</h2>
+      </div>
+      <div class="cs-inner">
+        <figure class="cs-figure"><img src="images/nuano/nuano-research.svg" width="898" height="355" alt="Draft comparison: what established tools do well versus what I observed, and Nuano’s focus" /></figure>
+        <p class="cs-body">Before getting started, I wanted to verify through competitive research that no app like this already exists. I tested many more apps than I expected, and none covered the two gaps I saw in the market.<br><br>Bunpro, for example, claims to show vocabulary in changing sentence contexts and offers an audio-first setting. After a month of use, though, I found it isn't built around listening input, and I kept seeing the same example sentences repeated. Nuano's vision is a fresh, never-before-seen sentence every time you see a word's flashcard.<br><br>I also reviewed academic research to assess whether this context-based approach could improve learning. Although the evidence supported my theory, I was concerned that the added difficulty could discourage learners and affect motivation. I wanted to validate whether the learning benefits outweighed the additional effort.</p>
+        <div class="cs-findings">
+          <p class="cs-findings-title">Research-backed principles</p>
+          <div class="cs-finding-item">
+            <span class="cs-finding-num">➊</span>
+            <div class="cs-finding-text">
+              <strong>Contextual diversity supports word learning</strong>
+              <span>A 2026 meta-analysis of 20 studies found a significant positive effect of contextual diversity on word learning (d = 0.44).<a class="cs-cite" href="https://doi.org/10.1017/S0142716426100691" target="_blank" rel="noopener" aria-label="Source: Chen, Miller & Ke (2026)" title="Chen, Miller & Ke (2026)">¹</a></span>
+            </div>
+          </div>
+          <div class="cs-finding-item">
+            <span class="cs-finding-num">➋</span>
+            <div class="cs-finding-text">
+              <strong>Listening requires independent auditory recognition</strong>
+              <span>Research links listening proficiency to recognizing words without written cues, across speakers and in context. Caption reliance is also greater among lower-proficiency learners.<a class="cs-cite" href="https://doi.org/10.1017/S027226312300044X" target="_blank" rel="noopener" aria-label="Source: Saito et al. (2025)" title="Saito et al. (2025)">²</a> <a class="cs-cite" href="https://doi.org/10.3390/bs15040542" target="_blank" rel="noopener" aria-label="Source: Listen or Read? (2025)" title="Listen or Read? (2025)">³</a></span>
+            </div>
+          </div>
+        </div>
+        <p class="cs-body">These findings informed four dimensions of vocabulary mastery: meaning, form, sound and usage.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
+
+  <div class="container">
+    <section class="cs-section">
+      <div class="cs-section-title">
+        <div class="cs-section-icon">✨</div>
+        <h2>Solution</h2>
+      </div>
+      <div class="cs-inner">
+        <p class="cs-body">Nuano builds on FSRS rather than replacing it. Its core learning experience combines contextual vocabulary practice with dedicated listening, adapting the content to individual knowledge gaps.</p>
+        <figure class="cs-figure"><img src="images/nuano/nuano-solution.svg" width="898" height="650" alt="Listening-first review: hear the sentence, reveal and rate, track each meaning" /></figure>
+        <div class="cs-solution-grid">
+          <div class="cs-solution-card green-light">
+            <div>
+              <p class="cs-solution-card-title">➊ Contextual Vocabulary Practice</p>
+              <p class="cs-solution-card-desc">Practice familiar words through varied meanings, grammatical forms and natural sentences, with complexity tailored to the learner.</p>
+            </div>
+            <div class="cs-solution-card-meta">
+              <div><span class="cs-solution-meta-label">Insight</span><span class="cs-solution-meta-value">Knowing a word in one situation does not guarantee understanding it in another.</span></div>
+              <div><span class="cs-solution-meta-label">Product Goal</span><span class="cs-solution-meta-value">Differentiate through adaptive contextual practice</span></div>
+              <div><span class="cs-solution-meta-label">Learner Goal</span><span class="cs-solution-meta-value">Understand vocabulary beyond memorized examples</span></div>
+            </div>
+          </div>
+          <div class="cs-solution-card green-dark">
+            <div>
+              <p class="cs-solution-card-title">➋ Listening-first Practice</p>
+              <p class="cs-solution-card-desc">Present spoken sentences before revealing written text, using varied character voices to encourage independent auditory comprehension.</p>
+            </div>
+            <div class="cs-solution-card-meta">
+              <div><span class="cs-solution-meta-label">Product Goal</span><span class="cs-solution-meta-value">Create a dedicated listening experience</span></div>
+              <div><span class="cs-solution-meta-label">Learner Goal</span><span class="cs-solution-meta-value">Recognize familiar words in spoken language</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
+
+  <div class="container">
+    <section class="cs-section">
+      <div class="cs-section-title">
+        <div class="cs-section-icon">🧭</div>
+        <h2>Defining the Roadmap &amp; MVP</h2>
+      </div>
+      <div class="cs-inner">
+        <p class="cs-body">For the first time, I took direct responsibility for work I had previously supported alongside product managers: defining the product roadmap, deciding what belonged in the MVP and choosing which capabilities to defer.</p>
+        <p class="cs-body">I centered the initial scope on contextual vocabulary practice and listening comprehension. The challenge was to rein in my broader vision and focus on a core product for beta launch.<br><br>Originally, I envisioned letting learners choose their focus: listening and reading as input skills, or speaking as an output skill that requires actively producing the target vocabulary. I deferred reading-focused and speaking-focused practice to concentrate the MVP on listening, rather than spreading development across three learning modes before validating the core experience.</p>
+        <figure class="cs-figure"><img src="images/nuano/nuano-mvp.svg" width="898" height="220" alt="Three learning modes, one MVP: listening in scope, reading and speaking deferred" /></figure>
+      </div>
+    </section>
+  </div>
+
+  <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
+
+  <div class="container">
+    <section class="cs-section">
+      <div class="cs-section-title">
+        <div class="cs-section-icon">🔑</div>
+        <h2>Key Design Decisions</h2>
+      </div>
+      <div class="cs-inner">
+        <div class="carousel" data-carousel>
+          <script type="application/json" data-carousel-slides>
+[
+  {
+    "title": "Tracking mastery at the meaning and form level",
+    "text": "Traditional word-level scheduling can obscure what a learner actually knows. A learner may understand one meaning of a word but struggle with another, or recognize its dictionary form but not its conjugations. I designed Nuano’s FSRS-based learning model to track meanings and grammatical forms independently, so review scheduling can target specific knowledge gaps.",
+    "img": "images/nuano/nuano-fsrs.svg",
+    "alt": "Illustration: one word with separate mastery states for each meaning and form"
+  },
+  {
+    "title": "From word-owned sentences to a reusable sentence pool",
+    "text": "Initially, sentences were assigned directly to individual vocabulary words. As Nuano grew, this created unnecessary duplication and data bloat. I redesigned the architecture around a shared sentence pool, allowing the app to retrieve sentences by target word, meaning and grammatical form. Because a sentence contains multiple words, the same content can support multiple learning experiences without being duplicated.",
+    "img": "images/nuano/nuano-ownership.svg",
+    "alt": "Before and after: sentences tied to one word versus a shared, reusable sentence pool"
+  },
+  {
+    "title": "Designing beyond the interface",
+    "text": "Providing AI with UI designs alone wasn't enough. Left to interpret implementation details independently, AI introduced redundant data, inconsistent naming conventions and unnecessary complexity.\u003cbr>\u003cbr>I began explicitly defining the data source, attributes and relationships behind every UI element across every screen, down to the naming conventions of unique identifiers. For example, I discovered that AI had unnecessarily duplicated external dictionary data rather than referencing its original source.\u003cbr>\u003cbr>Taking ownership of these underlying decisions established a more consistent, maintainable and scalable product architecture.",
+    "img": "images/nuano/nuano-data-to-ui.svg",
+    "alt": "Mapping each UI element on the review screen to its defined data source"
+  },
+  {
+    "title": "Replacing AI-generated sentences with natural sources",
+    "text": "I initially relied on AI to generate practice sentences. Through my own review and collaboration with a Japanese teacher, I found that roughly 2 in 10 reviewed sentences sounded unnatural. I shifted toward existing large-scale sentence resources with attribution requirements, reducing dependence on generated examples and prioritizing linguistic authenticity.",
+    "img": "images/nuano/nuano-quality.svg",
+    "alt": "Moving from AI-generated sentences to natural sentence resources"
+  }
+]
+          </script>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
+
+  <div class="container">
+    <section class="cs-section">
+      <div class="cs-section-title">
+        <div class="cs-section-icon">🛠️</div>
+        <h2>Building with AI</h2>
+      </div>
+      <div class="cs-inner">
+        <p class="cs-body">I designed Nuano from the ground up, translating the product strategy into a functioning application through AI-assisted development. AI allowed me to concentrate on design thinking, information architecture, system behavior and the decisions that shape the experience.</p>
+        <p class="cs-body">I learned that AI is effective at executing explicit requirements, but fills gaps in those requirements with its own decisions. As the product grew, I traced the data behind individual UI elements and specified where each should retrieve its information, eliminating duplication and establishing a consistent source of truth.<br><br>I also learned when Figma was the better tool. AI could extend established interface patterns, but struggled with novel interactions when no clear reference existed. I explored those ideas in Figma before directing AI to implement them.</p>
+        <figure class="cs-figure"><img src="images/nuano/nuano-workflow.svg" width="898" height="300" alt="Workflow: Figma exploration, AI implementation, working product" /></figure>
+      </div>
+    </section>
+  </div>
+
+  <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
+
+  <div class="container">
+    <section class="cs-section">
+      <div class="cs-section-title">
+        <div class="cs-section-icon">🗂️</div>
+        <h2>Designing an AI-Assisted Development Workflow</h2>
+      </div>
+      <div class="cs-inner">
+        <p class="cs-body">AI accelerated execution, but also amplified my tendency to multitask: one idea led to another, and the idea backlog became increasingly difficult to manage. As the designer and product owner, I needed a way to capture ideas without treating all of them as immediate tasks.<br><br>I designed and built “Nuano HQ”, which became my primary workspace for collaborating with Claude. Here I can review its work, approve or reject changes, provide feedback, assign priorities and track statuses without relying on the tradition Claude chat interface.</p>
+        <p class="cs-body">I use a value–effort matrix to assess ideas against expected value and implementation effort. This helps me translate the roadmap into deliberate development priorities, preserve promising ideas for later, and avoid expanding the MVP simply because AI can implement something quickly.</p>
+        <figure class="cs-figure"><img src="images/nuano/nuano-matrix.svg" width="898" height="420" alt="Value–effort matrix: quick wins, major projects, fill-ins and low return" /></figure>
+      </div>
+    </section>
+  </div>
+
+  <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
+
+  <div class="container">
+    <section class="cs-section">
+      <div class="cs-section-title">
+        <div class="cs-section-icon">🚀</div>
+        <h2>Progress &amp; Next Steps</h2>
+      </div>
+      <div class="cs-inner">
+        <div class="cs-results-grid">
+          <div class="cs-stat-card green-light">
+            <span class="cs-stat-icon">⚡</span>
+            <p class="cs-stat-label">Development Timeline</p>
+            <div><p class="cs-stat-value">3 months</p><p class="cs-stat-desc">Concept to functioning application</p></div>
+          </div>
+          <div class="cs-stat-card green-dark">
+            <span class="cs-stat-icon">⏱️</span>
+            <p class="cs-stat-label">Learning Model</p>
+            <div><p class="cs-stat-value">4</p><p class="cs-stat-desc">Dimensions of vocabulary mastery</p></div>
+          </div>
+          <div class="cs-stat-card green-light">
+            <span class="cs-stat-icon">🧩</span>
+            <p class="cs-stat-label">Grammatical Framework</p>
+            <div><p class="cs-stat-value">23</p><p class="cs-stat-desc">Grammatical variations</p></div>
+          </div>
+        </div>
+        <p class="cs-body">In under three months (Sep–Nov 2026), I took Nuano from concept to a functioning pre-launch application. I am recruiting beta testers and Japanese teachers to evaluate usability, natural sentence quality and adaptive review scheduling.<br><br>To address my earlier concerns about contextual variation and learner motivation, I plan to conduct an initial one-month pilot study with five volunteers. I will assess their contextual vocabulary recognition and listening comprehension before and after using Nuano, while gathering feedback on difficulty and motivation. The goal is to identify preliminary learning signals and usability issues—not to establish definitive effectiveness from a small sample.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
+
+  <div class="container">
+    <section class="cs-section">
+      <div class="cs-section-title">
+        <div class="cs-section-icon">💭</div>
+        <h2>Reflections</h2>
+      </div>
+      <div class="cs-inner">
+        <p class="cs-body">The experience reinforced my belief that the designer’s value lies in the quality of the decisions behind the product. AI expanded what I could build independently, but it did not remove the need for research, thoughtful interaction design, rigorous architecture or disciplined prioritization.</p>
+        <div class="cs-reflections-box">
+          <h3>What I'd Do Differently</h3>
+          <ul>
+            <li>Define data ownership and relationships before implementation</li>
+            <li>Evaluate linguistic accuracy with external expertise earlier</li>
+            <li>Establish learning-outcome benchmarks and recruit testers sooner</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
+
+  <div class="container">
+    <div style="padding: 2rem 0 5rem;">
+      <a href="index.html" style="font-size:13px;font-weight:500;color:var(--purple);text-decoration:underline;text-underline-offset:2px;">← Back to portfolio</a>
+    </div>
+  </div>
+
+  <script src="js/nav.js" defer></script>
+  <script src="js/carousel.js" defer></script>
+</body>
+</html>

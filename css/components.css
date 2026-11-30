@@ -78,7 +78,7 @@ body { padding-top: var(--nav-offset, var(--layout-nav-height)); }
 
 /* Shrunk state — iOS 26-style "scroll edge": no fill, border or shadow. Content blurs and
    fades out softly under the nav. ::before = progressive blur, ::after = soft page-colour tint.
-   Both extend below the nav and are masked to fade to nothing, so there's no hard edge. */
+   Both are masked to fade to nothing within the nav's height, so there's no hard edge. */
 .site-nav::before,
 .site-nav::after {
   content: "";
@@ -86,7 +86,7 @@ body { padding-top: var(--nav-offset, var(--layout-nav-height)); }
   top: 0;
   left: 0;
   right: 0;
-  bottom: calc(var(--space-6) * -1);
+  bottom: var(--space-2); /* stops just above the nav's bottom edge so the fade ends right under the logo */
   z-index: -1;
   pointer-events: none;
   opacity: 0;
@@ -95,13 +95,13 @@ body { padding-top: var(--nav-offset, var(--layout-nav-height)); }
 .site-nav::before {
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 100%);
 }
 .site-nav::after {
   background: linear-gradient(to bottom,
     color-mix(in srgb, var(--bg) 72%, transparent) 0%,
-    color-mix(in srgb, var(--bg) 40%, transparent) 55%,
+    color-mix(in srgb, var(--bg) 45%, transparent) 30%,
     transparent 100%);
 }
 .site-nav.is-shrunk::before,

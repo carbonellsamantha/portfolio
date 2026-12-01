@@ -61,6 +61,10 @@
 
     .cs-hero-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+    /* Hero media + external link (Figma: Frame 4 — image, 4px gap, right-aligned button) */
+    .cs-hero-media { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1, 4px); }
+    .cs-hero-media .cs-hero-image { align-self: stretch; }
+
     /* ── Meta pills ──────────────────────────────────────────────── */
     .cs-meta {
       display: grid;
@@ -152,8 +156,20 @@
 
     /* ── Inline figures & wide hero ──────────────────────────────── */
     .cs-hero-image-wide { aspect-ratio: 1026 / 615; }
-    .cs-figure { margin: var(--space-4) 0 var(--space-6); }
-    .cs-figure img { width: 100%; height: auto; display: block; border-radius: var(--radius-md); }
+    /* Figma: 16px gap between every body-text child; images and video are full-bleed, no radius */
+    .cs-figure { margin: 0 0 var(--space-4); }
+    .cs-figure img, .cs-figure video { width: 100%; height: auto; display: block; }
+    .cs-figure video { aspect-ratio: 4 / 3; object-fit: cover; }
+
+    /* Numbered list inside body copy (Figma: Context & Challenge) */
+    .cs-list {
+      list-style: decimal;
+      margin-bottom: var(--space-4);
+      font-size: var(--font-size-18);
+      line-height: var(--line-height-180);
+      color: var(--ink-soft);
+    }
+    .cs-list strong { font-weight: var(--font-weight-bold); }
 
 
     /* ── Inline citations (superscript numbers link to sources) ──── */
@@ -213,6 +229,7 @@
       .cs-solution-grid { grid-template-columns: 1fr; }
       .cs-results-grid  { grid-template-columns: 1fr; }
       .cs-inner         { padding: 0 var(--space-4); }
+      .cs-list          { padding-left: var(--space-6); }
     }
 
     @media (max-width: 480px) {

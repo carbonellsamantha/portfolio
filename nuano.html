@@ -1,22 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script>
-      // Simple password protection (not secure for sensitive info)
-      (function() {
-        var password = "letmein"; // Change this to your desired password
-        var entered = sessionStorage.getItem("case_study_pw");
-        if (entered !== password) {
-          var input = prompt("This case study is password protected. Please enter the password:");
-          if (input !== password) {
-            document.body.innerHTML = "<div style='display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;font-size:1.5rem;color:#a00;'>Access denied.</div>";
-            throw new Error("Access denied");
-          } else {
-            sessionStorage.setItem("case_study_pw", password);
-          }
-        }
-      })();
-    </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nuano — Smashley's Portfolio</title>
@@ -53,8 +37,11 @@
     <section class="cs-hero">
       <h1>Nuano</h1>
       <p class="cs-hero-intro">From market opportunity to functioning software in under three months: a listening-first Japanese learning product built through AI-assisted development.</p>
+      <div class="cs-hero-media">
       <div class="cs-hero-image">
-        <video src="images/NuanoIntro-CaseStudy.mp4" poster="images/nuano/nuano-hero.svg" autoplay loop muted playsinline preload="auto" style="width:100%;height:100%;object-fit:cover;display:block;" aria-label="Nuano intro: app walkthrough"></video>
+        <video src="images/nuano-web-casestudy2.mp4" poster="images/nuano/nuano-hero.svg" autoplay loop muted playsinline preload="auto" style="width:100%;height:100%;object-fit:cover;display:block;" aria-label="Nuano intro: app walkthrough"></video>
+      </div>
+        <a class="btn btn-tertiary" href="https://nuano.app" target="_blank" rel="noopener">View live nuano website ➹</a>
       </div>
       <div class="cs-meta">
         <div class="cs-meta-item">
@@ -88,7 +75,11 @@
       </div>
       <div class="cs-inner">
         <p class="cs-body">After 2+ years of studying Japanese, trying tons of studying apps, and paying for many subscriptions, I noticed that even as new products keep popping up, the old tried-and-true apps Anki and WaniKani remain the most recommended go-tos. Their staying power comes from something simple: spaced repetition. Both use SRS algorithms to schedule reviews, showing you a flashcard again right before you're about to forget it. They work, and they're amazing, but I was struggling with three major problems.</p>
-        <p class="cs-body"><strong>Words change meaning with context</strong>, so reviewing the same flashcard of a word inside the same example sentence teaches only a slice of its uses. Take "take": "I'll take this one, please" means choosing or accepting something, while "What's your take on that?" asks for an opinion. Knowing a word in one context doesn't mean understanding it in another, especially with unfamiliar grammar or sentence structure.<br><br><strong>Pure listening practice.</strong> Many apps pair audio with text, but research suggests learners, especially beginners, can rely too heavily on captions as a crutch, making their listening comprehension lag behind. During my trip to Japan, I noticed I knew words when written but couldn't catch them in conversation at natural speed.<br><br><strong>Unrealistic promises.</strong> The market is flooded with "fluent in 3 months" and "just 15 minutes a day" claims, and measuring myself against them made me feel like I was doing something wrong. People I met in real life who had reached fluency all told me those promises aren't real. Language learning is a journey, not a shortcut, and I wanted to build something with honest claims.</p>
+        <ol class="cs-list">
+          <li><strong>Words change meaning with context</strong>, so reviewing the same flashcard of a word inside the same example sentence teaches only a slice of its uses.<br>Take "take": "I'll take this one, please" means choosing or accepting something, while "What's your take on that?" asks for an opinion. Knowing a word in one context doesn't mean understanding it in another, especially with unfamiliar grammar or sentence structure.</li>
+          <li><strong>Pure listening practice.</strong> Many apps pair audio with text, but research suggests learners, especially beginners, can rely too heavily on captions as a crutch, making their listening comprehension lag behind. During my trip to Japan, I noticed I knew words when written but couldn't catch them in conversation at natural speed.</li>
+          <li><strong>Unrealistic promises.</strong> The market is flooded with "fluent in 3 months" and "just 15 minutes a day" claims, and measuring myself against them made me feel like I was doing something wrong. People I met in real life who had reached fluency all told me those promises aren't real. Language learning is a journey, not a shortcut, and I wanted to build something with honest claims.</li>
+        </ol>
         <p class="cs-body">Those problems inspired me to make Nuano: a listening-first vocabulary experience built on FSRS, where every review brings a fresh, never-before-seen sentence, helping learners recognize and understand words across meanings, grammatical forms, speakers, and situations.</p>
       </div>
     </section>
@@ -103,8 +94,9 @@
         <h2>Research &amp; Discovery</h2>
       </div>
       <div class="cs-inner">
-        <figure class="cs-figure"><img src="images/nuano/nuano-research.svg" width="898" height="355" alt="Draft comparison: what established tools do well versus what I observed, and Nuano’s focus" /></figure>
-        <p class="cs-body">Before getting started, I wanted to verify through competitive research that no app like this already exists. I tested many more apps than I expected, and none covered the two gaps I saw in the market.<br><br>Bunpro, for example, claims to show vocabulary in changing sentence contexts and offers an audio-first setting. After a month of use, though, I found it isn't built around listening input, and I kept seeing the same example sentences repeated. Nuano's vision is a fresh, never-before-seen sentence every time you see a word's flashcard.<br><br>I also reviewed academic research to assess whether this context-based approach could improve learning. Although the evidence supported my theory, I was concerned that the added difficulty could discourage learners and affect motivation. I wanted to validate whether the learning benefits outweighed the additional effort.</p>
+        <figure class="cs-figure"><img src="images/nuano-research-discovery.png" width="1988" height="1125" alt="Research and discovery: competitive analysis of Japanese learning apps" /></figure>
+        <p class="cs-body">Before getting started, I wanted to verify through extensive competitive research that no app like this already exists, and to learn from the established market leaders.</p>
+        <p class="cs-body">I also reviewed academic research to assess whether this ever changing context-based approach could improve learning. Although the evidence supported my theory, I was concerned that the added difficulty could discourage learners and affect motivation. I wanted to validate whether the learning benefits outweighed the additional effort.</p>
         <div class="cs-findings">
           <p class="cs-findings-title">Research-backed principles</p>
           <div class="cs-finding-item">
@@ -137,7 +129,7 @@
       </div>
       <div class="cs-inner">
         <p class="cs-body">Nuano builds on FSRS rather than replacing it. Its core learning experience combines contextual vocabulary practice with dedicated listening, adapting the content to individual knowledge gaps.</p>
-        <figure class="cs-figure"><img src="images/nuano/nuano-solution.svg" width="898" height="650" alt="Listening-first review: hear the sentence, reveal and rate, track each meaning" /></figure>
+        <figure class="cs-figure"><img src="images/nuano-solution.png" width="1505" height="1131" alt="Nuano solution: listening-first review experience" /></figure>
         <div class="cs-solution-grid">
           <div class="cs-solution-card green-light">
             <div>
@@ -174,9 +166,9 @@
         <h2>Defining the Roadmap &amp; MVP</h2>
       </div>
       <div class="cs-inner">
-        <p class="cs-body">For the first time, I took direct responsibility for work I had previously supported alongside product managers: defining the product roadmap, deciding what belonged in the MVP and choosing which capabilities to defer.</p>
+        <p class="cs-body">For the first time, I took <strong>direct</strong> responsibility for work I had previously supported alongside product managers: defining the product roadmap, deciding what belonged in the Beta, the MVP and choosing which features to defer.</p>
         <p class="cs-body">I centered the initial scope on contextual vocabulary practice and listening comprehension. The challenge was to rein in my broader vision and focus on a core product for beta launch.<br><br>Originally, I envisioned letting learners choose their focus: listening and reading as input skills, or speaking as an output skill that requires actively producing the target vocabulary. I deferred reading-focused and speaking-focused practice to concentrate the MVP on listening, rather than spreading development across three learning modes before validating the core experience.</p>
-        <figure class="cs-figure"><img src="images/nuano/nuano-mvp.svg" width="898" height="220" alt="Three learning modes, one MVP: listening in scope, reading and speaking deferred" /></figure>
+        <figure class="cs-figure"><video src="images/NuanoIntro-CaseStudy2.mp4" autoplay loop muted playsinline preload="auto" aria-label="Nuano intro: app walkthrough"></video></figure>
       </div>
     </section>
   </div>
@@ -196,26 +188,26 @@
   {
     "title": "Tracking mastery at the meaning and form level",
     "text": "Traditional word-level scheduling can obscure what a learner actually knows. A learner may understand one meaning of a word but struggle with another, or recognize its dictionary form but not its conjugations. I designed Nuano’s FSRS-based learning model to track meanings and grammatical forms independently, so review scheduling can target specific knowledge gaps.",
-    "img": "images/nuano/nuano-fsrs.svg",
-    "alt": "Illustration: one word with separate mastery states for each meaning and form"
+    "img": "images/nuano-keydecisiongraphic-1.png",
+    "alt": "Graphic: tracking mastery at the meaning and form level"
   },
   {
-    "title": "From word-owned sentences to a reusable sentence pool",
-    "text": "Initially, sentences were assigned directly to individual vocabulary words. As Nuano grew, this created unnecessary duplication and data bloat. I redesigned the architecture around a shared sentence pool, allowing the app to retrieve sentences by target word, meaning and grammatical form. Because a sentence contains multiple words, the same content can support multiple learning experiences without being duplicated.",
-    "img": "images/nuano/nuano-ownership.svg",
-    "alt": "Before and after: sentences tied to one word versus a shared, reusable sentence pool"
+    "title": "From word-owned sentences to a shared sentence pool",
+    "text": "Initially, without me knowing, Claude Code’s setup had sentences assigned directly to individual vocabulary words. As Nuano grew, the experience started to get very heavy and slow, after a lot of digging I uncovered many structural flaws along with this one. I redesigned the architecture around a shared sentence pool, allowing the app to retrieve sentences by target word, meaning and grammatical form. Because a sentence contains multiple words, the same content can support multiple learning experiences without being duplicated.",
+    "img": "images/nuano-keydecisiongraphic-2.png",
+    "alt": "Graphic: from word-owned sentences to a shared sentence pool"
   },
   {
     "title": "Designing beyond the interface",
     "text": "Providing AI with UI designs alone wasn't enough. Left to interpret implementation details independently, AI introduced redundant data, inconsistent naming conventions and unnecessary complexity.\u003cbr>\u003cbr>I began explicitly defining the data source, attributes and relationships behind every UI element across every screen, down to the naming conventions of unique identifiers. For example, I discovered that AI had unnecessarily duplicated external dictionary data rather than referencing its original source.\u003cbr>\u003cbr>Taking ownership of these underlying decisions established a more consistent, maintainable and scalable product architecture.",
-    "img": "images/nuano/nuano-data-to-ui.svg",
-    "alt": "Mapping each UI element on the review screen to its defined data source"
+    "img": "images/nuano-keydecisiongraphic-3.png",
+    "alt": "Graphic: designing beyond the interface"
   },
   {
     "title": "Replacing AI-generated sentences with natural sources",
     "text": "I initially relied on AI to generate practice sentences. Through my own review and collaboration with a Japanese teacher, I found that roughly 2 in 10 reviewed sentences sounded unnatural. I shifted toward existing large-scale sentence resources with attribution requirements, reducing dependence on generated examples and prioritizing linguistic authenticity.",
-    "img": "images/nuano/nuano-quality.svg",
-    "alt": "Moving from AI-generated sentences to natural sentence resources"
+    "img": "images/nuano-keydecisiongraphic-4.png",
+    "alt": "Graphic: replacing AI-generated sentences with natural sources"
   }
 ]
           </script>
@@ -234,8 +226,7 @@
       </div>
       <div class="cs-inner">
         <p class="cs-body">I designed Nuano from the ground up, translating the product strategy into a functioning application through AI-assisted development. AI allowed me to concentrate on design thinking, information architecture, system behavior and the decisions that shape the experience.</p>
-        <p class="cs-body">I learned that AI is effective at executing explicit requirements, but fills gaps in those requirements with its own decisions. As the product grew, I traced the data behind individual UI elements and specified where each should retrieve its information, eliminating duplication and establishing a consistent source of truth.<br><br>I also learned when Figma was the better tool. AI could extend established interface patterns, but struggled with novel interactions when no clear reference existed. I explored those ideas in Figma before directing AI to implement them.</p>
-        <figure class="cs-figure"><img src="images/nuano/nuano-workflow.svg" width="898" height="300" alt="Workflow: Figma exploration, AI implementation, working product" /></figure>
+        <p class="cs-body">I also learned when Figma was the better tool. AI could extend established interface patterns, but struggled with novel interactions when no clear reference existed. I explored those ideas in Figma before directing AI to implement them.</p>
       </div>
     </section>
   </div>
@@ -244,6 +235,7 @@
 
   <div class="container">
     <section class="cs-section">
+      <figure class="cs-figure"><img src="images/nuano-hq.png" width="2488" height="1760" alt="Nuano HQ: workspace for reviewing and prioritizing AI-assisted work" /></figure>
       <div class="cs-section-title">
         <div class="cs-section-icon">🗂️</div>
         <h2>Designing an AI-Assisted Development Workflow</h2>
@@ -251,7 +243,7 @@
       <div class="cs-inner">
         <p class="cs-body">AI accelerated execution, but also amplified my tendency to multitask: one idea led to another, and the idea backlog became increasingly difficult to manage. As the designer and product owner, I needed a way to capture ideas without treating all of them as immediate tasks.<br><br>I designed and built “Nuano HQ”, which became my primary workspace for collaborating with Claude. Here I can review its work, approve or reject changes, provide feedback, assign priorities and track statuses without relying on the tradition Claude chat interface.</p>
         <p class="cs-body">I use a value–effort matrix to assess ideas against expected value and implementation effort. This helps me translate the roadmap into deliberate development priorities, preserve promising ideas for later, and avoid expanding the MVP simply because AI can implement something quickly.</p>
-        <figure class="cs-figure"><img src="images/nuano/nuano-matrix.svg" width="898" height="420" alt="Value–effort matrix: quick wins, major projects, fill-ins and low return" /></figure>
+        <figure class="cs-figure"><img src="images/nuano-value-effort-matrix.png" width="1796" height="882" alt="Value–effort matrix for prioritizing ideas" /></figure>
       </div>
     </section>
   </div>

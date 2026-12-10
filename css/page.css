@@ -1,4 +1,4 @@
-/* Shared page layout — used by index.html and work.html (Figma: page frames at 1440).
+/* Shared page layout — used by index.html (Figma: page frames at 1440).
    Requires tokens.css, theme.css, typography.css, components.css. */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 

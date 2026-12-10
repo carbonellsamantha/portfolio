@@ -27,7 +27,7 @@ Page content is 1026px wide (`layout/content-width`). `--container-width` = cont
 2. `css/theme.css`       — maps legacy names (`--purple`, `--ink`, `--bg`…) to tokens
 3. `css/typography.css`  — generated `.text-*` classes (home page)
 4. `css/components.css`  — button, nav (+ `js/nav.js`), philosophy card, case card, tag, viewport frame
-5. `css/page.css`        — shared page layout for `index.html` and `work.html` (container, hero, wave divider, case grid, footer)
+5. `css/page.css`        — shared page layout for `index.html` (container, hero, wave divider, case grid, footer)
 6. `css/case-study.css` + `css/carousel.css` (+ `js/carousel.js`) — shared by the four case-study pages
 
 ## Components (CSS class ↔ Figma component)
@@ -83,7 +83,7 @@ Keep the palette small — add a new primitive only when no existing step fits.
 - In code use `var(--space-*)` / `var(--spacing-*)`; no raw px/rem for padding, margin or gap.
 
 ## Pages
-`index.html` (Home), `work.html` (Work landing, linked from the nav and from "View all"), `about.html`, and the five case studies (including `nuano.html`, listed first on Home and Work). Figma frames: Homepage, Work, About Me, Case Study, Case Study — Nuano.
+`index.html` (Home, with case studies at `#work`, linked from the nav), `about.html`, and the five case studies (including `nuano.html`, listed on Home). Figma frames: Homepage, Work, About Me, Case Study, Case Study — Nuano.
 
 Nuano's temporary visuals are exported as small hand-built SVGs in `images/nuano/` (live text, Inter with system fallback). Replace them with final art by swapping the files or the `img` paths; the page markup doesn't change.
 

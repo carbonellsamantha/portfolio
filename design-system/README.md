@@ -64,6 +64,9 @@ bind their font size to these, so text using them switches with the mode too.
 In Figma the carousel's 32px top padding is split the way the CSS does it: `carousel/content-padding-top` on the
 slide container plus 16px (`space/4`) on the Carousel Card, which is the image's `margin-top`.
 
+Text styles with `paragraphSpacing` / `listSpacing` (e.g. `text/body-xl`, 12 = `space.3`) also emit
+`.text-x + .text-x { margin-top }` and `.text-x li + li { margin-top }`, which is what those Figma settings do.
+
 Column-count changes (grids going 4 → 2 → 1 etc.) are layout, not tokens, and stay as media queries in the page CSS.
 To add a responsive value: add it to all five `responsive/*` sets in `tokens.json`, run the build, use the
 `--responsive-*` variable, and add the same variable (aliasing the same primitives) to Figma's Responsive collection.

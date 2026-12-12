@@ -65,6 +65,18 @@
   font-size: var(--font-size-14);
   line-height: var(--line-height-130);
 }
+.text-body-xl {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-24);
+  line-height: var(--line-height-130);
+}
+.text-body-xl + .text-body-xl {
+  margin-top: var(--space-3);
+}
+.text-body-xl li + li {
+  margin-top: var(--space-3);
+}
 .text-body-lg {
   font-family: var(--font-family-body);
   font-weight: var(--font-weight-regular);

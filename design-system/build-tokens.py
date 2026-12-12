@@ -99,5 +99,8 @@ for p, t in flat(data['typography']['text']):
     fs = v['fontSize'].strip('{}').split('.')
     size = 'var(%s)' % name(tuple(fs)) if fs[0] == 'responsive' else 'var(--font-size-%s)' % sz.replace('_', '-')
     ty += '.text-%s {\n  font-family: var(--font-family-%s);\n  font-weight: var(--font-weight-%s);\n  font-size: %s;\n  line-height: var(--line-height-%s);\n}\n' % (p[0], fam, wt, size, lh)
+    # Figma paragraph spacing = gap between paragraphs (sibling elements); list spacing = gap between list items
+    if 'paragraphSpacing' in v: ty += '.text-%s + .text-%s {\n  margin-top: %s;\n}\n' % (p[0], p[0], ref_css(v['paragraphSpacing'], 'spacing'))
+    if 'listSpacing' in v: ty += '.text-%s li + li {\n  margin-top: %s;\n}\n' % (p[0], ref_css(v['listSpacing'], 'spacing'))
 open(os.path.join(here, '..', 'css', 'typography.css'), 'w').write(ty)
 print('tokens.css: %d primitives, %d semantic (%d differ in dark), %d responsive, %d type vars; typography.css: %d classes' % (len(prim), len(light), len(dark_changed), len(semantic('responsive/desktop')), len(typo_vars), ty.count('{')))

@@ -16,35 +16,56 @@ The Figma file (smashley.net — Portfolio Mockup) mirrors the same names:
 | Spacing scale (4px base) | `space.4` (`space.1_5` = 6px) | `--space-4` | Layout `space/4` (`space/1-5`) |
 | Spacing roles | `spacing.gutter`, `.section`, `.card-padding`, `.grid-gap`, `.stack-sm/md/lg`, `.inline-gap` | `--spacing-*` | Layout `spacing/*` (aliases of `space/*`) |
 | Layout | `layout.content-width`, `layout.frame-width` | `--layout-*` | Layout `layout/*` |
-| Responsive (per breakpoint) | `responsive.nav.gutter` (sets `responsive/desktop`, `/max-900`, `/max-768`, `/max-640`) | `--responsive-nav-gutter` | Responsive `nav/gutter` (modes: Desktop, ≤ 900px, ≤ 768px, ≤ 640px) |
+| Responsive (per breakpoint) | `responsive.nav.gutter` (sets `responsive/desktop`, `/max-900`, `/max-768`, `/max-640`, `/max-600`) | `--responsive-nav-gutter` | Responsive `nav/gutter` (modes: Desktop, ≤ 900px, ≤ 768px, ≤ 640px, ≤ 600px) |
 
 ## Responsive tokens
 Everything that changes size between breakpoints is a `--responsive-*` token, so the rules live in one place
 instead of being scattered through media queries. Each breakpoint is a token set in `tokens.json` and a mode
 of the **Responsive** collection in Figma. `build-tokens.py` writes the desktop values to `:root`, then one
 `@media (max-width: …)` block per breakpoint with only what changes. Components just use the token.
-In Figma, set the Responsive mode on a frame (e.g. the mobile nav variants use ≤ 640px) and its bound values switch.
+**In Figma:** select a screen frame → right panel, Appearance → the Responsive mode picker (or the variable-mode
+icon next to the layer) → pick a mode. Every bound padding, gutter, stroke and fluid text size inside switches.
+The 1440 mocks are set to Desktop and phone mocks (393 wide) to ≤ 600px. The nav variants carry their own mode
+(Mobile = ≤ 640px), so on a phone mock swap the nav instance to `Device=Mobile` as well.
 
-| Token | Desktop | ≤ 900px | ≤ 768px | ≤ 640px |
-|---|---|---|---|---|
-| `frame-width` | 18 | 18 | 9 | 9 |
-| `nav/height` (body offset) | 160 | 160 | 160 | 80 |
-| `nav/padding-top` | 64 | 64 | 64 | 24 |
-| `nav/padding-top-shrunk` | 32 | 32 | 32 | 12 |
-| `nav/padding-bottom` | 16 | 16 | 16 | 8 |
-| `nav/gutter` | 32 | 32 | 32 | 16 |
-| `nav/logo` | 80 | 80 | 80 | 48 |
-| `nav/link-padding-x` | 20 | 20 | 20 | 8 |
-| `case-study/gutter` | 64 | 64 | 16 | 16 |
-| `case-study/list-indent` | 0 | 0 | 24 | 24 |
-| `clients/padding-y` | 96 | 96 | 64 | 64 |
-| `clients/gap` | 64 | 64 | 40 | 40 |
-| `clients/logo-gap-row` | 40 | 40 | 32 | 32 |
-| `clients/logo-gap-column` | 40 | 40 | 40 | 40 |
-| `fun-facts/grid-gap` | 64 | 32 | 32 | 32 |
+| Token | Desktop | ≤ 900px | ≤ 768px | ≤ 640px | ≤ 600px |
+|---|---|---|---|---|---|
+| `frame-width` | 18 | 18 | 9 | 9 | 9 |
+| `nav/height` (body offset) | 160 | 160 | 160 | 80 | 80 |
+| `nav/padding-top` | 64 | 64 | 64 | 24 | 24 |
+| `nav/padding-top-shrunk` | 32 | 32 | 32 | 12 | 12 |
+| `nav/padding-bottom` | 16 | 16 | 16 | 8 | 8 |
+| `nav/gutter` | 32 | 32 | 32 | 16 | 16 |
+| `nav/logo` | 80 | 80 | 80 | 48 | 48 |
+| `nav/link-padding-x` | 20 | 20 | 20 | 8 | 8 |
+| `case-study/gutter` | 64 | 64 | 16 | 16 | 16 |
+| `case-study/list-indent` | 0 | 0 | 24 | 24 | 24 |
+| `clients/padding-y` | 96 | 96 | 64 | 64 | 64 |
+| `clients/gap` | 64 | 64 | 40 | 40 | 40 |
+| `clients/logo-gap-row` | 40 | 40 | 32 | 32 | 32 |
+| `clients/logo-gap-column` | 40 | 40 | 40 | 40 | 40 |
+| `fun-facts/grid-gap` | 64 | 32 | 32 | 32 | 32 |
+| `carousel/margin-x` | 32 | 32 | 32 | 32 | 0 |
+| `carousel/content-padding-top` | 16 | 16 | 16 | 16 | 8 |
+| `carousel/content-min-height` | 340 | 340 | 340 | 340 | 320 |
+| `carousel/arrow-size` | 40 | 40 | 40 | 40 | 32 |
+| `carousel/arrow-font-size` | 32 | 32 | 32 | 32 | 24 |
+| `carousel/card-padding-left` | 24 | 24 | 24 | 24 | 8 |
+| `type/heading-1` * | 52 | 45 | 38.4 | 35.2 | 35.2 |
+| `type/case-study-title` * | 52 | 45 | 38.4 | 32 | 32 |
+| `type/display-lead` * | 22 | 18 | 17.6 | 17.6 | 17.6 |
+
+\* Fluid type. In CSS each is one `clamp()` in `:root` (`clamp(2.2rem, 5vw, 3.25rem)`, `clamp(2rem, 5vw, 3.25rem)`,
+`clamp(1.1rem, 2vw, 1.375rem)`), so it scales smoothly with the window. Figma can't scale, so each mode holds the
+clamp worked out at a reference width: 1440, 900, 768, 640 and 393 (phone). The clamp lives in the token's
+description in `tokens.json`. The text styles `text/heading-1`, `text/case-study-title` and `text/display-lead`
+bind their font size to these, so text using them switches with the mode too.
+
+In Figma the carousel's 32px top padding is split the way the CSS does it: `carousel/content-padding-top` on the
+slide container plus 16px (`space/4`) on the Carousel Card, which is the image's `margin-top`.
 
 Column-count changes (grids going 4 → 2 → 1 etc.) are layout, not tokens, and stay as media queries in the page CSS.
-To add a responsive value: add it to all four `responsive/*` sets in `tokens.json`, run the build, use the
+To add a responsive value: add it to all five `responsive/*` sets in `tokens.json`, run the build, use the
 `--responsive-*` variable, and add the same variable (aliasing the same primitives) to Figma's Responsive collection.
 
 Dark mode follows the system (`prefers-color-scheme`). Only tokens whose dark value

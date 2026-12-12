@@ -43,7 +43,7 @@ body {
 .hero-eyebrow .purple { color: var(--purple); }
 .hero h1 {
   font-family: var(--font-body);
-  font-size: clamp(2.2rem, 5vw, 3.25rem);
+  font-size: var(--responsive-type-heading-1);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-115);
   color: var(--ink);

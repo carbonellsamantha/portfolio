@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  margin: 0 var(--space-8);
+  margin: 0 var(--responsive-carousel-margin-x);
   min-height: 400px;
 }
 
@@ -17,15 +17,15 @@
   color: var(--color-text-on-brand);
   border: none;
   border-radius: var(--radius-md);
-  width: 40px;
-  height: 40px;
+  width: var(--responsive-carousel-arrow-size);
+  height: var(--responsive-carousel-arrow-size);
   aspect-ratio: 1 / 1;
   padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: inherit;
-  font-size: 2rem;
+  font-size: var(--responsive-carousel-arrow-font-size);
   line-height: 1;
   cursor: pointer;
   transition: background 0.2s;
@@ -65,9 +65,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--space-4);
+  padding: var(--responsive-carousel-content-padding-top) var(--space-4) var(--space-4);
   position: relative;
-  min-height: 340px;
+  min-height: var(--responsive-carousel-content-min-height);
   overflow: hidden;
 }
 .carousel-track {
@@ -105,14 +105,14 @@
   margin-bottom: var(--space-2);
   text-align: left;
   width: 100%;
-  padding-left: var(--space-6);
+  padding-left: var(--responsive-carousel-card-padding-left);
 }
 .carousel-card-text {
   font-size: 1rem;
   color: var(--ink-soft);
   text-align: left;
   width: 100%;
-  padding-left: var(--space-6);
+  padding-left: var(--responsive-carousel-card-padding-left);
   padding-bottom: var(--space-4);
 }
 
@@ -141,13 +141,6 @@
 }
 
 @media (max-width: 600px) {
-  .carousel { margin: 0; }
-  .carousel-content {
-    padding: var(--space-2) var(--space-4) var(--space-4);
-    min-height: 320px;
-  }
   .carousel-image { max-width: 95vw; aspect-ratio: 16 / 10; height: auto; }
   .carousel-image img { height: 100%; object-fit: contain; aspect-ratio: 16 / 10; }
-  .carousel-arrow { width: 32px; height: 32px; font-size: 1.5rem; }
-  .carousel-card-title, .carousel-card-text { padding-left: var(--space-2); }
 }

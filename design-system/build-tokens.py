@@ -50,8 +50,20 @@ def prim_value(t):
     return v
 for p, t in flat(data['primitives']): prim.append((name(p), prim_value(t)))
 
+def ref_css(v, ty):
+    """CSS for a semantic/responsive token value: a reference becomes var(), a raw number gets its unit."""
+    if not v.startswith('{'): return v + 'px' if ty in ('sizing', 'spacing') else size_css(v)
+    path = tuple(v.strip('{}').split('.'))
+    if path[0] == 'fontSizes': return 'var(' + name(path[1:], 'font-size-') + ')'
+    return 'var(' + name(path) + ')'
+
+def fluid(t):
+    """Fluid type tokens carry their clamp() in the description; Figma stores the value at each mode's width."""
+    m = re.search(r'font-size (clamp\([^)]*\))', t.get('description', ''))
+    return m.group(1) if m else None
+
 def semantic(setname):
-    return [(name(p), 'var(' + name(tuple(t['value'].strip('{}').split('.'))) + ')') for p, t in flat(data[setname])]
+    return [(name(p), fluid(t) or ref_css(t['value'], t['type'])) for p, t in flat(data[setname])]
 
 typo_vars = []
 for p, t in flat(data['typography']['fontFamilies']): typo_vars.append((name(p, 'font-family-'), "'%s', %s" % (t['value'], 'Georgia, serif' if p[0] == 'display' else 'sans-serif')))
@@ -69,7 +81,8 @@ css += '/* Semantic: dark. Only tokens whose value differs from light are listed
 
 # Responsive: one token set per breakpoint (Figma: Responsive collection, one mode each). Desktop goes in :root;
 # each smaller breakpoint lists only what changes from the one above it (the max-width queries cascade in order).
-BREAKPOINTS = [('responsive/max-900', 900), ('responsive/max-768', 768), ('responsive/max-640', 640)]
+# Fluid type tokens (responsive.type.*) are one clamp() in :root, so they never appear in a breakpoint block.
+BREAKPOINTS = [('responsive/max-900', 900), ('responsive/max-768', 768), ('responsive/max-640', 640), ('responsive/max-600', 600)]
 prev = semantic('responsive/desktop')
 css += '\n/* Responsive (Figma: Responsive collection). Desktop values; the breakpoints below override them. */\n:root {\n' + block(prev) + '\n}\n'
 for setname, bp in BREAKPOINTS:
@@ -83,8 +96,8 @@ ty = '/* GENERATED from design-system/tokens.json. Do not edit by hand. */\n'
 for p, t in flat(data['typography']['text']):
     v = t['value']; fam = v['fontFamily'].strip('{}').split('.')[1]
     wt = v['fontWeight'].strip('{}').split('.')[1]; sz = v['fontSize'].strip('{}').split('.')[1]; lh = v['lineHeight'].strip('{}').split('.')[1]
-    m = re.search(r'font-size (clamp\(.*\))', t.get('description', ''))
-    size = m.group(1) if m else 'var(--font-size-%s)' % sz.replace('_', '-')
+    fs = v['fontSize'].strip('{}').split('.')
+    size = 'var(%s)' % name(tuple(fs)) if fs[0] == 'responsive' else 'var(--font-size-%s)' % sz.replace('_', '-')
     ty += '.text-%s {\n  font-family: var(--font-family-%s);\n  font-weight: var(--font-weight-%s);\n  font-size: %s;\n  line-height: var(--line-height-%s);\n}\n' % (p[0], fam, wt, size, lh)
 open(os.path.join(here, '..', 'css', 'typography.css'), 'w').write(ty)
 print('tokens.css: %d primitives, %d semantic (%d differ in dark), %d responsive, %d type vars; typography.css: %d classes' % (len(prim), len(light), len(dark_changed), len(semantic('responsive/desktop')), len(typo_vars), ty.count('{')))

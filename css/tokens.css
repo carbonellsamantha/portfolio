@@ -178,6 +178,15 @@
   --responsive-clients-logo-gap-row: var(--space-10);
   --responsive-clients-logo-gap-column: var(--space-10);
   --responsive-fun-facts-grid-gap: var(--space-16);
+  --responsive-carousel-margin-x: var(--space-8);
+  --responsive-carousel-content-padding-top: var(--space-4);
+  --responsive-carousel-content-min-height: 340px;
+  --responsive-carousel-arrow-size: 40px;
+  --responsive-carousel-arrow-font-size: var(--font-size-32);
+  --responsive-carousel-card-padding-left: var(--space-6);
+  --responsive-type-heading-1: clamp(2.2rem, 5vw, 3.25rem);
+  --responsive-type-case-study-title: clamp(2rem, 5vw, 3.25rem);
+  --responsive-type-display-lead: clamp(1.1rem, 2vw, 1.375rem);
 }
 @media (max-width: 900px) {
   :root {
@@ -203,5 +212,15 @@
     --responsive-nav-gutter: var(--space-4);
     --responsive-nav-logo: var(--layout-nav-logo-mobile);
     --responsive-nav-link-padding-x: var(--space-2);
+  }
+}
+@media (max-width: 600px) {
+  :root {
+    --responsive-carousel-margin-x: var(--space-0);
+    --responsive-carousel-content-padding-top: var(--space-2);
+    --responsive-carousel-content-min-height: 320px;
+    --responsive-carousel-arrow-size: 32px;
+    --responsive-carousel-arrow-font-size: var(--font-size-24);
+    --responsive-carousel-card-padding-left: var(--space-2);
   }
 }

@@ -68,7 +68,7 @@
 .text-body-xl {
   font-family: var(--font-family-body);
   font-weight: var(--font-weight-medium);
-  font-size: var(--font-size-24);
+  font-size: var(--responsive-type-body-xl);
   line-height: var(--line-height-130);
 }
 .text-body-xl + .text-body-xl {

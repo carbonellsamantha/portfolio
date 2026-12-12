@@ -54,6 +54,7 @@ The 1440 mocks are set to Desktop and phone mocks (393 wide) to ≤ 600px. The n
 | `type/heading-1` * | 52 | 45 | 38.4 | 35.2 | 35.2 |
 | `type/case-study-title` * | 52 | 45 | 38.4 | 32 | 32 |
 | `type/display-lead` * | 22 | 18 | 17.6 | 17.6 | 17.6 |
+| `type/body-xl` | 24 | 24 | 24 | 24 | 20 |
 
 \* Fluid type. In CSS each is one `clamp()` in `:root` (`clamp(2.2rem, 5vw, 3.25rem)`, `clamp(2rem, 5vw, 3.25rem)`,
 `clamp(1.1rem, 2vw, 1.375rem)`), so it scales smoothly with the window. Figma can't scale, so each mode holds the

@@ -46,6 +46,10 @@
   --layout-nav-height: 160px;
   --layout-nav-logo: 80px;
   --layout-nav-logo-shrunk: 32px;
+  --layout-frame-width-mobile: 9px;
+  --layout-nav-height-mobile: 80px;
+  --layout-nav-logo-mobile: 48px;
+  --space-0: 0rem;
   --space-0-5: 2px;
   --space-1: 0.25rem;
   --space-1-5: 6px;
@@ -154,5 +158,50 @@
     --color-text-button-subtle-pressed: var(--color-purple-100);
     --color-border-default: var(--color-neutral-800);
     --color-border-brand: var(--color-purple-400);
+  }
+}
+
+/* Responsive (Figma: Responsive collection). Desktop values; the breakpoints below override them. */
+:root {
+  --responsive-frame-width: var(--layout-frame-width);
+  --responsive-nav-height: var(--layout-nav-height);
+  --responsive-nav-padding-top: var(--space-16);
+  --responsive-nav-padding-top-shrunk: var(--space-8);
+  --responsive-nav-padding-bottom: var(--space-4);
+  --responsive-nav-gutter: var(--space-8);
+  --responsive-nav-logo: var(--layout-nav-logo);
+  --responsive-nav-link-padding-x: var(--space-5);
+  --responsive-case-study-gutter: var(--space-16);
+  --responsive-case-study-list-indent: var(--space-0);
+  --responsive-clients-padding-y: var(--space-24);
+  --responsive-clients-gap: var(--space-16);
+  --responsive-clients-logo-gap-row: var(--space-10);
+  --responsive-clients-logo-gap-column: var(--space-10);
+  --responsive-fun-facts-grid-gap: var(--space-16);
+}
+@media (max-width: 900px) {
+  :root {
+    --responsive-fun-facts-grid-gap: var(--space-8);
+  }
+}
+@media (max-width: 768px) {
+  :root {
+    --responsive-frame-width: var(--layout-frame-width-mobile);
+    --responsive-case-study-gutter: var(--space-4);
+    --responsive-case-study-list-indent: var(--space-6);
+    --responsive-clients-padding-y: var(--space-16);
+    --responsive-clients-gap: var(--space-10);
+    --responsive-clients-logo-gap-row: var(--space-8);
+  }
+}
+@media (max-width: 640px) {
+  :root {
+    --responsive-nav-height: var(--layout-nav-height-mobile);
+    --responsive-nav-padding-top: var(--space-6);
+    --responsive-nav-padding-top-shrunk: var(--space-3);
+    --responsive-nav-padding-bottom: var(--space-2);
+    --responsive-nav-gutter: var(--space-4);
+    --responsive-nav-logo: var(--layout-nav-logo-mobile);
+    --responsive-nav-link-padding-x: var(--space-2);
   }
 }

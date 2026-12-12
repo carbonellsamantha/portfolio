@@ -16,6 +16,36 @@ The Figma file (smashley.net — Portfolio Mockup) mirrors the same names:
 | Spacing scale (4px base) | `space.4` (`space.1_5` = 6px) | `--space-4` | Layout `space/4` (`space/1-5`) |
 | Spacing roles | `spacing.gutter`, `.section`, `.card-padding`, `.grid-gap`, `.stack-sm/md/lg`, `.inline-gap` | `--spacing-*` | Layout `spacing/*` (aliases of `space/*`) |
 | Layout | `layout.content-width`, `layout.frame-width` | `--layout-*` | Layout `layout/*` |
+| Responsive (per breakpoint) | `responsive.nav.gutter` (sets `responsive/desktop`, `/max-900`, `/max-768`, `/max-640`) | `--responsive-nav-gutter` | Responsive `nav/gutter` (modes: Desktop, ≤ 900px, ≤ 768px, ≤ 640px) |
+
+## Responsive tokens
+Everything that changes size between breakpoints is a `--responsive-*` token, so the rules live in one place
+instead of being scattered through media queries. Each breakpoint is a token set in `tokens.json` and a mode
+of the **Responsive** collection in Figma. `build-tokens.py` writes the desktop values to `:root`, then one
+`@media (max-width: …)` block per breakpoint with only what changes. Components just use the token.
+In Figma, set the Responsive mode on a frame (e.g. the mobile nav variants use ≤ 640px) and its bound values switch.
+
+| Token | Desktop | ≤ 900px | ≤ 768px | ≤ 640px |
+|---|---|---|---|---|
+| `frame-width` | 18 | 18 | 9 | 9 |
+| `nav/height` (body offset) | 160 | 160 | 160 | 80 |
+| `nav/padding-top` | 64 | 64 | 64 | 24 |
+| `nav/padding-top-shrunk` | 32 | 32 | 32 | 12 |
+| `nav/padding-bottom` | 16 | 16 | 16 | 8 |
+| `nav/gutter` | 32 | 32 | 32 | 16 |
+| `nav/logo` | 80 | 80 | 80 | 48 |
+| `nav/link-padding-x` | 20 | 20 | 20 | 8 |
+| `case-study/gutter` | 64 | 64 | 16 | 16 |
+| `case-study/list-indent` | 0 | 0 | 24 | 24 |
+| `clients/padding-y` | 96 | 96 | 64 | 64 |
+| `clients/gap` | 64 | 64 | 40 | 40 |
+| `clients/logo-gap-row` | 40 | 40 | 32 | 32 |
+| `clients/logo-gap-column` | 40 | 40 | 40 | 40 |
+| `fun-facts/grid-gap` | 64 | 32 | 32 | 32 |
+
+Column-count changes (grids going 4 → 2 → 1 etc.) are layout, not tokens, and stay as media queries in the page CSS.
+To add a responsive value: add it to all four `responsive/*` sets in `tokens.json`, run the build, use the
+`--responsive-*` variable, and add the same variable (aliasing the same primitives) to Figma's Responsive collection.
 
 Dark mode follows the system (`prefers-color-scheme`). Only tokens whose dark value
 differs are emitted in the dark block of `tokens.css`.
@@ -36,7 +66,7 @@ Page content is 1026px wide (`layout/content-width`). `--container-width` = cont
 | `.btn` `.btn-primary/-secondary/-tertiary` `.btn-strong` (`:hover`, `:active`) | button (Hierarchy × Bold text × State) |
 | `.section-header` + `.btn-secondary.btn-strong` | Case Studies heading row with the "View all" button (home) |
 | `.hero.hero-stacked` + `.case-studies-grid` | Work page Hero (eyebrow, "My work", 2×2 case cards) |
-| `.site-nav` (+ `.is-shrunk`, `js/nav.js`) | Nav (Shrink=False / Shrink=True). Fixed to the top on every page; shrinks on scroll. Uses tertiary buttons; current page = `aria-current`. |
+| `.site-nav` (+ `.is-shrunk`, `js/nav.js`) | Nav (Device=Desktop/Mobile × Shrink=False/True; Mobile = Responsive mode ≤ 640px). Fixed to the top on every page; shrinks on scroll. Uses tertiary buttons; current page = `aria-current`. |
 | `.phil-card` | Philosophy Card |
 | `.case-card` | Case Card |
 | `.wave-divider` | Wave Divider |
@@ -54,7 +84,7 @@ Page content is 1026px wide (`layout/content-width`). `--container-width` = cont
 | `.carousel-dot` (`.active`) | Carousel Dot (State) |
 | `.carousel-card` | Carousel Card |
 | `.clients` / `.clients-logos` / `.client-logo` (inline SVG sprite at top of `index.html`) | "Selected companies & clients" frame; logos bound to `color/text/primary`, plate to `color/bg/page` |
-| `body::before` viewport frame | screen stroke bound to `color/border/frame` + `layout/frame-width` |
+| `body::before` viewport frame | screen stroke bound to `color/border/frame` + Responsive `frame-width` |
 
 ## Known gaps
 - Client logos are monochrome (JB Hunt's yellow accent is not carried into code). To add a logo, add a `<symbol id="logo-name">` to the sprite and a matching `<svg class="client-logo"><use href="#logo-name"/></svg>`; marks must have no hardcoded fill so they follow `--color-text-primary`.

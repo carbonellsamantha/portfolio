@@ -120,7 +120,7 @@
       color: var(--ink);
     }
 
-    .cs-inner { padding: 0 var(--space-16); }
+    .cs-inner { padding: 0 var(--responsive-case-study-gutter); }
 
     .cs-body {
       font-size: var(--font-size-18);
@@ -164,6 +164,7 @@
     /* Numbered list inside body copy (Figma: Context & Challenge) */
     .cs-list {
       list-style: decimal;
+      padding-left: var(--responsive-case-study-list-indent);
       margin-bottom: var(--space-4);
       font-size: var(--font-size-18);
       line-height: var(--line-height-180);
@@ -228,8 +229,6 @@
       .cs-meta          { grid-template-columns: 1fr 1fr; }
       .cs-solution-grid { grid-template-columns: 1fr; }
       .cs-results-grid  { grid-template-columns: 1fr; }
-      .cs-inner         { padding: 0 var(--space-4); }
-      .cs-list          { padding-left: var(--space-6); }
     }
 
     @media (max-width: 480px) {

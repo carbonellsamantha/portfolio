@@ -66,6 +66,17 @@ dark_changed = [r for r in dark if r not in light]
 css = '/* GENERATED from design-system/tokens.json. Do not edit by hand; run design-system/build-tokens.py */\n'
 css += ':root {\n  /* Primitives */\n' + block(prim) + '\n\n  /* Semantic: light (default) */\n' + block(light) + '\n\n  /* Typography */\n' + block(typo_vars) + '\n}\n\n'
 css += '/* Semantic: dark. Only tokens whose value differs from light are listed. */\n@media (prefers-color-scheme: dark) {\n  :root {\n' + block(dark_changed, '    ') + '\n  }\n}\n'
+
+# Responsive: one token set per breakpoint (Figma: Responsive collection, one mode each). Desktop goes in :root;
+# each smaller breakpoint lists only what changes from the one above it (the max-width queries cascade in order).
+BREAKPOINTS = [('responsive/max-900', 900), ('responsive/max-768', 768), ('responsive/max-640', 640)]
+prev = semantic('responsive/desktop')
+css += '\n/* Responsive (Figma: Responsive collection). Desktop values; the breakpoints below override them. */\n:root {\n' + block(prev) + '\n}\n'
+for setname, bp in BREAKPOINTS:
+    rows = semantic(setname)
+    changed = [r for r in rows if r not in prev]
+    css += '@media (max-width: %dpx) {\n  :root {\n%s\n  }\n}\n' % (bp, block(changed, '    '))
+    prev = rows
 open(os.path.join(here, '..', 'css', 'tokens.css'), 'w').write(css)
 
 ty = '/* GENERATED from design-system/tokens.json. Do not edit by hand. */\n'
@@ -76,4 +87,4 @@ for p, t in flat(data['typography']['text']):
     size = m.group(1) if m else 'var(--font-size-%s)' % sz.replace('_', '-')
     ty += '.text-%s {\n  font-family: var(--font-family-%s);\n  font-weight: var(--font-weight-%s);\n  font-size: %s;\n  line-height: var(--line-height-%s);\n}\n' % (p[0], fam, wt, size, lh)
 open(os.path.join(here, '..', 'css', 'typography.css'), 'w').write(ty)
-print('tokens.css: %d primitives, %d semantic (%d differ in dark), %d type vars; typography.css: %d classes' % (len(prim), len(light), len(dark_changed), len(typo_vars), ty.count('{')))
+print('tokens.css: %d primitives, %d semantic (%d differ in dark), %d responsive, %d type vars; typography.css: %d classes' % (len(prim), len(light), len(dark_changed), len(semantic('responsive/desktop')), len(typo_vars), ty.count('{')))

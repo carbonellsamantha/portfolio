@@ -31,6 +31,8 @@ The 1440 mocks are set to Desktop and phone mocks (393 wide) to ≤ 600px. The n
 | Token | Desktop | ≤ 900px | ≤ 768px | ≤ 640px | ≤ 600px |
 |---|---|---|---|---|---|
 | `frame-width` | 18 | 18 | 9 | 9 | 9 |
+| `page/gutter` | 32 | 32 | 32 | 32 | 20 |
+| `section/padding-y` | 64 | 64 | 64 | 64 | 40 |
 | `nav/height` (body offset) | 160 | 160 | 160 | 80 | 80 |
 | `nav/padding-top` | 64 | 64 | 64 | 24 | 24 |
 | `nav/padding-top-shrunk` | 32 | 32 | 32 | 12 | 12 |

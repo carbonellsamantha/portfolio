@@ -24,7 +24,7 @@ body {
 .container {
   max-width: var(--container-width);
   margin: 0 auto;
-  padding: 0 var(--space-8);
+  padding: 0 var(--responsive-page-gutter);
 }
 
 /* ── Hero (Figma: Hero) ───────────────────────────────────── */
@@ -49,20 +49,20 @@ body {
   color: var(--ink);
 }
 /* Landing-page hero that holds the content below it (Work) */
-.hero-stacked { padding-bottom: var(--space-16); }
+.hero-stacked { padding-bottom: var(--responsive-section-padding-y); }
 
 /* ── Wave divider (Figma: Wave Divider) ───────────────────── */
 .wave-divider {
   max-width: var(--container-width);
   margin: 0 auto;
-  padding: 0 var(--space-8);
+  padding: 0 var(--responsive-page-gutter);
   overflow: hidden;
   line-height: 0;
 }
 .wave-divider img { display: block; width: 100%; height: auto; }
 
 /* ── Case studies ─────────────────────────────────────────── */
-.case-studies { padding: var(--space-16) 0; }
+.case-studies { padding: var(--responsive-section-padding-y) 0; }
 .section-header {
   display: flex;
   align-items: center;

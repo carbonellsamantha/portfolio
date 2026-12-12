@@ -22,13 +22,13 @@
     .container {
       max-width: var(--container-width);
       margin: 0 auto;
-      padding: 0 var(--space-8);
+      padding: 0 var(--responsive-page-gutter);
     }
 
 
     /* ── Hero ───────────────────────────────────────────────────── */
     .cs-hero {
-      padding: var(--space-16) 0;
+      padding: var(--responsive-section-padding-y) 0;
       display: flex;
       flex-direction: column;
       gap: var(--space-6);
@@ -90,14 +90,14 @@
     .wave-divider {
       max-width: var(--container-width);
       margin: 0 auto;
-      padding: 0 var(--space-8);
+      padding: 0 var(--responsive-page-gutter);
       line-height: 0;
     }
 
     .wave-divider img { display: block; width: 100%; height: auto; }
 
     /* ── Sections ────────────────────────────────────────────────── */
-    .cs-section { padding: var(--space-16) 0; }
+    .cs-section { padding: var(--responsive-section-padding-y) 0; }
 
     .cs-section-title {
       display: flex;

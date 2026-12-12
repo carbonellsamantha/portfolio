@@ -164,6 +164,8 @@
 /* Responsive (Figma: Responsive collection). Desktop values; the breakpoints below override them. */
 :root {
   --responsive-frame-width: var(--layout-frame-width);
+  --responsive-page-gutter: var(--space-8);
+  --responsive-section-padding-y: var(--space-16);
   --responsive-nav-height: var(--layout-nav-height);
   --responsive-nav-padding-top: var(--space-16);
   --responsive-nav-padding-top-shrunk: var(--space-8);
@@ -217,6 +219,8 @@
 }
 @media (max-width: 600px) {
   :root {
+    --responsive-page-gutter: var(--space-5);
+    --responsive-section-padding-y: var(--space-10);
     --responsive-carousel-margin-x: var(--space-0);
     --responsive-carousel-content-padding-top: var(--space-2);
     --responsive-carousel-content-min-height: 320px;

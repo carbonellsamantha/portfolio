@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-THN55RTWZT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-THN55RTWZT');
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Reset — Smashley's Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Inter:wght@400&family=Montserrat:wght@400;500;600;700;800&family=Gochi+Hand&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="images/S-logomark-nobg.png" />
+  <link rel="apple-touch-icon" href="images/S-logomark-nobg.png" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/texture.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/reset.css" />
+</head>
+<body class="reset-page">
+
+  <!-- Nav — Figma: Component 1 (shared .site-nav) -->
+  <nav class="site-nav" aria-label="Main">
+    <div class="site-nav-inner">
+      <a href="index.html"><img src="images/S-logomark-nobg.png" class="nav-logo" alt="Smashley logo" /></a>
+      <div class="nav-links">
+        <a class="btn btn-tertiary" href="index.html#work" aria-current="true">Portfolio</a>
+        <a class="btn btn-tertiary" href="about.html">About</a>
+        <a class="btn btn-tertiary" href="Samantha-Ashley-Carbonell-Resume.pdf" target="_blank" rel="noopener">Resume ➹</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sections sit side by side. One scroll, swipe or arrow key snaps to the next: the new section
+       slides in from the right edge and pushes the previous one off to the left (js/reset-layout.js).
+       On mobile each carousel card is a snap of its own. -->
+  <main class="reset-deck">
+
+  <!-- Section 1 — Figma: Case Study — Reset (desktop 2147:24529, mobile 2151:25246) -->
+  <section class="reset-slide" aria-label="Reset: tasks and challenges">
+  <div class="reset">
+    <!-- On mobile this screen stays put while scrolling slides Tasks → Challenges -->
+    <div class="reset-screen">
+
+      <!-- Phone graphic: Ester bursts out of the phone (reset-phone.html) -->
+      <div class="reset-visual">
+        <!-- .reset-phone marks where the phone sits; the frame around it is much larger so Ester never meets its edge -->
+        <div class="reset-phone" aria-hidden="true"></div>
+        <iframe class="reset-phone-frame" src="reset-phone.html" title="Ester, the Reset mascot, bursting out of a phone" tabindex="-1" loading="eager"></iframe>
+        <img class="reset-logo reset-logo--visual" src="images/reset/reset-logo.svg" width="204" height="56" alt="" aria-hidden="true" />
+      </div>
+
+      <div class="reset-copy">
+        <h1 class="reset-title"><img class="reset-logo" src="images/reset/reset-logo.svg" width="204" height="56" alt="Reset" /></h1>
+
+        <!-- Figma layer: "Narrarate this". Every [data-narrate] element is read aloud, in order. -->
+        <div class="reset-narrated" data-narration-root>
+          <section class="reset-group is-active" aria-labelledby="reset-tasks">
+            <h2 class="reset-group-title" id="reset-tasks" data-narrate>Tasks</h2>
+            <ul class="reset-list">
+              <li><span class="reset-list-text" data-narrate>Apply new branding to the design system</span></li>
+              <li><span class="reset-list-text" data-narrate>Flesh out incomplete features</span></li>
+            </ul>
+            <p class="reset-note">
+              <span class="reset-note-arrow reset-note-arrow--mobile" aria-hidden="true"><img src="images/reset/note-arrow-mobile.svg" width="75.995" height="55" alt="" /></span>
+              <span class="reset-note-text" data-narrate>This case study will cover <br class="reset-note-br" />the AI chat feature only</span>
+              <span class="reset-note-arrow reset-note-arrow--desktop" aria-hidden="true"><img src="images/reset/note-arrow-desktop.svg" width="91.7883" height="57" alt="" /></span>
+            </p>
+          </section>
+
+          <section class="reset-group" aria-labelledby="reset-challenges">
+            <h2 class="reset-group-title" id="reset-challenges" data-narrate>Challenges</h2>
+            <ul class="reset-list">
+              <li><span class="reset-list-text" data-narrate>Fixed launch in three months</span></li>
+              <li><span class="reset-list-text" data-narrate>Most screens mid development</span></li>
+            </ul>
+          </section>
+        </div>
+
+        <!-- Figma: Meta Item (.cs-meta-item) -->
+        <div class="reset-meta">
+          <div class="cs-meta-item">
+            <span class="cs-meta-icon"><img src="images/reset/icon-calendar.svg" width="20.0066" height="18.1811" alt="" /></span>
+            <div class="cs-meta-text">
+              <p class="cs-meta-value">Apr 2026 - Jun 2026</p>
+            </div>
+          </div>
+          <div class="cs-meta-item">
+            <span class="cs-meta-icon"><img src="images/reset/icon-team.svg" width="20.0075" height="18.2939" alt="" /></span>
+            <div class="cs-meta-text">
+              <p class="cs-meta-value">Senior Product Designer</p>
+              <p class="cs-meta-sub">+1 designer, +1 developer</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <!-- Section 2 — Figma: reset - part 2 (desktop 2157:30205, mobile 2157:31313) -->
+  <section class="reset-slide" aria-labelledby="reset2-title">
+  <div class="reset2">
+    <!-- Visual: separate layers, placed in Figma's own coordinates (desktop stage 505×644, mobile
+         stage 393×206) and scaled to fit by js/reset-layout.js. Each phone is the iPhone from the
+         section 1 artifact (reset-phone.html) holding a live HTML screen rebuilt from Figma
+         "reset-before" (2139:6249), so the camera can zoom in without blur. -->
+    <div class="reset2-visual" aria-hidden="true">
+
+      <!-- Camera: js/reset-cues.js pans / zooms .r2-cam and lights up [data-cue] parts in step with
+           the narration. Marks ([data-mark]) draw on when their cue comes up. -->
+      <div class="reset2-stage reset2-stage--desktop">
+        <div class="r2-cam">
+        <div class="r2-phone r2-phone--a" data-phone="a">
+          <div class="r2-device"><i class="r2-btn" style="left:-2.5px;top:185px;height:34px"></i><i class="r2-btn" style="left:-2.5px;top:265px;height:62px"></i><i class="r2-btn" style="left:-2.5px;top:340px;height:62px"></i><i class="r2-btn" style="right:-2.5px;top:250px;height:100px"></i>
+            <!-- Figma: reset-before / Screen (2139:6250) — Ester lives in one tab of the bottom nav -->
+            <div class="r2-screen r2s-home">
+              <div class="r2s-status"><span>9:41</span><img src="images/reset/r2b-indicators.svg" width="72" height="13" alt="" /></div>
+              <div class="r2s-page">
+                <div class="r2s-card r2s-greeting">
+                  <span class="r2s-avatar">E</span>
+                  <div><p class="r2s-hello">Samantha.</p><p class="r2s-sub">Stress index at 2 — low. Today’s meals are calibrated to match.</p></div>
+                </div>
+                <div class="r2s-card r2s-status-card">Your evening window has closed. Your body is in recovery mode.</div>
+                <div class="r2s-section-header"><span>TOMORROW’S BREAKFAST</span><img src="images/reset/r2b-pager.svg" width="31" height="7" alt="" /></div>
+                <div class="r2s-meal">
+                  <div class="r2s-photo"><img class="r2s-photo-img" src="images/reset/reset2-oatmeal.jpg" width="1047" height="480" alt="" /><span class="r2s-save"><img src="images/reset/r2b-icon-heart.svg" width="16" height="16" alt="" /></span></div>
+                  <div class="r2s-meal-body">
+                    <p class="r2s-meal-title">Healthy Southwestern Oatmeal</p>
+                    <div class="r2s-chips"><span>441 cal</span><span>27g protein</span></div>
+                    <div class="r2s-why"><span>For Embers:</span><p>Your HRV ran low this morning — balanced breakfast supports recovery.</p></div>
+                    <div class="r2s-actions">
+                      <span class="r2s-round"><img src="images/reset/r2b-icon-thumbup.svg" width="18" height="18" alt="" /></span>
+                      <span class="r2s-round"><img src="images/reset/r2b-icon-thumbdown.svg" width="18" height="18" alt="" /></span>
+                      <span class="r2s-spacer"></span>
+                      <span class="r2s-pill">Recipe</span><span class="r2s-pill r2s-pill--blue">Ask Ester</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="r2s-tabbar">
+                <span class="r2s-tab"><span class="r2s-tab-icon r2s-tab-icon--home"><img src="images/reset/r2b-icon-home.svg" width="20" height="20" alt="" /></span>Home</span>
+                <span class="r2s-tab" data-cue="ester-tab"><span class="r2s-tab-icon r2s-tab-icon--ester"><img src="images/reset/r2b-icon-star.svg" width="20" height="20" alt="" /></span>Ester</span>
+                <span class="r2s-tab r2s-tab--off"><span class="r2s-tab-icon"><img src="images/reset/r2b-icon-user.svg" width="20" height="20" alt="" /></span>Profile</span>
+              </div>
+              <span class="r2s-home-indicator r2s-home-indicator--light"></span>
+              <span class="r2-island"></span>
+            </div>
+          </div>
+        </div>
+        <div class="r2-phone r2-phone--b" data-phone="b">
+          <div class="r2-device"><i class="r2-btn" style="left:-2.5px;top:185px;height:34px"></i><i class="r2-btn" style="left:-2.5px;top:265px;height:62px"></i><i class="r2-btn" style="left:-2.5px;top:340px;height:62px"></i><i class="r2-btn" style="right:-2.5px;top:250px;height:100px"></i>
+            <!-- Figma: reset-before / Screen (2139:6271) — a typical, standalone AI chat -->
+            <div class="r2-screen r2s-chat">
+              <div class="r2s-status"><span>9:41</span><img src="images/reset/r2b-indicators.svg" width="72" height="13" alt="" /></div>
+              <div class="r2s-chat-header" data-cue="chat-header">
+                <span class="r2s-circle"><img src="images/reset/r2b-icon-x.svg" width="18" height="18" alt="" /></span>
+                <span class="r2s-avatar r2s-avatar--md">E</span>
+                <span class="r2s-title"><span class="r2s-name">Ester</span><span class="r2s-tagline">Something that actually understands your body</span></span>
+                <span class="r2s-circle r2s-plus">+</span>
+              </div>
+              <div class="r2s-messages">
+                <div class="r2s-msg" data-cue="greeting">
+                  <span class="r2s-avatar r2s-avatar--sm">E</span>
+                  <p class="r2s-bubble">I’ve been learning your patterns. Ask me anything.</p>
+                </div>
+              </div>
+              <div class="r2s-composer" data-cue="composer">
+                <span class="r2s-input">Ask Ester anything...</span>
+                <span class="r2s-send"><img src="images/reset/r2b-icon-arrow.svg" width="18" height="18" alt="" /></span>
+              </div>
+              <div class="r2s-keyboard" data-cue="keyboard">
+                <div class="r2s-suggest"><span>i</span><span>the</span><span>i’m</span></div>
+                <div class="r2s-row"><span class="r2s-key">q</span><span class="r2s-key">w</span><span class="r2s-key">e</span><span class="r2s-key">r</span><span class="r2s-key">t</span><span class="r2s-key">y</span><span class="r2s-key">u</span><span class="r2s-key">i</span><span class="r2s-key">o</span><span class="r2s-key">p</span></div>
+                <div class="r2s-row"><span class="r2s-key">a</span><span class="r2s-key">s</span><span class="r2s-key">d</span><span class="r2s-key">f</span><span class="r2s-key">g</span><span class="r2s-key">h</span><span class="r2s-key">j</span><span class="r2s-key">k</span><span class="r2s-key">l</span></div>
+                <div class="r2s-row"><span class="r2s-key">z</span><span class="r2s-key">x</span><span class="r2s-key">c</span><span class="r2s-key">v</span><span class="r2s-key">b</span><span class="r2s-key">n</span><span class="r2s-key">m</span></div>
+                <div class="r2s-row r2s-row--bottom"><span class="r2s-key r2s-key--mod">123</span><span class="r2s-key r2s-key--space"></span><span class="r2s-key r2s-key--go"><img src="images/reset/r2b-icon-arrow-white.svg" width="20" height="20" alt="" /></span></div>
+              </div>
+              <span class="r2s-home-indicator r2s-home-indicator--dark"></span>
+              <span class="r2-island"></span>
+            </div>
+          </div>
+        </div>
+        <img class="r2-mark r2-circle" data-mark="circle" src="images/reset/reset2-circle.svg" width="94" height="89" alt="" />
+        <img class="r2-mark r2-connector" data-mark="connector" src="images/reset/reset2-connector.svg" width="147" height="276" alt="" />
+        </div>
+      </div>
+
+      <!-- Mobile: same phones (copied in from the desktop stage by js/reset-cues.js), no handwritten notes -->
+      <div class="reset2-stage reset2-stage--mobile">
+        <div class="r2-cam">
+        <div class="r2-phone r2-phone--a" data-phone="a" data-copy-of="a"></div>
+        <div class="r2-phone r2-phone--b" data-phone="b" data-copy-of="b"></div>
+        <img class="r2-mark r2-circle" data-mark="circle" src="images/reset/reset2-circle-mobile.svg" width="66" height="63" alt="" />
+        <img class="r2-mark r2-connector" data-mark="connector" src="images/reset/reset2-connector-mobile.svg" width="110" height="82" alt="" />
+        </div>
+      </div>
+    </div>
+
+    <div class="reset2-copy">
+      <h2 class="reset2-title" id="reset2-title">A bigger vision <br class="reset2-title-br" />for Ester’s chat</h2>
+
+      <!-- Figma layer: "Narrarate this". Read aloud from audio/reset-narration-2.mp3.
+           On mobile each card is a carousel stop; the card in view is full, the others 24%. -->
+      <div class="reset2-narrated" data-narration-root>
+        <p class="reset2-card reset2-text" data-narrate>Ester, Reset’s AI weight loss coach, was originally confined to a standalone chat interface, with little differentiation from other AI assistants.</p>
+        <p class="reset2-card reset2-text" data-narrate>Yet the effectiveness of its coaching depended on how frequently users interacted with it. The challenge was to bring chat into the broader app experience, creating more opportunities for Ester to learn about each user.</p>
+        <!-- Figma: Findings Box (2026:797) -->
+        <div class="reset2-card reset2-findings">
+          <p class="reset2-findings-title" data-narrate>Goals for the new experience:</p>
+          <div class="reset2-finding">
+            <span class="reset2-finding-num" aria-hidden="true">➊</span>
+            <span class="reset2-finding-text" data-narrate>Initiate conversations to gain user insights</span>
+          </div>
+          <div class="reset2-finding">
+            <span class="reset2-finding-num" aria-hidden="true">➋</span>
+            <span class="reset2-finding-text" data-narrate>Make speaking the primary interaction</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <!-- Section 3 — Figma: reset - part 3 (2184:1085). Three design concepts; each concept is a stop. -->
+  <section class="reset-slide reset3-slide" aria-labelledby="reset3-heading">
+  <div class="reset3">
+    <h2 class="reset3-sr" id="reset3-heading">Design concepts</h2>
+
+    <div class="reset3-copy">
+      <!-- Figma: Progress (2186:1744). Tabs jump to a concept; the bar under the active one fills as
+           its narration plays (js/reset-concepts.js). -->
+      <div class="reset3-tabs" role="tablist" aria-label="Concepts">
+        <button class="reset3-tab" type="button" role="tab" data-concept="0" aria-selected="true" aria-controls="reset3-concept-1"><span class="reset3-tab-label" data-narrate-for="reset3-concept-1">Concept 1</span><span class="reset3-bar"><i></i></span></button>
+        <button class="reset3-tab" type="button" role="tab" data-concept="1" aria-selected="false" aria-controls="reset3-concept-2"><span class="reset3-tab-label" data-narrate-for="reset3-concept-2">Concept 2</span><span class="reset3-bar"><i></i></span></button>
+        <button class="reset3-tab" type="button" role="tab" data-concept="2" aria-selected="false" aria-controls="reset3-concept-3"><span class="reset3-tab-label" data-narrate-for="reset3-concept-3">Concept 3</span><span class="reset3-bar"><i></i></span></button>
+      </div>
+
+      <!-- Figma layer: "Narrarate this". One clip per concept (audio/reset-narration-3a/b/c.mp3);
+           the tab label is read first, then the title and body. -->
+      <div class="reset3-concepts">
+        <div class="reset3-concept" id="reset3-concept-1" data-narration-root data-concept="0" role="tabpanel">
+          <h3 class="reset3-title" data-narrate>Always within reach</h3>
+          <p class="reset3-text" data-narrate>Make Ester accessible from any screen through an expandable voice interface that preserves the user’s current context.</p>
+        </div>
+        <div class="reset3-concept" id="reset3-concept-2" data-narration-root data-concept="1" role="tabpanel">
+          <h3 class="reset3-title" data-narrate>Ester voicemails</h3>
+          <p class="reset3-text" data-narrate>Have Ester initiate conversations through personalized voice messages, turning traditional chat into a call-like experience.</p>
+        </div>
+        <div class="reset3-concept" id="reset3-concept-3" data-narration-root data-concept="2" role="tabpanel">
+          <h3 class="reset3-title" data-narrate>Small questions, easy answers</h3>
+          <p class="reset3-text" data-narrate>Surface contextual questions throughout the app, capturing insights about users through quick voice responses.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual: Figma Frame 9 (2184:1554), a stack of three phones, one per concept, drawn at Figma
+         size (409×676) and scaled to fit. The front phone plays its idea's prototype (Figma file
+         "ResetLOCALSAVE", Ideas 1–3) as live, layered HTML; moving to another concept sends the front
+         phone to the back and brings the next one forward. -->
+    <div class="reset3-visual" aria-hidden="true">
+      <div class="reset3-stage">
+
+        <!-- Idea 1 — Ask Ester anywhere (40000099:2057) -->
+        <div class="r3-phone" data-idea="0">
+          <div class="r2-device"><i class="r2-btn" style="left:-2.5px;top:185px;height:34px"></i><i class="r2-btn" style="left:-2.5px;top:265px;height:62px"></i><i class="r2-btn" style="left:-2.5px;top:340px;height:62px"></i><i class="r2-btn" style="right:-2.5px;top:250px;height:100px"></i>
+            <div class="r3-screen r3-i1" data-step="bar">
+              <div class="r3-ui">
+                <div class="r3-page"><img src="images/reset/r3/r3-home-page.jpg" width="402" height="874" alt="" /></div>
+                <!-- 1. The thin bar -->
+                <div class="r3-tabbar">
+                  <div class="r3-tabs-row">
+                    <span class="r3-tab r3-tab--on"><svg class="r3-ic r3-ic--home" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M3 10.5L12 3L21 10.5V20a1 1 0 0 1-1 1H15V15H9V21H4a1 1 0 0 1-1-1V10.5Z"/></svg></span>
+                    <span class="r3-tab"><svg class="r3-ic r3-ic--user" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                  </div>
+                  <div class="r3-strip"><img class="r3-logo" src="images/reset/r3/r3-ester-logo.svg" width="40" height="40" alt="" /></div>
+                </div>
+                <!-- 2–4. The panel grows up and pushes the page -->
+                <div class="r3-panel">
+                  <img class="r3-logo r3-panel-logo" src="images/reset/r3/r3-ester-logo.svg" width="40" height="40" alt="" />
+                  <div class="r3-p r3-p-ask">
+                    <p class="r3-prompt">What can I help you with?</p>
+                    <p class="r3-try">TRY SAYING</p>
+                    <div class="r3-chips"><span>“Swap Thursday’s dinner”</span><span>“Log my lunch”</span><span>“How did I sleep?”</span></div>
+                  </div>
+                  <div class="r3-p r3-p-talk">
+                    <p class="r3-ask-small">What can I help you with?</p>
+                    <div class="r3-talk-bubble">
+                      <p class="r3-transcript" data-type="Can I swap Thursday’s dinner for something faster?"></p>
+                      <div class="r3-talk-row"><div class="r3-wave r3-wave--white"></div><span class="r3-round"><svg class="r3-ic r3-ic--delete" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.3 20.5c-1 0-1.8-.8-1.8-1.8V6h-.25a.75.75 0 0 1 0-1.5H9c0-.5.4-.9.9-.9h4.2c.5 0 .9.4.9.9h3.75a.75.75 0 0 1 0 1.5h-.25v12.7c0 1-.8 1.8-1.8 1.8H7.3ZM17 6H7v12.7c0 .2.1.3.3.3h9.4c.2 0 .3-.1.3-.3V6Zm-6.85 11a.75.75 0 0 0 .75-.75v-7.5a.75.75 0 0 0-1.5 0v7.5c0 .41.34.75.75.75Zm3.7 0a.75.75 0 0 0 .75-.75v-7.5a.75.75 0 0 0-1.5 0v7.5c0 .41.34.75.75.75Z"/></svg></span></div>
+                    </div>
+                  </div>
+                  <div class="r3-p r3-p-answer">
+                    <div class="r3-you">Swap Thursday’s dinner for something faster?</div>
+                    <p class="r3-reply">Sure. Two 15-minute options with the same protein:</p>
+                    <div class="r3-option"><img src="images/reset/r3/r3-thumb-meal.jpg" width="48" height="48" alt="" /><div><b>Miso salmon bowl</b><small>15 min · 41g protein</small></div><span class="r3-swap" data-tap="swap">Swap</span></div>
+                    <div class="r3-option"><img src="images/reset/r3/r3-thumb-meal.jpg" width="48" height="48" alt="" /><div><b>Chicken wrap</b><small>10 min · 38g protein</small></div><span class="r3-swap">Swap</span></div>
+                  </div>
+                  <div class="r3-controls">
+                    <span class="r3-collapse"><svg class="r3-ic r3-ic--down" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M6 9l6 6 6-6"/></svg></span>
+                    <div class="r3-orb"><span class="r3-orb-btn" data-tap="orb"><svg class="r3-ic r3-ic--mic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M19 10v2a7 7 0 0 1-14 0v-2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 19v3"/></svg><svg class="r3-ic r3-ic--arrowup" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 19V5M19 12l-7-7-7 7"/></svg></span><small class="r3-orb-cap"><b class="c-ask">Tap to speak</b><b class="c-talk">Tap to send</b><b class="c-answer">Tap to reply</b></small></div>
+                    <span class="r3-balance"></span>
+                  </div>
+                </div>
+                <!-- 5. Back to the bar, with the result -->
+                <div class="r3-esterbar">
+                  <svg class="r3-ic r3-ic--home" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M3 10.5L12 3L21 10.5V20a1 1 0 0 1-1 1H15V15H9V21H4a1 1 0 0 1-1-1V10.5Z"/></svg>
+                  <div class="r3-pill"><span class="r3-check"><svg class="r3-ic r3-ic--check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M20 6L9 17l-5-5"/></svg></span><b>Dinner swapped</b><em>Undo</em></div>
+                  <svg class="r3-ic r3-ic--user" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M4 21a8 8 0 0 1 16 0"/></svg>
+                </div>
+                <div class="r3-status"><span>9:41</span><img src="images/reset/r2b-indicators.svg" width="72" height="13" alt="" /></div>
+                <i class="r3-tap"></i>
+              </div>
+              <div class="r2-island"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Idea 2 — A voicemail that becomes a call (40000100:2052) -->
+        <div class="r3-phone" data-idea="1">
+          <div class="r2-device"><i class="r2-btn" style="left:-2.5px;top:185px;height:34px"></i><i class="r2-btn" style="left:-2.5px;top:265px;height:62px"></i><i class="r2-btn" style="left:-2.5px;top:340px;height:62px"></i><i class="r2-btn" style="right:-2.5px;top:250px;height:100px"></i>
+            <div class="r3-screen r3-i2" data-step="home">
+              <div class="r3-ui">
+                <!-- 1. Message on home -->
+                <div class="r3-page r3-page--split" style="--card:148px">
+                  <div class="r3-page-top"></div>
+                  <div class="r3-msg">
+                    <p class="r3-eyebrow"><i></i>Message from Ester</p>
+                    <div class="r3-card r3-card--voicemail"><p>Your week’s looking really solid, you hit your protein goal four days in a row! Did that feel like you wer…</p><span class="r3-play" data-tap="play"><svg class="r3-ic r3-ic--playfilled" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 16.44V7.56c0-.66.75-1.1 1.38-.77l7 4.45c.55.36.55 1.16 0 1.52l-7 4.45c-.63.4-1.38-.04-1.38-.77Z"/></svg></span></div>
+                  </div>
+                  <div class="r3-page-rest"></div>
+                </div>
+                <div class="r3-fade"></div>
+                <div class="r3-nav"><span class="r3-nav-on"><svg class="r3-ic r3-ic--navhome" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 19h3.35v-5.04c0-.5.4-.9.9-.9h3.5c.5 0 .9.4.9.9V19H18v-8.85a.3.3 0 0 0-.13-.25l-5.69-4.28a.3.3 0 0 0-.36 0L6.13 9.9a.3.3 0 0 0-.13.25V19Zm-1.5 0v-8.85c0-.57.27-1.11.72-1.45l5.7-4.29a2.5 2.5 0 0 1 3.16 0l5.7 4.29c.45.34.72.88.72 1.45V19c0 .82-.68 1.5-1.5 1.5h-3.94a.9.9 0 0 1-.9-.9v-5.04h-2.31v5.04c0 .5-.4.9-.9.9H6c-.82 0-1.5-.68-1.5-1.5Z"/></svg></span><img class="r3-logo" src="images/reset/r3/r3-ester-logo.svg" width="40" height="40" alt="" /><span><svg class="r3-ic r3-ic--navaccount" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.02 17.29A11 11 0 0 1 12 15.25c2.27 0 4.27.68 5.98 2.04A8 8 0 0 0 20 12a8 8 0 1 0-16 0c0 2.1.67 3.86 2.02 5.29ZM12 12.75a3.25 3.25 0 1 1 0-6.5 3.25 3.25 0 0 1 0 6.5ZM12 21.5a9.5 9.5 0 1 1 0-19 9.5 9.5 0 0 1 0 19Zm0-1.5c1.77 0 3.4-.55 4.84-1.65A9 9 0 0 0 12 16.75a8.5 8.5 0 0 0-4.84 1.6A7.9 7.9 0 0 0 12 20Zm0-8.75a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5Z"/></svg></span></div>
+                <!-- 2–6. It opens into a call -->
+                <div class="r3-call">
+                  <div class="r3-call-bg"></div>
+                  <span class="r3-timer">0:01</span>
+                  <img class="r3-ester3d" src="images/reset/r3/r3-ester-3d.jpg" width="270" height="270" alt="" />
+                  <div class="r3-captions"></div>
+                  <p class="r3-listening">listening...</p>
+                  <div class="r3-callctl">
+                    <span><i class="r3-cbtn r3-cbtn--end"><svg class="r3-ic r3-ic--end" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 15C8 10 16 10 21 15L19 18L15 17V14C13.05 13.39 10.95 13.39 9 14V17L5 18L3 15Z"/></svg></i>End</span>
+                    <span><i class="r3-cbtn r3-cbtn--vol"><svg class="r3-ic r3-ic--vol" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M11 5L6 9H2v6h4l5 4V5Z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></i>Speaker</span>
+                    <span class="r3-callctl-read"><i class="r3-cbtn r3-cbtn--read"><svg class="r3-ic r3-ic--msg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/></svg></i>Read</span>
+                  </div>
+                  <div class="r3-composer"><span>Type anything…</span><i class="r3-talk"><svg class="r3-ic r3-ic--wave" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/></svg></i></div>
+                  <div class="r3-recorder">
+                    <p class="r3-transcript" data-type="Honestly didn’t feel like I was trying. Just kept making that chicken thing from Monday."></p>
+                    <div class="r3-rec-row"><i class="r3-round"><svg class="r3-ic r3-ic--x" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M18 6L6 18M6 6l12 12"/></svg></i><div class="r3-wave r3-wave--white"></div><i class="r3-round"><svg class="r3-ic r3-ic--stop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg></i><i class="r3-send" data-tap="send"><svg class="r3-ic r3-ic--arrowup" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 19V5M19 12l-7-7-7 7"/></svg></i></div>
+                  </div>
+                  <div class="r3-sheet">
+                    <i class="r3-grab"></i>
+                    <p class="r3-sheet-ester">Your week’s looking really solid, you hit your <b>protein goal</b> four days in a row!</p>
+                    <p class="r3-sheet-q">Did that feel like you were pushing for it, or did it just happen?</p>
+                    <div class="r3-sheet-you">Honestly didn’t feel like I was trying. Just kept making that chicken thing from Monday.</div>
+                    <span class="r3-dots"><i></i><i></i><i></i></span>
+                    <div class="r3-composer r3-composer--sheet"><span>Type anything…</span><i class="r3-talk"><svg class="r3-ic r3-ic--wave" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/></svg></i></div>
+                  </div>
+                </div>
+                <div class="r3-status"><span>9:41</span><img src="images/reset/r2b-indicators.svg" width="72" height="13" alt="" /></div>
+                <i class="r3-tap"></i>
+              </div>
+              <div class="r2-island"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Idea 3 — Capture answers (40000101:2052) -->
+        <div class="r3-phone" data-idea="2">
+          <div class="r2-device"><i class="r2-btn" style="left:-2.5px;top:185px;height:34px"></i><i class="r2-btn" style="left:-2.5px;top:265px;height:62px"></i><i class="r2-btn" style="left:-2.5px;top:340px;height:62px"></i><i class="r2-btn" style="right:-2.5px;top:250px;height:100px"></i>
+            <div class="r3-screen r3-i3" data-step="home">
+              <div class="r3-ui">
+                <!-- 1. Question card on home -->
+                <div class="r3-page r3-page--split" style="--card:195px">
+                  <div class="r3-page-top"></div>
+                  <div class="r3-msg">
+                    <p class="r3-eyebrow"><i></i>Quick question from Ester</p>
+                    <div class="r3-card r3-card--question">
+                      <div class="r3-q-ask">
+                        <p class="r3-q">Did anything made it hard to stay on track this week?</p>
+                        <span class="r3-record" data-tap="record"><svg class="r3-ic r3-ic--mic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M19 10v2a7 7 0 0 1-14 0v-2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 19v3"/></svg>Record your answer</span>
+                      </div>
+                      <!-- 3. Sent -->
+                      <div class="r3-q-sent">
+                        <p class="r3-q-reply">Busy workdays push lunch out first. Let’s make it something you can grab in 5 minutes.</p>
+                        <p class="r3-you-said"><i class="r3-mini-play"><svg class="r3-ic r3-ic--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8L7 4Z"/></svg></i>You said: “Work was crazy and I kept skipping lunch…”</p>
+                        <div class="r3-suggest"><img src="images/reset/r3/r3-thumb-meal.jpg" width="64" height="64" alt="" /><div><small>FOR TUE–THU LUNCH</small><b>Make-ahead pesto pasta</b><small>Prep Sunday · grab &amp; go · 32g protein</small></div></div>
+                        <div class="r3-actions"><span class="r3-add" data-tap="add"><b class="a-1">Add to my lunches</b><b class="a-2">Added to Tue–Thu</b></span><span class="r3-other">Other ideas</span></div>
+                        <p class="r3-foot"><span>Saved to What Ester’s learned</span><b>Edit</b></p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="r3-page-rest"></div>
+                </div>
+                <div class="r3-fade"></div>
+                <div class="r3-nav"><span class="r3-nav-on"><svg class="r3-ic r3-ic--navhome" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 19h3.35v-5.04c0-.5.4-.9.9-.9h3.5c.5 0 .9.4.9.9V19H18v-8.85a.3.3 0 0 0-.13-.25l-5.69-4.28a.3.3 0 0 0-.36 0L6.13 9.9a.3.3 0 0 0-.13.25V19Zm-1.5 0v-8.85c0-.57.27-1.11.72-1.45l5.7-4.29a2.5 2.5 0 0 1 3.16 0l5.7 4.29c.45.34.72.88.72 1.45V19c0 .82-.68 1.5-1.5 1.5h-3.94a.9.9 0 0 1-.9-.9v-5.04h-2.31v5.04c0 .5-.4.9-.9.9H6c-.82 0-1.5-.68-1.5-1.5Z"/></svg></span><img class="r3-logo" src="images/reset/r3/r3-ester-logo.svg" width="40" height="40" alt="" /><span><svg class="r3-ic r3-ic--navaccount" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.02 17.29A11 11 0 0 1 12 15.25c2.27 0 4.27.68 5.98 2.04A8 8 0 0 0 20 12a8 8 0 1 0-16 0c0 2.1.67 3.86 2.02 5.29ZM12 12.75a3.25 3.25 0 1 1 0-6.5 3.25 3.25 0 0 1 0 6.5ZM12 21.5a9.5 9.5 0 1 1 0-19 9.5 9.5 0 0 1 0 19Zm0-1.5c1.77 0 3.4-.55 4.84-1.65A9 9 0 0 0 12 16.75a8.5 8.5 0 0 0-4.84 1.6A7.9 7.9 0 0 0 12 20Zm0-8.75a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5Z"/></svg></span></div>
+                <!-- 2. Hold to record -->
+                <div class="r3-shade"></div>
+                <p class="r3-cancel"><svg class="r3-ic r3-ic--back" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M15 18l-6-6 6-6"/></svg>Cancel</p>
+                <div class="r3-holdbubble">
+                  <p class="r3-transcript r3-transcript--big" data-type="Work was crazy and I kept skipping lunch"></p>
+                  <div class="r3-talk-row"><span class="r3-round"><svg class="r3-ic r3-ic--delete" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.3 20.5c-1 0-1.8-.8-1.8-1.8V6h-.25a.75.75 0 0 1 0-1.5H9c0-.5.4-.9.9-.9h4.2c.5 0 .9.4.9.9h3.75a.75.75 0 0 1 0 1.5h-.25v12.7c0 1-.8 1.8-1.8 1.8H7.3ZM17 6H7v12.7c0 .2.1.3.3.3h9.4c.2 0 .3-.1.3-.3V6Zm-6.85 11a.75.75 0 0 0 .75-.75v-7.5a.75.75 0 0 0-1.5 0v7.5c0 .41.34.75.75.75Zm3.7 0a.75.75 0 0 0 .75-.75v-7.5a.75.75 0 0 0-1.5 0v7.5c0 .41.34.75.75.75Z"/></svg></span><div class="r3-wave r3-wave--white"></div><span class="r3-held"><svg class="r3-ic r3-ic--arrowup" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 19V5M19 12l-7-7-7 7"/></svg></span></div>
+                </div>
+                <div class="r3-status"><span>9:41</span><img src="images/reset/r2b-indicators.svg" width="72" height="13" alt="" /></div>
+                <i class="r3-tap"></i>
+              </div>
+              <div class="r2-island"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  </section>
+
+  </main>
+
+  <!-- Figma: Narration control (2160:647). Four playing frames loop; click to mute, click again to resume. -->
+  <button class="narration-control" type="button" data-state="narrating" aria-label="Mute narration">
+    <span class="narration-icon" aria-hidden="true">
+      <span class="narration-bars"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <img class="narration-muted narration-muted--desktop" src="images/reset/icon-volume-off.svg" width="24" height="24" alt="" />
+      <img class="narration-muted narration-muted--mobile" src="images/reset/icon-volume-off-mobile.svg" width="17.6466" height="17.77" alt="" />
+    </span>
+    <span class="narration-label">Narrating</span>
+  </button>
+
+  <!-- Narration: "Smashley" voice, ElevenLabs. One clip per narrated part (a section, or one of section 3's concepts), in page order.
+       Word timings live in js/reset-narration.js -->
+  <audio class="narration-audio" src="audio/reset-narration.mp3" preload="auto"></audio>
+  <audio class="narration-audio" src="audio/reset-narration-2.mp3" preload="auto"></audio>
+  <!-- Section 3: one clip per concept, cut from one take -->
+  <audio class="narration-audio" src="audio/reset-narration-3a.mp3" preload="auto"></audio>
+  <audio class="narration-audio" src="audio/reset-narration-3b.mp3" preload="auto"></audio>
+  <audio class="narration-audio" src="audio/reset-narration-3c.mp3" preload="auto"></audio>
+
+  <script src="js/nav.js"></script>
+  <script src="js/reset-layout.js"></script>
+  <script src="js/reset-narration.js"></script>
+  <script src="js/reset-cues.js"></script>
+  <script src="js/reset-concepts.js"></script>
+</body>
+</html>

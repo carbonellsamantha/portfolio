@@ -1,0 +1,1205 @@
+/* Reset case study — reset.html
+   Figma: "Case Study — Reset" (desktop 2147:24529 · mobile 2151:25246 / 2157:29129 / 2157:28874).
+   Uses tokens from css/tokens.css, the nav + viewport frame from css/components.css.
+
+   Layouts
+   ≥ 1100px  Desktop (Figma Desktop): copy column 585px + phone, centred in 1090px.
+   900–1099  Narrow desktop (in-between): same two columns, copy column flexes, phone scales down.
+   641–899   Tablet (in-between): phone stacked on top like mobile, Tasks + Challenges side by side.
+   ≤ 640px   Mobile (Figma MObile): full-height screen; each scroll / swipe snaps the
+             Tasks / Challenges carousel one card across (js/reset-layout.js); the narration moves it too.
+             The section not in view dims to 24%.
+
+   Sections (.reset-slide) fill the window and sit side by side. The page itself never scrolls:
+   one gesture snaps to the next stop, the new section sliding in from the right edge and pushing
+   the previous one off to the left. Section 2 (.reset2) styles are at the end of this file. */
+
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+img { display: block; }
+
+:root { --content-width: var(--layout-content-width); } /* → --container-width 1090px (css/theme.css) */
+
+.reset-page {
+  /* Figma: type/body-xl, type/display-lead (desktop values; overridden per breakpoint below) */
+  --reset-body-xl: 24px;
+  --reset-display-lead: var(--font-size-22);
+  --reset-gutter: var(--space-8);
+  --reset-narration-offset: calc(var(--responsive-frame-width) + 22px);
+
+  padding-top: 0; /* the page lays itself out under the fixed nav */
+  font-family: var(--font-family-body);
+  color: var(--color-text-secondary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Sections deck ───────────────────────────────────────────── */
+html:has(.reset-page) { overflow: hidden; height: 100%; overscroll-behavior: none; }
+.reset-page { overflow: hidden; height: 100%; overscroll-behavior: none; }
+.reset-deck {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.reset-slide {
+  /* --offset: 0 current, -1 pushed off to the left, 1 waiting off the right edge (js/reset-layout.js) */
+  --offset: 0;
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto; /* only scrolls when a window is too short for the section */
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  transform: translateX(calc(var(--offset) * 100%));
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.reset-slide::-webkit-scrollbar { display: none; }
+.reset-slide + .reset-slide { --offset: 1; } /* before the script runs */
+
+/* ── Page layout (desktop) ───────────────────────────────────── */
+.reset {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: calc(var(--responsive-nav-height) + var(--reset-gutter)) var(--reset-gutter) clamp(var(--space-16), 12vh, var(--space-32));
+  display: grid;
+  grid-template-columns: 585px minmax(0, 1fr);
+  grid-template-areas: "copy visual";
+  column-gap: var(--space-6);
+}
+
+.reset-screen { display: contents; } /* a real box only on mobile (sticky screen) */
+
+.reset-copy {
+  grid-area: copy;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--reset-gutter);
+}
+
+.reset-title { line-height: 0; }
+.reset-logo { width: 204px; height: 56px; }
+.reset-logo--visual { display: none; }
+
+.reset-narrated {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--reset-gutter);
+}
+
+/* ── Phone graphic ───────────────────────────────────────────── */
+.reset-visual {
+  grid-area: visual;
+  position: relative;
+  min-height: 0;
+}
+.reset-phone {
+  /* Where the phone sits: a 960×1200 stage with the phone in the middle (reset-phone.html).
+     Desktop: screen 296×642 (Figma) = stage × 0.7532 → 723px wide. Shrinks for short / narrow windows.
+     Nothing is drawn here; js/reset-layout.js tells the frame below where this box is. */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(420px, min(723px, 66vw, calc((100svh - 300px) * 1.09)), 723px);
+  aspect-ratio: 4 / 5;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.reset-phone-frame {
+  /* Far bigger than the phone so Ester never meets an edge: js/reset-layout.js stretches it over the
+     whole page on desktop; on tablet / mobile it fills the top panel, whose bottom edge is a designed cut. */
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color-scheme: normal;
+  pointer-events: none;
+}
+
+/* ── Narrated sections ───────────────────────────────────────── */
+.reset-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.reset-group-title {
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--reset-display-lead);
+  line-height: var(--line-height-170);
+  color: var(--color-text-brand);
+}
+.reset-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.reset-list li {
+  display: flex;
+  gap: var(--space-2);
+  padding-left: var(--space-1);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--reset-body-xl);
+  line-height: var(--line-height-130);
+  color: var(--color-text-secondary);
+}
+.reset-list-text { flex: 1 1 0; min-width: 0; }
+.reset-list li::before {
+  content: "•";
+  flex: none;
+  color: var(--color-text-brand);
+}
+
+/* Words bold in step with the narration (js/reset-narration.js wraps each word in .w). */
+.w.is-spoken { font-weight: var(--font-weight-bold); }
+.reset-group-title .w.is-spoken { font-weight: 800; }  /* Playfair Display ExtraBold */
+.reset-note-text .w.is-spoken {                        /* Gochi Hand has no bold: thicken the stroke */
+  font-weight: inherit;
+  -webkit-text-stroke: 0.7px currentColor;
+}
+
+/* Handwritten note — Figma: note */
+.reset-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding-left: 69px;
+}
+.reset-note-text {
+  font-family: 'Gochi Hand', cursive;
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-100);
+  letter-spacing: 0.6px;
+  text-align: center;
+  color: var(--color-text-brand);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+.reset-note-arrow { position: relative; flex: none; }
+.reset-note-arrow img { position: absolute; max-width: none; }
+.reset-note-arrow--desktop { width: 56px; height: 18px; }
+.reset-note-arrow--desktop img { left: -17.5px; top: -19.5px; }
+.reset-note-arrow--mobile { display: none; width: 32px; height: 16px; }
+.reset-note-arrow--mobile img { left: -26.5px; top: -19.5px; }
+
+/* ── Meta — Figma: Meta Item (.cs-meta-item) ─────────────────── */
+.reset-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.cs-meta-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  border-radius: var(--radius-md);
+}
+.cs-meta-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.cs-meta-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-0-5);
+  min-height: 20px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+.cs-meta-value { font-size: var(--font-size-14); line-height: var(--line-height-165); }
+.cs-meta-sub   { font-size: var(--font-size-10); line-height: var(--line-height-115); }
+
+/* ── Narration control — Figma: Narration control (2160:647) ── */
+.narration-control {
+  position: fixed;
+  right: var(--reset-narration-offset);
+  bottom: var(--reset-narration-offset);
+  bottom: calc(var(--reset-narration-offset) + env(safe-area-inset-bottom, 0px));
+  z-index: 1500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 184px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--color-border-brand);
+  border-radius: 24px;
+  background: var(--color-bg-page);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.06));
+  cursor: pointer;
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-130);
+  color: var(--color-text-brand);
+  -webkit-tap-highlight-color: transparent;
+}
+.narration-control:focus-visible { outline: 2px solid var(--color-border-brand); outline-offset: 3px; }
+
+.narration-icon {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 26px;
+  overflow: hidden;
+}
+.narration-bars {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 36px;
+  height: 26px;
+  transform-origin: 0 0;
+}
+.narration-bars i {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  border-radius: 1.5px;
+  background: currentColor;
+  transform: translateY(-50%);
+}
+/* Frame "Narrating 1" is the resting pose; the four frames loop while narrating. */
+.narration-bars i:nth-child(1) { left: 1px;  height: 8px;  --a: bar-1; }
+.narration-bars i:nth-child(2) { left: 7px;  height: 17px; --a: bar-2; }
+.narration-bars i:nth-child(3) { left: 13px; height: 24px; --a: bar-3; }
+.narration-bars i:nth-child(4) { left: 19px; height: 13px; --a: bar-4; }
+.narration-bars i:nth-child(5) { left: 25px; height: 20px; --a: bar-5; }
+.narration-bars i:nth-child(6) { left: 31px; height: 8px;  --a: bar-6; }
+.narration-control[data-state="narrating"] .narration-bars i {
+  animation: var(--a) 0.8s linear infinite;
+}
+@keyframes bar-1 { 0%,100% { height: 8px;  } 25% { height: 15px; } 50% { height: 23px; } 75% { height: 12px; } }
+@keyframes bar-2 { 0%,100% { height: 17px; } 25% { height: 24px; } 50% { height: 11px; } 75% { height: 22px; } }
+@keyframes bar-3 { 0%,100% { height: 24px; } 25% { height: 12px; } 50% { height: 19px; } 75% { height: 8px;  } }
+@keyframes bar-4 { 0%,100% { height: 13px; } 25% { height: 22px; } 50% { height: 8px;  } 75% { height: 24px; } }
+@keyframes bar-5 { 0%,100% { height: 20px; } 25% { height: 8px;  } 50% { height: 24px; } 75% { height: 15px; } }
+@keyframes bar-6 { 0%,100% { height: 8px;  } 25% { height: 16px; } 50% { height: 12px; } 75% { height: 20px; } }
+
+.narration-muted { position: absolute; display: none; max-width: none; }
+.narration-muted--desktop { left: 6px; top: 1px; width: 24px; height: 24px; }
+.narration-muted--mobile  { left: 2px; top: -1px; }
+.narration-control[data-state="muted"] .narration-bars { display: none; }
+.narration-control[data-state="muted"] .narration-muted--desktop { display: block; }
+
+/* ── Narrow desktop (in-between) ─────────────────────────────── */
+@media (max-width: 1099px) {
+  .reset-page { --reset-body-xl: clamp(20px, 2.2vw, 24px); }
+  .reset { grid-template-columns: minmax(0, 1fr) minmax(300px, 0.75fr); }
+  .reset-note { padding-left: clamp(24px, 6vw, 69px); }
+}
+
+/* ── Tablet + mobile: phone on top, copy underneath ─────────── */
+@media (max-width: 899px) {
+  .reset-page {
+    --reset-body-xl: 22px;
+    --reset-display-lead: var(--font-size-20);
+    --reset-narration-offset: calc(var(--responsive-frame-width) + 16px);
+  }
+  .reset {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 calc(var(--space-14) + var(--space-8));
+  }
+  .reset-copy {
+    justify-content: flex-start;
+    gap: var(--space-5);
+    padding: var(--space-10) var(--reset-gutter) 0;
+  }
+  .reset-title { display: none; }
+  .reset-narrated {
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--reset-gutter);
+    justify-content: stretch;
+  }
+  .reset-group { gap: var(--space-1); }
+  .reset-meta { gap: var(--space-3); margin-top: var(--space-5); }
+
+  /* Visual: sits behind the nav, phone runs off the bottom edge under a soft shadow (Figma mobile). */
+  .reset-visual {
+    flex: none;
+    height: clamp(420px, 58svh, 560px);
+    overflow: hidden;
+    container-type: size;
+  }
+  .reset-visual::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -82px;
+    height: 82px;
+    background: var(--color-bg-page);
+    box-shadow: 40px 40px 120px 0 rgba(0, 0, 0, 0.24), 0 4px 12px 0 rgba(0, 0, 0, 0.24);
+  }
+  .reset-phone {
+    /* Phone screen top lands 150px from the top, centre right of the middle, about two thirds of the
+       screen showing: the phone always runs off the panel's bottom edge (same rule as mobile). */
+    --stage: min(max(432px, (100cqh - 150px) * 1.657), 90cqw);
+    width: var(--stage);
+    top: max(calc(100cqh - var(--stage) * 0.7848), calc(150px - var(--stage) * 0.18125));
+    left: calc(50% + var(--stage) * 0.2083);
+    transform: translateX(-50%);
+  }
+  .reset-logo--visual {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    left: var(--reset-gutter);
+    bottom: 48px;
+    width: 141px;
+    height: 39px;
+  }
+
+  /* Note: arrow on the left pointing up at the bullet, text wraps */
+  .reset-note { justify-content: center; padding: var(--space-1) 34px; }
+  .reset-note-text { flex: 1 1 0; text-align: left; }
+  .reset-note-br { display: none; }
+  .reset-note-arrow--desktop { display: none; }
+  .reset-note-arrow--mobile { display: block; }
+}
+
+/* ── Mobile (Figma MObile, 393px) ────────────────────────────── */
+@media (max-width: 640px) {
+  .reset-page {
+    --reset-body-xl: 20px;
+    --reset-display-lead: 17.6px;
+    --reset-gutter: var(--space-5);
+    --reset-narration-offset: calc(var(--responsive-frame-width) + 7px);
+  }
+  /* One full screen; each scroll / swipe snaps the carousel one card across. */
+  .reset { display: block; min-height: 0; padding: 0; }
+  .reset-screen {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .reset-copy { padding: var(--space-8) var(--reset-gutter) calc(var(--space-8) + var(--space-14)); flex: none; }
+
+  /* Visual fills whatever height is left on screen; the phone always runs off its bottom edge. */
+  .reset-visual { flex: 1 0 200px; height: auto; container-type: size; }
+  .reset-phone {
+    /* Figma: screen 116×252 → stage × 0.2958 = 284px; screen top 84px, centre 70px right of middle,
+       about two thirds of the screen showing. Taller panels get a bigger phone (to 80% of the width),
+       then the phone moves down, so it is always cut off at the bottom. The screen never rises
+       above 84px (short panels just show less of it). */
+    --stage: min(max(284px, (100cqh - 84px) * 1.657), 80cqw);
+    width: var(--stage);
+    top: max(calc(100cqh - var(--stage) * 0.7848), calc(84px - var(--stage) * 0.18125));
+    left: calc(50% + var(--stage) * 0.2465);
+    transform: translateX(-50%);
+  }
+  .reset-logo--visual { left: 30px; bottom: 51px; width: 88px; height: 24px; }
+
+  /* Tasks / Challenges carousel, one card per snap (js/reset-layout.js) */
+  .reset-narrated {
+    display: flex;
+    flex-direction: row;
+    gap: var(--reset-gutter);
+    margin: 0 calc(var(--reset-gutter) * -1);
+    padding: 0 var(--reset-gutter);
+    overflow: hidden;
+    overflow: clip visible;
+  }
+  .reset-group {
+    flex: 0 0 260px;
+    opacity: 0.24;
+    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.6s ease;
+    will-change: transform, opacity;
+  }
+  .reset-group.is-active { opacity: 1; }
+
+  .reset-meta { margin-top: var(--space-5); }
+
+  .narration-control { width: 160px; height: 40px; gap: var(--space-1-5); }
+  .narration-icon { width: 22px; height: 16px; }
+  .narration-bars { transform: scale(0.6111, 0.6154); }
+  .narration-control[data-state="muted"] .narration-muted--desktop { display: none; }
+  .narration-control[data-state="muted"] .narration-muted--mobile { display: block; }
+}
+
+/* Very short phones: keep the copy readable. */
+@media (max-width: 640px) and (max-height: 600px) {
+  .reset-visual { flex-basis: 240px; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .reset-logo { filter: invert(1) hue-rotate(180deg) brightness(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .narration-control[data-state="narrating"] .narration-bars i { animation: none; }
+  .reset-slide, .reset-group { transition: none; }
+}
+
+/* ══ Section 2 — Figma: reset - part 2 (desktop 2157:30205 · mobile 2157:31313) ══════════════
+   Visual: separate Figma layers placed in Figma's own coordinates, inside a stage that
+   js/reset-layout.js scales to fit (--s). Desktop stage 505×644 (Frame 9), mobile stage 393×206.
+   Each phone is the Figma "Screen" component at 393×852, scaled like the instance. Rotations are
+   the Figma ones with the sign flipped (Figma turns counter-clockwise, CSS clockwise). */
+
+.reset2 {
+  min-height: 100vh;
+  min-height: 100svh;
+  max-width: var(--container-width);
+  margin: 0 auto;
+  /* Figma: 64 above, 128 below; both give way on shorter windows so the section fits */
+  padding: calc(var(--responsive-nav-height) + clamp(var(--space-4), 6vh, var(--space-16))) var(--reset-gutter) clamp(var(--space-16), 12vh, var(--space-32));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 497px);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100vh;
+  height: 100svh;
+  column-gap: var(--space-6);
+}
+
+/* ── Visual ── */
+.reset2-visual { position: relative; min-height: 0; }
+/* Desktop: the visual sits in a panel (Figma Frame 9: color/bg/subtle, radius/lg) that crops the camera's zooms */
+@media (min-width: 900px) {
+  .reset2-visual { overflow: hidden; background: var(--color-bg-subtle); border-radius: var(--radius-lg); }
+}
+.reset2-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 0 0;
+  transform: scale(var(--s, 1)) translate(-50%, -50%);
+}
+.reset2-stage--desktop { width: 505px; height: 644px; }
+.reset2-stage--mobile { display: none; width: 393px; height: 206px; }
+.reset2-stage > .r2-cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+
+/* Camera — js/reset-cues.js sets the transform (pan + zoom), always in stage coordinates. */
+.reset2-stage > .r2-cam {
+  width: 100%;
+  height: 100%;
+  transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: transform;
+}
+.r2-cam > * { position: absolute; left: 0; top: 0; margin: 0; max-width: none; transform-origin: 0 0; }
+
+/* Phone — the iPhone from the section 1 artifact (reset-phone.html): 423×882 body, 15px bezel,
+   393×852 screen. Placed like the Figma "Screen" component, whose screen starts at 0,0. */
+.r2-phone {
+  width: 393px;
+  height: 852px;
+  transition: opacity 0.6s ease, filter 0.6s ease, scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-box: border-box;
+}
+.r2-phone.is-dim { opacity: 0.45; filter: saturate(0.6); }
+.r2-phone.is-lift { scale: 1.035; z-index: 2; }
+.r2-cam > .r2-mark { z-index: 3; } /* marks stay above a lifted phone */
+.r2-device {
+  position: absolute;
+  left: -15px;
+  top: -15px;
+  width: 423px;
+  height: 882px;
+  padding: 15px;
+  border-radius: 71px;
+  background: #050505;
+  box-shadow: inset 0 0 0 1px #3d3d40, inset 0 0 0 2.5px #161617, inset 0 0 0 4.5px #222224, inset 0 0 0 5.5px #020202,
+    inset 2px 2px 0 5px rgba(255, 255, 255, 0.05),
+    0 4px 12px 0 rgba(0, 0, 0, 0.24), 40px 40px 120px 0 rgba(0, 0, 0, 0.24); /* Figma "Screen" drop shadows */
+}
+.r2-btn { position: absolute; width: 3.5px; border-radius: 2px; background: linear-gradient(90deg, #1a1a1b, #0a0a0a 60%, #202022); }
+.r2-screen {
+  position: relative;
+  width: 393px;
+  height: 852px;
+  border-radius: 56px;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  background: #f7fafb;
+  font-family: 'DM Sans', var(--font-family-body);
+  font-optical-sizing: auto;
+  color: #3e1d1e;
+  line-height: normal;
+  text-align: left;
+}
+.r2-screen p { margin: 0; }
+.r2-island {
+  position: absolute;
+  z-index: 5;
+  top: 11px;
+  left: 50%;
+  width: 124px;
+  height: 36px;
+  margin-left: -62px;
+  border-radius: 20px;
+  background: #000;
+}
+.r2-island::after {
+  content: "";
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  margin-top: -6.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%, #2b3a55 0 12%, #0d1220 30%, #05070c 62%, #000 70%);
+  box-shadow: 0 0 0 1px #0c0c0e;
+}
+
+/* Spotlight: while a part is lit, the rest of its screen dims and the part glows. */
+.r2-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(30, 14, 15, 0.42);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.r2-screen.has-lit::after { opacity: 1; }
+[data-cue] { position: relative; transition: box-shadow 0.5s ease; }
+[data-cue].is-lit {
+  z-index: 4;
+  box-shadow: 0 0 0 3px var(--color-text-brand), 0 4px 12px 0 rgba(0, 0, 0, 0.24); /* brand ring + Figma's soft shadow */
+}
+
+/* ── Screen contents — Figma reset-before (2139:6250 home, 2139:6271 chat) ── */
+.r2s-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 54px;
+  padding: 4px 26px 0 36px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.r2s-page { flex: 1 0 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 10px 20px 20px; }
+.r2s-card { background: #f3efe3; border-radius: 20px; }
+.r2s-greeting { display: flex; align-items: center; gap: 16px; padding: 18px; }
+.r2s-greeting > div { flex: 1 0 0; display: flex; flex-direction: column; gap: 4px; }
+.r2s-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  background: #c8a128;
+  color: #fff;
+  font-weight: 600;
+  font-size: 20px;
+}
+.r2s-avatar--md { width: 36px; height: 36px; font-size: 14.4px; }
+.r2s-avatar--sm { width: 28px; height: 28px; font-size: 11.2px; }
+.r2s-hello { font-family: 'Playfair Display', serif; font-size: 21px; }
+.r2s-sub { font-size: 14px; line-height: 1.35; color: #5b4a4a; }
+.r2s-status-card { padding: 18px 24px; font-size: 15px; line-height: 1.4; color: #5b4a4a; text-align: center; }
+.r2s-section-header { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; font-weight: 500; font-size: 12px; letter-spacing: 0.96px; }
+.r2s-meal { flex: none; width: 351px; overflow: hidden; border: 1px solid #ede6e1; border-radius: 20px; background: #fff; }
+.r2s-photo { position: relative; height: 160px; padding: 12px; overflow: hidden; }
+.r2s-photo-img { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; }
+.r2s-save { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 15px; background: rgba(255, 255, 255, 0.9); }
+.r2s-meal-body { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.r2s-meal-title { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 20px; }
+.r2s-chips { display: flex; gap: 8px; }
+.r2s-chips span { padding: 5px 10px; border-radius: 8px; background: #f3efe3; font-size: 13px; color: #5b4a4a; }
+.r2s-why { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; background: #f3efe3; font-size: 13px; color: #b08a2a; }
+.r2s-why p { font-size: 14px; line-height: 1.35; color: #3e1d1e; }
+.r2s-actions { display: flex; align-items: center; gap: 8px; }
+.r2s-round { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 21px; background: #f3efe3; }
+.r2s-spacer { flex: 1 0 0; }
+.r2s-pill { padding: 8px 16px; border: 1px solid #3e1d1e; border-radius: 999px; background: #fff; font-weight: 500; font-size: 14px; white-space: nowrap; }
+.r2s-pill--blue { border-color: #92b4bd; background: #92b4bd; }
+.r2s-tabbar { flex: none; display: flex; align-items: flex-start; justify-content: space-between; padding: 14px 36px 30px; background: #513436; }
+.r2s-tab { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 64px; border-radius: 14px; font-size: 12px; color: rgba(255, 255, 255, 0.9); }
+.r2s-tab--off { color: rgba(255, 255, 255, 0.6); }
+.r2s-tab-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 19px; background: #513436; }
+.r2s-tab-icon--home { background: #402827; }
+.r2s-tab-icon--ester { background: #c8a128; }
+.r2s-home-indicator { position: absolute; z-index: 5; left: 50%; bottom: 10px; width: 133px; height: 5px; margin-left: -66.5px; border-radius: 3px; }
+.r2s-home-indicator--light { background: rgba(255, 255, 255, 0.1); }
+.r2s-home-indicator--dark { bottom: 8px; background: #3e1d1e; }
+
+.r2s-chat-header { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #e8e2d8; background: #f3efe3; }
+.r2s-circle { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 20px; background: #fff; }
+.r2s-plus { font-size: 22px; }
+.r2s-title { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.r2s-name { font-weight: 500; font-size: 15px; }
+.r2s-tagline { overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: #5b4a4a; }
+.r2s-messages { flex: 1 0 0; min-height: 0; padding: 20px 16px 0; }
+.r2s-msg { display: flex; align-items: flex-end; gap: 10px; width: max-content; border-radius: 16px; }
+.r2s-bubble { width: 260px; padding: 14px 16px; border-radius: 16px; background: #f3efe3; font-size: 14px; line-height: 1.45; }
+.r2s-composer { flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 20px 12px; border-top: 1px solid #e8e2d8; background: #f7fafb; }
+.r2s-input { flex: 1 0 0; padding: 13px 16px; border-radius: 22px; background: #f3efe3; font-size: 14px; color: #9a8f8a; }
+.r2s-send { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 20px; background: #e5ded6; }
+.r2s-send img { transform: rotate(90deg); } /* Figma: the arrow instance is turned to point right */
+.r2s-keyboard { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 4px 40px; background: #d3d6dc; font-family: 'Inter', sans-serif; color: #1d1a19; }
+.r2s-suggest { display: flex; justify-content: space-between; align-self: stretch; padding: 6px 40px; font-size: 16px; }
+.r2s-row { display: flex; justify-content: center; gap: 6px; align-self: stretch; }
+.r2s-key { display: grid; place-items: center; width: 33px; height: 42px; border-radius: 6px; background: #fff; font-size: 20px; }
+.r2s-row--bottom { justify-content: flex-start; padding: 0 4px; }
+.r2s-key--mod { width: 86px; background: #abb0ba; font-size: 16px; }
+.r2s-key--space { flex: 1 0 0; width: auto; }
+.r2s-key--go { width: 86px; background: #3b82f6; }
+
+/* Marks draw on: a mask wipes them in along their direction (registered properties animate). */
+@property --r2-p { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+/* each cue's marks wipe in, and wipe away when the next part starts */
+.r2-mark {
+  --r2-p: 0%;
+  -webkit-mask-image: linear-gradient(var(--r2-dir, to right), #000 calc(var(--r2-p) - 12%), transparent var(--r2-p));
+          mask-image: linear-gradient(var(--r2-dir, to right), #000 calc(var(--r2-p) - 12%), transparent var(--r2-p));
+  transition: --r2-p 0.9s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.r2-mark.is-drawn { --r2-p: 112%; }
+.r2-mark { filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.12)); } /* Figma: marks' drop shadow */
+.r2-circle { --r2-dir: 135deg; transition-duration: 0.7s; }
+.r2-connector { --r2-dir: to top; transition-duration: 1.1s; }   /* from the Ester tab up to the chat */
+
+/* Desktop placement (Frame 9, 505×644). Phones: Screen instances at 251.93px wide. */
+.reset2-stage--desktop .r2-phone--a { transform: translate(-25.19px, -28.93px) rotate(-6.672deg) scale(0.641043); }
+.reset2-stage--desktop .r2-phone--b { transform: translate(240.09px, 56px) rotate(6deg) scale(0.641043); }
+.reset2-stage--desktop .r2-circle     { left: 112.4px; top: 418.2px; width: 94px; height: 89px; }
+.reset2-stage--desktop .r2-connector  { left: 117.8px; top: 156.7px; width: 140px; height: 302.5px; } /* stretched to the new resting layout */
+
+/* Mobile placement (393×206 panel, top fades out under the nav). Phones at 88px wide. */
+.reset2-stage--mobile {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 4.37%, rgba(0, 0, 0, 0.25) 36.31%, #000 50%);
+          mask-image: linear-gradient(to bottom, transparent 4.37%, rgba(0, 0, 0, 0.25) 36.31%, #000 50%);
+}
+.reset2-stage--mobile .r2-phone--a { transform: translate(60px, 7.256px) rotate(-16deg) scale(0.223919); }
+.reset2-stage--mobile .r2-phone--b { transform: translate(221.68px, 75px) rotate(6deg) scale(0.223919); }
+.reset2-stage--mobile .r2-circle    { left: 117.46px; top: 136.05px; width: 66px; height: 63px; }
+.reset2-stage--mobile .r2-connector { left: 133.16px; top: 88.15px; width: 110px; height: 82px; }
+
+/* ── Copy ── */
+.reset2-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(var(--space-5), 3.2vh, var(--space-8));
+}
+.reset2-title {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--responsive-type-case-study-title); /* Figma type/case-study-title: 52 → 32 */
+  line-height: var(--line-height-115);
+  color: var(--color-text-secondary);
+}
+.reset2-title-br { display: none; }
+
+.reset2-narrated {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.reset2-text {
+  font-size: var(--font-size-18);
+  line-height: var(--line-height-180);
+  color: var(--color-text-secondary);
+}
+.reset2-text:first-child { margin-bottom: calc(var(--space-1) - var(--space-6)); } /* paragraphs 4px apart */
+
+/* Findings Box — Figma 2026:797 */
+.reset2-findings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+.reset2-findings-title {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-18);
+  line-height: var(--line-height-180);
+  color: var(--color-text-primary);
+}
+.reset2-finding { display: flex; align-items: flex-start; gap: var(--space-2); }
+.reset2-finding-num {
+  flex: none;
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-18);
+  line-height: var(--line-height-180);
+  color: var(--color-text-brand);
+}
+.reset2-finding-text {
+  flex: 1 1 0;
+  min-width: 0;
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-180);
+  color: var(--color-text-primary);
+}
+.reset2-findings-title .w.is-spoken { font-weight: 800; } /* already Bold: go ExtraBold */
+
+/* ── Tablet + mobile: visual panel on top, cards carousel underneath ── */
+@media (max-width: 899px) {
+  .reset2 {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding: 0 0 calc(var(--space-14) + var(--space-8));
+  }
+  .reset2-visual {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 393 / 206;
+    max-height: 40vh;
+    max-height: 40svh;
+    overflow: hidden;
+  }
+  .reset2-visual::after { /* Figma: Rectangle 2, the soft cut under the panel */
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -82px;
+    height: 82px;
+    background: var(--color-bg-page);
+    box-shadow: 40px 40px 120px 0 rgba(0, 0, 0, 0.24), 0 4px 12px 0 rgba(0, 0, 0, 0.24);
+  }
+  .reset2-stage--desktop { display: none; }
+  .reset2-stage--mobile { display: block; }
+
+  .reset2-copy {
+    justify-content: flex-start;
+    gap: var(--space-5);
+    padding: var(--space-8) var(--reset-gutter) 0;
+  }
+  .reset2-title-br { display: inline; }
+
+  /* One card per snap (js/reset-layout.js). The card in view is full, the others 24%. */
+  .reset2-narrated {
+    flex-direction: row;
+    align-items: flex-start;
+    margin: 0 calc(var(--reset-gutter) * -1);
+    padding: 0 var(--reset-gutter);
+    overflow: hidden;
+    overflow: clip visible;
+  }
+  .reset2-card {
+    flex: 0 0 260px;
+    opacity: 0.24;
+    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.6s ease;
+    will-change: transform, opacity;
+  }
+  .reset2-card:first-child { flex-basis: 229px; }
+  .reset2-card.is-active { opacity: 1; }
+  .reset2-text:first-child { margin-bottom: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reset2-card, .reset2-stage > .r2-cam, .r2-phone, .r2-mark, .r2-screen::after, [data-cue] { transition: none; }
+}
+
+/* ══ Section 3 — Figma: reset - part 3 (2184:1085) ═══════════════════════════════════════════
+   Three concepts, each its own stop (js/reset-layout.js). Copy on the left, a stack of three
+   phones on the right (Figma Frame 9, 409×676, scaled to fit by --s). The front phone plays its
+   idea's prototype (js/reset-concepts.js), rebuilt from the Figma file "ResetLOCALSAVE" as layers
+   drawn at the prototype's own size (402×874) inside the section 1 iPhone. The app's own fonts
+   aren't web fonts: Catalogue is set in DM Sans and Quadrant in Playfair Display. */
+
+.reset3-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.reset3 {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: calc(var(--responsive-nav-height) + clamp(var(--space-4), 6vh, var(--space-16))) var(--reset-gutter) clamp(var(--space-16), 12vh, var(--space-32));
+  display: grid;
+  grid-template-columns: minmax(0, 585px) minmax(0, 409px);
+  grid-template-rows: minmax(0, 1fr);
+  justify-content: center;
+  column-gap: var(--space-8);
+  height: 100vh;
+  height: 100svh;
+}
+
+/* ── Copy (Figma "Narrarate this" 2184:1094) ── */
+.reset3-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.reset3-tabs { display: flex; gap: var(--space-1); }
+.reset3-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.reset3-tab-label {
+  padding: 0 var(--space-1);
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--responsive-type-display-lead); /* Figma type/display-lead 22 */
+  line-height: var(--line-height-170);
+  color: var(--color-text-brand);
+  opacity: 0.24;
+  transition: opacity 0.4s ease;
+}
+.reset3-tab[aria-selected="true"] .reset3-tab-label { opacity: 1; }
+.reset3-tab:hover .reset3-tab-label { opacity: 0.6; }
+.reset3-tab[aria-selected="true"]:hover .reset3-tab-label { opacity: 1; }
+.reset3-tab:focus-visible { outline: 2px solid var(--color-text-brand); outline-offset: 4px; border-radius: var(--radius-sm); }
+/* Figma "bar": one track, rounded only at its outer ends, cut into square segments 4px apart */
+.reset3-bar {
+  display: block;
+  height: 6px;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--color-bg-button-subtle-pressed);
+}
+.reset3-tab:first-child .reset3-bar { border-radius: 999px 0 0 999px; }
+.reset3-tab:last-child .reset3-bar { border-radius: 0 999px 999px 0; }
+.reset3-bar i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--color-bg-brand); }
+
+/* The three concepts share one spot; the active one shows. */
+.reset3-concepts { display: grid; }
+.reset3-concept {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.6s;
+}
+.reset3-concept.is-active { opacity: 1; visibility: visible; transform: none; transition-delay: 0.15s, 0.15s, 0s; }
+.reset3-title {
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-32);
+  line-height: var(--line-height-175);
+}
+.reset3-text {
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--responsive-type-body-xl); /* Figma type/body-xl 24 */
+  line-height: var(--line-height-130);
+}
+.reset3-tab-label .w.is-spoken { font-weight: 800; } /* Playfair Display ExtraBold */
+.reset3-title .w.is-spoken { font-weight: 800; } /* Montserrat ExtraBold; no token for 800 */
+.reset3-text .w.is-spoken { font-weight: var(--font-weight-bold); }
+
+/* ── Visual: the phone stack ── */
+.reset3-visual { position: relative; min-height: 0; }
+.reset3-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 409px;
+  height: 676px;
+  transform-origin: 0 0;
+  transform: scale(var(--s, 1)) translate(-50%, -50%);
+}
+/* Slots from Figma: front Screen1 281w at 67,33 · middle Screen2 271w at 100,44 · back Screen3 261w at 132,55 */
+.r3-phone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 393px;
+  height: 852px;
+  transform-origin: 0 0;
+  transform: translate(67px, 33px) scale(0.715013);
+  z-index: 3;
+}
+.r3-phone[data-slot="1"] { transform: translate(100px, 44px) scale(0.689567); z-index: 2; }
+.r3-phone[data-slot="2"] { transform: translate(132px, 55px) scale(0.664122); z-index: 1; }
+.r3-phone[data-slot="1"] .r2-device, .r3-phone[data-slot="2"] .r2-device { box-shadow: inset 0 0 0 1px #3d3d40, inset 0 0 0 2.5px #161617, inset 0 0 0 4.5px #222224, inset 0 0 0 5.5px #020202, 0 4px 12px 0 rgba(0, 0, 0, 0.18); }
+.r3-phone[data-slot="1"] .r3-ui, .r3-phone[data-slot="2"] .r3-ui { filter: brightness(0.94); }
+
+/* ── Screen ── */
+.r3-screen {
+  position: relative;
+  width: 393px;
+  height: 852px;
+  border-radius: 56px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #fafdfe;
+  font-family: 'DM Sans', var(--font-family-body);
+  font-optical-sizing: auto;
+  color: #361416;
+  line-height: normal;
+  text-align: left;
+}
+.r3-screen p { margin: 0; }
+.r3-ui { position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform-origin: 0 0; transform: scale(0.977612); } /* 402 → 393 */
+.r3-ui > * { position: absolute; }
+.r3-ui i { font-style: normal; }
+.r3-screen .r3-ui, .r3-screen .r3-ui * { transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+
+/* icons: the Figma SVGs, inline in reset.html so they always load; they take the text colour */
+.r3-ic { display: inline-block; width: 24px; height: 24px; flex: none; overflow: visible; }
+
+.r3-status { left: 0; top: 0; width: 402px; height: 62px; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 0 30px 0 50px; font-weight: 600; font-size: 17px; color: #361416; transition: color 0.4s ease, filter 0.4s ease; }
+.r3-status img { display: block; }
+.r3-logo { display: block; border-radius: 50%; }
+.r3-page { left: 0; top: 0; width: 402px; height: 874px; background: #fafdfe; transition: transform 0.7s; }
+.r3-page > img { display: block; }
+
+/* Tap: a soft ring where the "finger" presses (js/reset-concepts.js places it) */
+.r3-tap { left: 0; top: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; z-index: 30; border-radius: 50%; background: rgba(255, 255, 255, 0.45); box-shadow: 0 0 0 2px rgba(54, 20, 22, 0.25); opacity: 0; transform: scale(0.6); pointer-events: none; }
+.r3-tap.is-on { animation: r3-tap 0.6s ease-out; }
+@keyframes r3-tap { 0% { opacity: 0; transform: scale(1.4); } 35% { opacity: 1; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.1); } }
+
+/* typed transcript and live waveform */
+.r3-transcript .w3 { opacity: 0; transition: opacity 0.25s ease; }
+.r3-transcript .w3.is-in { opacity: 1; }
+.r3-wave { display: flex; align-items: center; gap: 2.5px; height: 64px; overflow: hidden; }
+.r3-wave b { flex: none; width: 2px; height: 2px; border-radius: 2px; background: currentColor; transition: height 0.12s linear; }
+.r3-wave--white { color: #fff; }
+.r3-round { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 22px; background: rgba(255, 255, 255, 0.16); color: #fff; flex: none; }
+
+/* ── Idea 1: Ask Ester anywhere ── */
+.r3-i1 .r3-tabbar { left: 0; top: 791px; width: 402px; height: 83px; background: #f3efe3; border-top: 1px solid #bfbbb2; transition: opacity 0.3s, transform 0.6s; z-index: 4; }
+.r3-tabs-row { display: flex; justify-content: space-between; padding: 8px 36px; }
+.r3-tab { display: grid; place-items: center; width: 135px; height: 38px; color: #3e1d1e; }
+.r3-tab::before { content: ""; position: absolute; width: 38px; height: 38px; border-radius: 19px; }
+.r3-tab--on::before { border: 1.5px solid #7e6869; }
+.r3-strip { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: #361416; border-radius: 28px 28px 0 0; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25); }
+.r3-strip .r3-logo { position: absolute; left: 181px; top: -24px; }
+.r3-panel { left: 0; top: 874px; width: 402px; height: 640px; z-index: 5; background: #361416; border-radius: 28px 28px 0 0; box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.18); color: #fff; transition: transform 0.7s; }
+.r3-panel-logo { position: absolute; left: 181px; top: -14px; }
+.r3-p { position: absolute; left: 20px; right: 20px; top: 50px; opacity: 0; transition: opacity 0.35s ease; }
+.r3-prompt { padding: 15px 20px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 20px; letter-spacing: -0.2px; }
+.r3-try { margin-top: 24px !important; font-weight: 600; font-size: 12px; color: rgba(255, 255, 255, 0.45); }
+.r3-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.r3-chips span { padding: 7px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.1); font-size: 14px; color: rgba(255, 255, 255, 0.85); }
+.r3-ask-small { font-size: 14px; color: #f3efe3; }
+.r3-talk-bubble { margin-top: 154px; padding: 14px 18px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); }
+.r3-talk-bubble .r3-transcript { min-height: 52px; font-weight: 500; font-size: 20px; }
+.r3-talk-row { display: flex; align-items: center; gap: 8px; }
+.r3-talk-row .r3-wave { flex: 1; }
+.r3-you { margin-left: auto; width: 233px; padding: 14px 18px; border-radius: 20px; background: rgba(255, 255, 255, 0.22); font-weight: 500; font-size: 14px; }
+.r3-reply { margin-top: 16px !important; font-weight: 500; font-size: 20px; }
+.r3-option { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 11px; border-radius: 18px; background: rgba(255, 255, 255, 0.08); }
+.r3-option img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
+.r3-option div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.r3-option b { font-weight: 600; font-size: 16px; }
+.r3-option small { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+.r3-swap { padding: 8px 16px; border-radius: 999px; background: #fff; border: 1px solid #ede6e1; color: #3e1d1e; font-weight: 500; font-size: 14px; transition: transform 0.15s; }
+.r3-controls { position: absolute; left: 20px; right: 20px; top: 350px; display: flex; align-items: flex-start; justify-content: space-between; transition: top 0.7s; }
+.r3-collapse, .r3-balance { width: 34px; height: 34px; margin-top: 28px; border-radius: 17px; }
+.r3-collapse { display: grid; place-items: center; background: rgba(255, 255, 255, 0.1); color: #fff; }
+.r3-collapse .r3-ic { width: 20px; height: 20px; }
+.r3-orb { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.r3-orb-btn { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 32px; background: #fff; box-shadow: 0 0 0 9px rgba(200, 112, 63, 0.35); color: #3e1d1e; transition: transform 0.15s; }
+.r3-orb-btn .r3-ic { grid-area: 1 / 1; width: 28px; height: 28px; transition: opacity 0.25s; }
+.r3-orb-btn .r3-ic--arrowup { width: 32px; height: 32px; opacity: 0; }
+.r3-orb-cap { display: grid; font-size: 12px; color: #f3efe3; }
+.r3-orb-cap b { grid-area: 1 / 1; justify-self: center; font-weight: 400; white-space: nowrap; opacity: 0; transition: opacity 0.25s; }
+.r3-esterbar { left: 0; top: 788px; width: 402px; height: 86px; z-index: 6; display: flex; align-items: flex-start; gap: 14px; padding: 10px 22px 32px; background: #361416; color: #fff; opacity: 0; transform: translateY(20px); transition: opacity 0.35s, transform 0.5s; }
+.r3-esterbar > .r3-ic { width: 22px; height: 22px; margin-top: 11px; }
+.r3-pill { flex: 1; display: flex; align-items: center; gap: 10px; height: 44px; padding: 4px 4px 4px 10px; border-radius: 21px; background: rgba(255, 255, 255, 0.1); }
+.r3-check { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 12px; background: #2e9e5b; }
+.r3-check .r3-ic { width: 14px; height: 14px; }
+.r3-pill b { flex: 1; font-weight: 500; font-size: 14px; }
+.r3-pill em { padding: 9px 12px; font-style: normal; font-weight: 600; font-size: 14px; color: #e7b793; }
+
+/* idea 1 steps */
+.r3-i1[data-step="open"] .r3-page, .r3-i1[data-step="talk"] .r3-page { transform: translateY(-444px); }
+.r3-i1[data-step="answer"] .r3-page { transform: translateY(-594px); }
+.r3-i1[data-step="open"] .r3-panel, .r3-i1[data-step="talk"] .r3-panel { transform: translateY(-470px); }
+.r3-i1[data-step="answer"] .r3-panel { transform: translateY(-620px); }
+.r3-i1[data-step="answer"] .r3-controls { top: 500px; }
+.r3-i1:not([data-step="bar"]) .r3-tabbar { opacity: 0; }
+.r3-i1[data-step="open"] .r3-p-ask, .r3-i1[data-step="talk"] .r3-p-talk, .r3-i1[data-step="answer"] .r3-p-answer { opacity: 1; transition-delay: 0.25s; }
+.r3-i1[data-step="open"] .c-ask, .r3-i1[data-step="talk"] .c-talk, .r3-i1[data-step="answer"] .c-answer { opacity: 1; }
+.r3-i1[data-step="talk"] .r3-orb-btn .r3-ic--mic { opacity: 0; }
+.r3-i1[data-step="talk"] .r3-orb-btn .r3-ic--arrowup { opacity: 1; }
+.r3-i1[data-step="done"] .r3-tabbar { opacity: 0; }
+.r3-i1[data-step="done"] .r3-esterbar { opacity: 1; transform: none; transition-delay: 0.3s; }
+
+/* ── Ideas 2 and 3: a card sits at the top of home and pushes the page down ── */
+.r3-page--split .r3-page-top, .r3-page--split .r3-page-rest { position: absolute; left: 0; width: 402px; background: url(../images/reset/r3/r3-home-page.jpg) no-repeat 0 0 / 402px 874px; }
+.r3-page--split .r3-page-top { top: 0; height: 256px; }
+.r3-page--split .r3-page-rest { top: calc(256px + var(--card)); height: 618px; background-position: 0 -256px; transition: top 0.6s; }
+.r3-msg { position: absolute; left: 16px; top: 256px; width: 370px; display: flex; flex-direction: column; gap: 6px; }
+.r3-eyebrow { display: flex; align-items: center; gap: 6px; padding: 0 8px; font-family: 'Playfair Display', serif; font-size: 12px; color: #361416; transition: color 0.4s; }
+.r3-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #a8603f; }
+/* Figma ".Gradient/Burner": two blurred ellipses (#a45937 over #361416) on bone, plus noise */
+.r3-card { position: relative; overflow: hidden; border-radius: 4px 16px 16px 16px; color: #fafdfe; background:
+  radial-gradient(120% 90% at 45% 0%, #b4693f 0%, rgba(164, 89, 55, 0.85) 35%, rgba(164, 89, 55, 0) 75%),
+  radial-gradient(110% 120% at 50% 110%, #361416 0%, rgba(54, 20, 22, 0.9) 40%, rgba(54, 20, 22, 0) 80%),
+  #8d4d33; }
+.r3-card--voicemail { display: flex; gap: 4px; padding: 16px 16px 16px 16px; height: 104px; transition: opacity 0.3s; }
+.r3-card--voicemail p { flex: 1; padding-right: 8px; font-size: 20px; line-height: 1.2; letter-spacing: -0.2px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.r3-play { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(250, 253, 254, 0.24); color: #f8f6ef; flex: none; transition: transform 0.15s; }
+.r3-fade { left: 0; top: 758px; width: 402px; height: 116px; background: linear-gradient(to bottom, rgba(250, 253, 254, 0), #fafdfe 70%); }
+.r3-nav { left: 82px; top: 794px; width: 238px; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 8px; border-radius: 999px; background: #fafdfe; border: 1px solid #c3b9ba; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12); }
+.r3-nav > span { display: grid; place-items: center; width: 48px; height: 32px; margin: 0 14px; border-radius: 999px; color: #7e6869; }
+.r3-nav > .r3-nav-on { background: rgba(54, 20, 22, 0.12); color: #361416; }
+.r3-nav .r3-logo { margin-top: -36px; }
+
+/* idea 2: the call */
+.r3-call { left: 0; top: 0; width: 402px; height: 874px; z-index: 8; color: #fff; clip-path: inset(276px 16px 494px 16px round 16px); opacity: 0; transition: clip-path 0.7s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.25s; }
+.r3-call-bg { position: absolute; inset: 0; background:
+  radial-gradient(70% 40% at 15% 25%, rgba(164, 89, 55, 0.95) 0%, rgba(164, 89, 55, 0) 70%),
+  linear-gradient(to bottom, #e9d9c7 0%, #c99a7c 12%, #7a3a2a 30%, #361416 50%, #361416 100%); }
+.r3-call > * { position: absolute; }
+.r3-timer { left: 50%; top: 59px; transform: translateX(-50%); padding: 4px 12px; border-radius: 14px; background: #361416; font-size: 16px; color: #fafdfe; }
+.r3-ester3d { left: 29px; top: 92px; width: 270px; height: 270px; mix-blend-mode: screen; animation: r3-bob 3.2s ease-in-out infinite; transition: width 0.6s, height 0.6s, left 0.6s, top 0.6s; }
+@keyframes r3-bob { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -10px; rotate: -3deg; } }
+.r3-captions { left: 25px; top: 500px; width: 280px; height: 230px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; }
+.r3-captions span { display: block; line-height: 1.05; animation: r3-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+.r3-captions .s { font-size: 21px; color: rgba(255, 255, 255, 0.75); }
+.r3-captions .m { font-weight: 600; font-size: 52px; }
+.r3-captions .l { font-weight: 600; font-size: 62px; }
+.r3-captions .old { color: rgba(255, 255, 255, 0.55); }
+@keyframes r3-pop { from { opacity: 0; transform: translateY(14px) scale(0.92); } }
+.r3-listening { left: 25px; top: 322px; font-weight: 500; font-size: 19px; color: rgba(255, 255, 255, 0.7); opacity: 0; transition: opacity 0.4s; }
+.r3-callctl { left: 316px; top: 489px; display: flex; flex-direction: column; gap: 16px; transition: top 0.6s, opacity 0.4s; }
+.r3-callctl > span { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 52px; font-weight: 500; font-size: 11px; color: rgba(255, 255, 255, 0.75); }
+.r3-cbtn { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 26px; }
+.r3-cbtn .r3-ic { width: 26px; height: 26px; }
+.r3-cbtn--end { background: #e5484d; color: #fff; }
+.r3-cbtn--vol { background: #f3efe3; color: #3e1d1e; }
+.r3-cbtn--read { background: #361416; color: #fff; }
+.r3-composer { left: 17px; top: 761px; width: 359px; height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 22px; border-radius: 28px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18); font-size: 16px; color: rgba(255, 255, 255, 0.55); transition: opacity 0.3s; }
+.r3-talk { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; background: rgba(255, 255, 255, 0.18); color: #fff; }
+.r3-talk .r3-ic { width: 22px; height: 22px; }
+.r3-recorder { left: 17px; top: 679px; width: 359px; height: 140px; padding: 16px; border-radius: 28px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); opacity: 0; transform: translateY(30px); transition: opacity 0.35s, transform 0.5s; }
+.r3-recorder .r3-transcript { height: 44px; font-size: 16px; line-height: 1.35; }
+.r3-rec-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.r3-rec-row .r3-round { width: 44px; height: 44px; }
+.r3-rec-row .r3-round .r3-ic { width: 22px; height: 22px; }
+.r3-rec-row .r3-wave { flex: 1; height: 32px; }
+.r3-send { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; background: #fff; color: #3e1d1e; flex: none; transition: transform 0.15s; }
+.r3-send .r3-ic { width: 22px; height: 22px; }
+.r3-sheet { left: 5px; top: 325px; width: 392px; height: 549px; padding: 12px 24px 30px; border-radius: 28px 28px 0 0; background: #361416; transform: translateY(105%); transition: transform 0.7s; }
+.r3-grab { display: block; width: 32px; height: 4px; margin: 0 auto 28px; border-radius: 2px; background: #7e6869; }
+.r3-sheet-ester { padding-right: 48px; font-size: 17px; line-height: 1.3; }
+.r3-sheet-ester b { font-weight: 600; }
+.r3-sheet-q { margin-top: 14px !important; padding-right: 48px; font-weight: 600; font-size: 17px; line-height: 1.3; }
+.r3-sheet-you { margin: 24px 0 0 43px; padding: 12px 16px; border-radius: 22px; background: rgba(255, 255, 255, 0.22); font-size: 17px; line-height: 1.3; }
+.r3-dots { display: flex; gap: 5px; margin-top: 24px; }
+.r3-dots i { width: 6px; height: 6px; border-radius: 50%; background: #c8703f; animation: r3-dot 1s ease-in-out infinite; }
+.r3-dots i:nth-child(2) { animation-delay: 0.15s; }
+.r3-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes r3-dot { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-2px); } }
+.r3-composer--sheet { position: absolute; left: 24px; top: 449px; width: 343px; height: 66px; border-radius: 32px; }
+
+/* idea 2 steps */
+.r3-i2:not([data-step="home"]) .r3-call { opacity: 1; clip-path: inset(0 0 0 0 round 0); transition: clip-path 0.7s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.15s; }
+.r3-i2:not([data-step="home"]) .r3-status { color: #fff; }
+.r3-i2:not([data-step="home"]) .r3-status img { filter: brightness(0) invert(1); }
+.r3-i2[data-step="answer"] .r3-ester3d { left: 54px; width: 230px; height: 230px; }
+.r3-i2[data-step="answer"] .r3-captions { opacity: 0; }
+.r3-i2[data-step="answer"] .r3-listening { opacity: 1; }
+.r3-i2[data-step="answer"] .r3-callctl { top: 407px; }
+.r3-i2[data-step="answer"] .r3-composer, .r3-i2[data-step="read"] .r3-composer:not(.r3-composer--sheet) { opacity: 0; }
+.r3-i2[data-step="answer"] .r3-recorder { opacity: 1; transform: none; }
+.r3-i2[data-step="read"] .r3-ester3d { left: 112px; top: 90px; width: 170px; height: 170px; }
+.r3-i2[data-step="read"] .r3-captions, .r3-i2[data-step="read"] .r3-callctl-read { opacity: 0; }
+.r3-i2[data-step="read"] .r3-callctl { top: 90px; left: 320px; gap: 12px; }
+.r3-i2[data-step="read"] .r3-sheet { transform: none; }
+
+/* idea 3: question card, hold to record, sent */
+.r3-card--question { padding: 8px; transition: height 0.6s; height: 151px; }
+.r3-q-ask, .r3-q-sent { padding: 8px; transition: opacity 0.35s; }
+.r3-q { font-size: 24px; line-height: 1.17; letter-spacing: -0.24px; }
+.r3-record { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; height: 51px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); border: 1.5px solid rgba(255, 255, 255, 0.1); font-weight: 500; font-size: 14px; color: #fff; transition: transform 0.15s; }
+.r3-record .r3-ic { width: 18px; height: 18px; }
+.r3-q-sent { position: absolute; left: 12px; top: 16px; width: 338px; opacity: 0; }
+.r3-q-reply { font-family: 'Playfair Display', serif; font-size: 20px; line-height: 1.35; }
+.r3-you-said { display: flex; align-items: center; gap: 8px; margin-top: 14px !important; font-size: 12px; color: rgba(255, 255, 255, 0.72); }
+.r3-mini-play { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); }
+.r3-mini-play .r3-ic { width: 11px; height: 11px; }
+.r3-suggest { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.14); }
+.r3-suggest img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; }
+.r3-suggest div { display: flex; flex-direction: column; gap: 2px; }
+.r3-suggest small { font-size: 12px; color: rgba(255, 255, 255, 0.72); }
+.r3-suggest small:first-child { font-weight: 600; color: rgba(255, 255, 255, 0.7); }
+.r3-suggest b { font-weight: 500; font-size: 16px; }
+.r3-actions { display: flex; gap: 8px; margin-top: 14px; }
+.r3-add { display: grid; flex: 1; height: 36px; border-radius: 999px; background: #fff; border: 1px solid #ede6e1; color: #3e1d1e; font-size: 14px; transition: transform 0.15s; }
+.r3-add b { grid-area: 1 / 1; place-self: center; font-weight: 500; transition: opacity 0.25s; }
+.r3-add .a-2 { opacity: 0; }
+.r3-other { display: grid; place-items: center; width: 112px; height: 36px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.5); font-weight: 500; font-size: 14px; }
+.r3-foot { display: flex; justify-content: space-between; margin-top: 14px !important; font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+.r3-foot b { font-weight: 600; color: rgba(255, 255, 255, 0.9); }
+.r3-shade { left: 0; top: 0; width: 402px; height: 874px; background: rgba(54, 20, 22, 0.88); opacity: 0; transition: opacity 0.4s; z-index: 1; }
+.r3-i3 .r3-msg { z-index: 2; }
+.r3-cancel { left: 12px; top: 84px; z-index: 3; display: flex; align-items: center; gap: 6px; font-size: 20px; color: rgba(255, 255, 255, 0.85); opacity: 0; transition: opacity 0.3s; }
+.r3-holdbubble { left: 8px; top: 658px; width: 386px; z-index: 3; padding: 14px 18px; color: #fff; opacity: 0; transform: translateY(40px); transition: opacity 0.35s, transform 0.5s; }
+.r3-transcript--big { min-height: 76px; font-size: 32px; line-height: 1.18; letter-spacing: -0.32px; }
+.r3-holdbubble .r3-talk-row { margin-top: 24px; }
+.r3-held { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 28px; background: #fff; box-shadow: 0 0 0 12px rgba(200, 112, 63, 0.45); color: #3e1d1e; flex: none; animation: r3-held 1.2s ease-in-out infinite; }
+.r3-held .r3-ic { width: 22px; height: 22px; }
+@keyframes r3-held { 50% { box-shadow: 0 0 0 16px rgba(200, 112, 63, 0.3); } }
+
+/* idea 3 steps */
+.r3-i3[data-step="hold"] .r3-shade, .r3-i3[data-step="hold"] .r3-cancel { opacity: 1; }
+.r3-i3[data-step="hold"] .r3-holdbubble { opacity: 1; transform: none; }
+.r3-i3[data-step="hold"] .r3-eyebrow { color: #f3efe3; }
+.r3-i3[data-step="hold"] .r3-status { color: #fff; }
+.r3-i3[data-step="hold"] .r3-status img { filter: brightness(0) invert(1); }
+.r3-i3[data-step="hold"] .r3-record { opacity: 0; }
+.r3-i3[data-step="hold"] .r3-card--question { height: 88px; }
+.r3-i3[data-step="sent"] .r3-card--question { height: 329px; }
+.r3-i3[data-step="sent"] .r3-page-rest { top: calc(256px + 373px); }
+.r3-i3[data-step="sent"] .r3-q-ask { opacity: 0; }
+.r3-i3[data-step="sent"] .r3-q-sent { opacity: 1; transition-delay: 0.25s; }
+.r3-i3[data-added] .r3-add .a-1 { opacity: 0; }
+.r3-i3[data-added] .r3-add .a-2 { opacity: 1; }
+
+/* pressed controls */
+.is-pressed { transform: scale(0.92); }
+
+/* ── Tablet + mobile: the stack on top, copy below; the concepts are still the stops ── */
+@media (max-width: 899px) {
+  .reset3 {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    height: auto;
+    min-height: 100svh;
+    padding: calc(var(--responsive-nav-height) + var(--space-2)) 0 calc(var(--space-14) + var(--space-8));
+    gap: var(--space-6);
+  }
+  .reset3-visual { flex: none; width: 100%; height: 46vh; height: 46svh; }
+  .reset3-copy { justify-content: flex-start; gap: var(--space-5); padding: 0 var(--reset-gutter); }
+  .reset3-title { font-size: var(--font-size-24); line-height: var(--line-height-130); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reset3-concept, .r3-screen .r3-ui *, .r3-phone { transition: none !important; animation: none !important; }
+}

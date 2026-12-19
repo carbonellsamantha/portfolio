@@ -3,6 +3,7 @@
      section 1  audio/reset-narration.mp3
      section 2  audio/reset-narration-2.mp3
      section 3  audio/reset-narration-3a/3b/3c.mp3, one per concept (cut from one generation)
+     section 4  audio/reset-narration-4.mp3, the vote prompt
    TRACKS holds the word timings ElevenLabs returned with each clip, in section order (the same
    order as the .narration-audio elements and the [data-narration-root] blocks in reset.html). If you
    regenerate a clip, replace both the file and its list.
@@ -85,6 +86,13 @@
       ['answers.', 3.27, 4.23], ['Surface', 4.31, 4.63], ['contextual', 4.71, 5.27], ['questions', 5.35, 5.83], ['throughout', 5.95, 6.15],
       ['the', 6.23, 6.31], ['app,', 6.47, 6.87], ['capturing', 6.95, 7.43], ['insights', 7.55, 7.83], ['about', 7.91, 8.07],
       ['users', 8.15, 8.63], ['through', 8.75, 8.87], ['quick', 8.99, 9.11], ['voice', 9.19, 9.35], ['responses.', 9.43, 10.31]
+    ],
+    // Section 4, the vote prompt — audio/reset-narration-4.mp3
+    [
+      ['Just', 0, 0.24], ['for', 0.32, 0.4], ['fun,', 0.48, 1.12], ['which', 1.2, 1.44], ['concept', 1.64, 1.84],
+      ['would', 1.92, 2], ['you', 2.08, 2.16], ['have', 2.24, 2.32], ['picked?', 2.48, 3.12], ['Cast', 3.28, 3.44],
+      ['your', 3.48, 3.52], ['vote,', 3.6, 4], ['and', 4.12, 4.24], ['see', 4.32, 4.4], ['how', 4.52, 4.64],
+      ['other', 4.72, 4.8], ['visitors', 4.88, 5.28], ['voted.', 5.36, 6]
     ]
   ];
 

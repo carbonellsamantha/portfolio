@@ -272,6 +272,8 @@
           <div class="r2-device"><i class="r2-btn" style="left:-2.5px;top:185px;height:34px"></i><i class="r2-btn" style="left:-2.5px;top:265px;height:62px"></i><i class="r2-btn" style="left:-2.5px;top:340px;height:62px"></i><i class="r2-btn" style="right:-2.5px;top:250px;height:100px"></i>
             <div class="r3-screen r3-i1" data-step="bar">
               <div class="r3-ui">
+                <!-- One layer: the page, the tabs and the panel move up together, as they are -->
+                <div class="r3-push">
                 <div class="r3-page"><img src="images/reset/r3/r3-home-page.jpg" width="402" height="874" alt="" /></div>
                 <!-- 1. The thin bar -->
                 <div class="r3-tabbar">
@@ -281,7 +283,7 @@
                   </div>
                   <div class="r3-strip"><img class="r3-logo" src="images/reset/r3/r3-ester-logo.svg" width="40" height="40" alt="" /></div>
                 </div>
-                <!-- 2–4. The panel grows up and pushes the page -->
+                <!-- 2–5. The panel grows up and pushes the page; 6. back to the thin bar -->
                 <div class="r3-panel">
                   <img class="r3-logo r3-panel-logo" src="images/reset/r3/r3-ester-logo.svg" width="40" height="40" alt="" />
                   <div class="r3-p r3-p-ask">
@@ -299,20 +301,17 @@
                   <div class="r3-p r3-p-answer">
                     <div class="r3-you">Swap Thursday’s dinner for something faster?</div>
                     <p class="r3-reply">Sure. Two 15-minute options with the same protein:</p>
-                    <div class="r3-option"><img src="images/reset/r3/r3-thumb-meal.jpg" width="48" height="48" alt="" /><div><b>Miso salmon bowl</b><small>15 min · 41g protein</small></div><span class="r3-swap" data-tap="swap">Swap</span></div>
+                    <div class="r3-option r3-option--pick"><img src="images/reset/r3/r3-thumb-meal.jpg" width="48" height="48" alt="" /><div><b>Miso salmon bowl</b><small>15 min · 41g protein</small></div><span class="r3-swap r3-swap--pick" data-tap="swap"><b class="r3-swap-a">Swap</b><b class="r3-swap-b"><svg class="r3-ic r3-ic--check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M20 6L9 17l-5-5"/></svg></b></span></div>
                     <div class="r3-option"><img src="images/reset/r3/r3-thumb-meal.jpg" width="48" height="48" alt="" /><div><b>Chicken wrap</b><small>10 min · 38g protein</small></div><span class="r3-swap">Swap</span></div>
                   </div>
+                  <!-- 5. Shrink to snackbar: the panel drops to a short bar holding the result -->
+                  <div class="r3-p-done"><span class="r3-check"><svg class="r3-ic r3-ic--check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M20 6L9 17l-5-5"/></svg></span><b>Dinner swapped</b><em>Undo</em></div>
                   <div class="r3-controls">
                     <span class="r3-collapse"><svg class="r3-ic r3-ic--down" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M6 9l6 6 6-6"/></svg></span>
                     <div class="r3-orb"><span class="r3-orb-btn" data-tap="orb"><svg class="r3-ic r3-ic--mic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M19 10v2a7 7 0 0 1-14 0v-2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 19v3"/></svg><svg class="r3-ic r3-ic--arrowup" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 19V5M19 12l-7-7-7 7"/></svg></span><small class="r3-orb-cap"><b class="c-ask">Tap to speak</b><b class="c-talk">Tap to send</b><b class="c-answer">Tap to reply</b></small></div>
                     <span class="r3-balance"></span>
                   </div>
                 </div>
-                <!-- 5. Back to the bar, with the result -->
-                <div class="r3-esterbar">
-                  <svg class="r3-ic r3-ic--home" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M3 10.5L12 3L21 10.5V20a1 1 0 0 1-1 1H15V15H9V21H4a1 1 0 0 1-1-1V10.5Z"/></svg>
-                  <div class="r3-pill"><span class="r3-check"><svg class="r3-ic r3-ic--check" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M20 6L9 17l-5-5"/></svg></span><b>Dinner swapped</b><em>Undo</em></div>
-                  <svg class="r3-ic r3-ic--user" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M4 21a8 8 0 0 1 16 0"/></svg>
                 </div>
                 <div class="r3-status"><span>9:41</span><img src="images/reset/r2b-indicators.svg" width="72" height="13" alt="" /></div>
                 <i class="r3-tap"></i>
@@ -342,7 +341,7 @@
                 <div class="r3-call">
                   <div class="r3-call-bg"></div>
                   <span class="r3-timer">0:01</span>
-                  <img class="r3-ester3d" src="images/reset/r3/r3-ester-3d.jpg" width="270" height="270" alt="" />
+                  <div class="r3-ester3d" aria-hidden="true"><img class="r3-e-leg" src="images/reset/r3/r3-ester-leg1.png" width="270" height="270" alt="" /><img class="r3-e-leg" src="images/reset/r3/r3-ester-leg2.png" width="270" height="270" alt="" /><div class="r3-e-head"><img src="images/reset/r3/r3-ester-head.png" width="270" height="270" alt="" /><img class="r3-e-nose" src="images/reset/r3/r3-ester-nose.png" width="270" height="270" alt="" /></div></div>
                   <div class="r3-captions"></div>
                   <p class="r3-listening">listening...</p>
                   <div class="r3-callctl">
@@ -421,7 +420,55 @@
   </div>
   </section>
 
-  </main>
+    <!-- Section 4 — a just-for-fun poll on the three concepts (js/reset-vote.js). The phones are
+       copies of section 3's, each held on its key screen. Votes are counted by a free public counter
+       (countapi.mileshilliard.com); one vote per browser. -->
+  <section class="reset-slide reset4-slide" aria-labelledby="reset4-title">
+  <div class="reset4">
+    <header class="reset4-head" data-narration-root>
+      <h2 class="reset4-title" id="reset4-title">Cast your vote</h2>
+      <p class="reset4-lead" data-narrate>Just for fun, which concept would you have picked? Cast your vote, and see how other visitors voted.</p>
+      <p class="reset4-note">Just for fun. The real pick was made by Reset’s founder after seeing all three.</p>
+    </header>
+    <ol class="reset4-grid" data-state="open">
+      <li class="reset4-col" data-concept="0">
+        <div class="reset4-phone" aria-hidden="true"></div>
+        <div class="reset4-meta">
+          <p class="reset4-kicker">Concept 1</p>
+          <h3 class="reset4-name">Always within reach</h3>
+          <div class="reset4-act">
+            <button class="btn btn-primary reset4-vote" type="button" aria-label="Vote for Concept 1: Always within reach">Vote</button>
+            <p class="reset4-result"><b class="reset4-count">0</b> <span class="reset4-unit">votes</span><span class="reset4-mine">Your pick</span></p>
+          </div>
+        </div>
+      </li>
+      <li class="reset4-col" data-concept="1">
+        <div class="reset4-phone" aria-hidden="true"></div>
+        <div class="reset4-meta">
+          <p class="reset4-kicker">Concept 2</p>
+          <h3 class="reset4-name">Ester voicemails</h3>
+          <div class="reset4-act">
+            <button class="btn btn-primary reset4-vote" type="button" aria-label="Vote for Concept 2: Ester voicemails">Vote</button>
+            <p class="reset4-result"><b class="reset4-count">0</b> <span class="reset4-unit">votes</span><span class="reset4-mine">Your pick</span></p>
+          </div>
+        </div>
+      </li>
+      <li class="reset4-col" data-concept="2">
+        <div class="reset4-phone" aria-hidden="true"></div>
+        <div class="reset4-meta">
+          <p class="reset4-kicker">Concept 3</p>
+          <h3 class="reset4-name">Small questions, easy answers</h3>
+          <div class="reset4-act">
+            <button class="btn btn-primary reset4-vote" type="button" aria-label="Vote for Concept 3: Small questions, easy answers">Vote</button>
+            <p class="reset4-result"><b class="reset4-count">0</b> <span class="reset4-unit">votes</span><span class="reset4-mine">Your pick</span></p>
+          </div>
+        </div>
+      </li>
+    </ol>
+    <p class="reset4-status" role="status" aria-live="polite"></p>
+  </div>
+  </section>
+</main>
 
   <!-- Figma: Narration control (2160:647). Four playing frames loop; click to mute, click again to resume. -->
   <button class="narration-control" type="button" data-state="narrating" aria-label="Mute narration">
@@ -441,11 +488,14 @@
   <audio class="narration-audio" src="audio/reset-narration-3a.mp3" preload="auto"></audio>
   <audio class="narration-audio" src="audio/reset-narration-3b.mp3" preload="auto"></audio>
   <audio class="narration-audio" src="audio/reset-narration-3c.mp3" preload="auto"></audio>
+  <audio class="narration-audio" src="audio/reset-narration-4.mp3" preload="auto"></audio>
 
   <script src="js/nav.js"></script>
   <script src="js/reset-layout.js"></script>
   <script src="js/reset-narration.js"></script>
   <script src="js/reset-cues.js"></script>
+  <script src="js/vendor/gsap.min.js"></script>
   <script src="js/reset-concepts.js"></script>
+  <script src="js/reset-vote.js"></script>
 </body>
 </html>

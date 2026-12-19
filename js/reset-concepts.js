@@ -26,6 +26,7 @@
   var audioFor = concepts.map(function (c) { return allAudios[allRoots.indexOf(c)] || null; });
 
   var active = -1;      // concept showing
+  var startTimer = 0;   // the new front phone's prototype starts once it has landed
   var running = false;  // section 3 on screen
 
   // ── 1. Tabs ──
@@ -63,7 +64,8 @@
     { t: 'translate(100px, 44px) scale(0.689567)', z: 2 },
     { t: 'translate(132px, 55px) scale(0.664122)', z: 1 }
   ];
-  var SIDE = 'translate(-150px, 70px) rotate(-9deg) scale(0.69)'; // where a phone swings out to
+  var SIDE = 'translate(345px, 40px) rotate(9deg) scale(0.7)'; // where a phone swings out to: the right, away from the copy
+  var SWAP_MS = 1000;
   function slotOf(idea, c) { return ((idea - c) % 3 + 3) % 3; }
 
   function placeStack(c, animate) {
@@ -73,23 +75,31 @@
       var to = slotOf(idea, c);
       ph.setAttribute('data-slot', to);
       if (!animate || from == null || from === to || !ph.animate) return;
-      if ((from === 0 && to === 2) || (from === 2 && to === 0)) {
-        // the swap: out to the side, then in. Going forward, the old front phone drops behind the
-        // stack straight away, so only the new front phone is ever in front.
-        var startZ = from === 0 ? 0 : SLOTS[from].z;
+      var OUT = 'cubic-bezier(0.3, 0, 0.2, 1)', IN = 'cubic-bezier(0.32, 0.72, 0, 1)';
+      if (from === 0 && to === 2) {
+        // going forward: the front phone stays on top while it slides out to the side, clear of
+        // the stack; only then does it drop behind and tuck in at the back
         ph.animate([
-          { transform: SLOTS[from].t, zIndex: startZ },
+          { transform: SLOTS[0].t, zIndex: 5, easing: OUT },
+          { transform: SIDE, zIndex: 5, offset: 0.45 },
+          { transform: SIDE, zIndex: 0, offset: 0.46, easing: IN },
+          { transform: SLOTS[2].t, zIndex: 0 }
+        ], { duration: SWAP_MS * 1.3 });
+      } else if (from === 2 && to === 0) {
+        // going back: the back phone slides out behind the stack, then comes round on top to the front
+        ph.animate([
+          { transform: SLOTS[2].t, zIndex: 0, easing: OUT },
           { transform: SIDE, zIndex: 0, offset: 0.45 },
-          { transform: SIDE, zIndex: SLOTS[to].z, offset: 0.5 },
-          { transform: SLOTS[to].t, zIndex: SLOTS[to].z }
-        ], { duration: 1000, easing: 'cubic-bezier(0.45, 0, 0.25, 1)' });
+          { transform: SIDE, zIndex: 5, offset: 0.46, easing: IN },
+          { transform: SLOTS[0].t, zIndex: 5 }
+        ], { duration: SWAP_MS * 1.3 });
       } else {
-        // a step up or down the stack, after the swapping phone has cleared
+        // the others step up (or down) one place once the swapping phone is out of the way
         ph.animate([
           { transform: SLOTS[from].t, zIndex: SLOTS[from].z },
-          { transform: SLOTS[from].t, zIndex: SLOTS[from].z, offset: 0.35 },
-          { transform: SLOTS[to].t, zIndex: SLOTS[to].z }
-        ], { duration: 1000, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+          { transform: SLOTS[from].t, zIndex: SLOTS[from].z, offset: 0.4, easing: IN },
+          { transform: SLOTS[to].t, zIndex: SLOTS[from].z }
+        ], { duration: SWAP_MS * 1.3 });
       }
     });
   }
@@ -105,6 +115,7 @@
     timers.forEach(clearTimeout); timers = [];
     clearInterval(waveTimer); waveTimer = 0; liveWaves = [];
     clearInterval(clockTimer); clockTimer = 0;
+    stopTalk();
   }
 
   function q(screen, sel) { return screen.querySelector(sel); }
@@ -190,6 +201,59 @@
       });
     });
   }
+
+  // Idea 2: Ester talks while the captions play, like the Ester call prototype. On every syllable the
+  // head tips up from its back corner (the mouth opening off the legs) and the nose swells and pushes
+  // out; each word starts with a small nod and the nose hops. Timed to the same caption schedule.
+  var talkRaf = 0;
+  var talkParts = null;
+  function syllables(w) {
+    var m = w.toLowerCase().replace(/[^a-z]/g, '').replace(/e$/, '').match(/[aeiouy]+/g);
+    return Math.max(1, m ? m.length : 1);
+  }
+  function stopTalk() {
+    cancelAnimationFrame(talkRaf); talkRaf = 0;
+    if (talkParts) { talkParts.head.style.transform = ''; talkParts.nose.style.transform = ''; talkParts = null; }
+  }
+  function talk(screen, ms) {
+    stopTalk();
+    var head = q(screen, '.r3-e-head'), nose = q(screen, '.r3-e-nose');
+    if (!head || !nose || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    talkParts = { head: head, nose: nose };
+    // word list with start times and lengths: each caption gets an equal slot, split by word length
+    var words = [], slot = ms / CAPTIONS.length;
+    CAPTIONS.forEach(function (c, i) {
+      var ws = c[0].split(' '), total = 0;
+      ws.forEach(function (w) { total += w.length + 2; });
+      var t = i * slot;
+      ws.forEach(function (w, k) {
+        var d = slot * 0.92 * (w.length + 2) / total;
+        words.push({ t: t, d: d, n: syllables(w), big: c[1] === 'l' ? 1.2 : c[1] === 'm' ? 1 : 0.8, seed: i * 7 + k });
+        t += d;
+      });
+    });
+    var t0 = performance.now(), mouth = 0;
+    (function frame(now) {
+      var el = now - t0, m = 0, nod = 0, hop = 0;
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        if (el < w.t) break;
+        var since = el - w.t;
+        if (since < 420) { nod = Math.max(nod, Math.exp(-since / 140) * w.big); hop = Math.max(hop, Math.sin(Math.PI * Math.min(1, since / 300)) * w.big); }
+        var p = since / (w.d * 0.9);
+        if (p >= 0 && p < 1) {
+          var x = p * w.n, f = x - Math.floor(x);
+          var amp = 0.6 + 0.4 * Math.abs(Math.sin((Math.floor(x) + 1) * 12.9898 + w.seed * 78.233));
+          m = Math.pow(Math.sin(Math.PI * f), 0.55) * amp * w.big;
+        }
+      }
+      mouth += (m - mouth) * 0.55;                        // a touch of smoothing so it reads as clay, not a flicker
+      head.style.transform = 'rotate(' + (-(mouth * 13 + nod * 2.5)).toFixed(2) + 'deg)';
+      nose.style.transform = 'translate(' + (mouth * 6).toFixed(2) + 'px,' + (-mouth * 3 - hop * 5).toFixed(2) + 'px) scale(' + (1 + mouth * 0.32).toFixed(3) + ')';
+      if (el < ms + 400) talkRaf = requestAnimationFrame(frame);
+      else { head.style.transform = ''; nose.style.transform = ''; talkRaf = 0; }
+    })(t0);
+  }
   function clock(el) {
     var t = 1;
     el.textContent = '0:01';
@@ -197,11 +261,42 @@
     clockTimer = setInterval(function () { t++; el.textContent = '0:' + (t < 10 ? '0' : '') + t; }, 1000);
   }
 
+
+  // Idea 1: picking "Swap". The chosen option lifts with a light ring, the other one fades back,
+  // and its button fills green and shows a check (GSAP, transforms and opacity only).
+  var pickTl = null;
+  var PICK_PARTS = '.r3-option, .r3-option--pick, .r3-swap--pick, .r3-swap-a, .r3-swap-b, .r3-swap-b .r3-ic';
+  function resetPick(s) {
+    if (pickTl) { pickTl.kill(); pickTl = null; }
+    if (window.gsap) {
+      gsap.set(s.querySelectorAll(PICK_PARTS), { clearProps: 'all' });
+      s.querySelector('.r3-option--pick').style.removeProperty('--ring');
+    }
+  }
+  function pick(s) {
+    var g = window.gsap;
+    var card = q(s, '.r3-option--pick'), btn = q(s, '.r3-swap--pick');
+    var other = Array.prototype.filter.call(s.querySelectorAll('.r3-option'), function (o) { return o !== card; });
+    if (!g || !card || !btn) return;
+    if (pickTl) pickTl.kill();
+    pickTl = g.timeline({ defaults: { ease: 'power3.out' } })
+      .to(btn, { scale: 0.88, duration: 0.12, ease: 'power2.in' })
+      .to(btn, { scale: 1, duration: 0.5, ease: 'back.out(3)' })
+      .to(btn, { backgroundColor: '#2e9e5b', borderColor: '#2e9e5b', duration: 0.25 }, '<')
+      .to(q(s, '.r3-swap-a'), { yPercent: -120, opacity: 0, duration: 0.25 }, '<')
+      .fromTo(q(s, '.r3-swap-b'), { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.35 }, '<0.05')
+      .fromTo(q(s, '.r3-swap-b .r3-ic'), { scale: 0, rotation: -45 }, { scale: 1, rotation: 0, duration: 0.45, ease: 'back.out(4)' }, '<0.1')
+      .to(card, { scale: 1.04, backgroundColor: 'rgba(255, 255, 255, 0.18)', duration: 0.45 }, 0.1)
+      .fromTo(card, { '--ring': 0 }, { '--ring': 1, duration: 0.3 }, 0.1)
+      .to(other, { opacity: 0.3, scale: 0.97, duration: 0.45 }, 0.1)
+      .to(card, { scale: 1.02, duration: 0.6, ease: 'sine.inOut', yoyo: true, repeat: 1 }, '>');
+  }
+
   // Each idea's first frame, and its loop.
   var IDEAS = [
     { // 1 — Ask Ester from any screen
-      reset: function (s) { setStep(s, 'bar'); prepType(q(s, '.r3-p-talk .r3-transcript')); prepWave(q(s, '.r3-p-talk .r3-wave')); },
-      loop: 12800,
+      reset: function (s) { setStep(s, 'bar'); resetPick(s); prepType(q(s, '.r3-p-talk .r3-transcript')); prepWave(q(s, '.r3-p-talk .r3-wave')); },
+      loop: 15500,
       run: function (s) {
         later(1200, function () { tap(s, '.r3-strip .r3-logo'); });
         later(1500, function () { setStep(s, 'open'); });
@@ -210,8 +305,9 @@
         later(4400, function () { type(q(s, '.r3-p-talk .r3-transcript'), 2200); });
         later(7000, function () { tap(s, '.r3-orb-btn'); });
         later(7300, function () { setStep(s, 'answer'); wave(q(s, '.r3-p-talk .r3-wave'), false); });
-        later(9600, function () { tap(s, '[data-tap="swap"]'); });
-        later(10000, function () { setStep(s, 'done'); });
+        later(9400, function () { tap(s, '[data-tap="swap"]'); pick(s); }); // the choice, made very clear
+        later(11300, function () { setStep(s, 'done'); });          // 5. shrink to the snackbar
+        later(13900, function () { setStep(s, 'bar'); });           // 6. back to the thin bar
       }
     },
     { // 2 — A voicemail that opens into a call
@@ -226,7 +322,7 @@
       run: function (s) {
         later(1000, function () { tap(s, '[data-tap="play"]'); });
         later(1300, function () { setStep(s, 'call'); clock(q(s, '.r3-timer')); });
-        later(1900, function () { captions(q(s, '.r3-captions'), 4300); });
+        later(1900, function () { captions(q(s, '.r3-captions'), 4300); talk(s, 4300); });
         later(6600, function () { setStep(s, 'answer'); wave(q(s, '.r3-recorder .r3-wave'), true); });
         later(6900, function () { type(q(s, '.r3-recorder .r3-transcript'), 2200); });
         later(9300, function () { tap(s, '[data-tap="send"]'); });
@@ -284,15 +380,20 @@
       var prev = active;
       active = c;
       tabs.forEach(function (t, i) { t.setAttribute('aria-selected', i === c ? 'true' : 'false'); t.tabIndex = i === c ? 0 : -1; });
-      placeStack(c, animate && prev >= 0 && !reduce.matches);
-      // the phone leaving the front keeps its frame until it has swung round, then rewinds
-      if (prev >= 0) setTimeout(function () { var ps = screenOf(prev); if (ps && prev !== active) IDEAS[prev].reset(ps); }, reduce.matches ? 0 : 1000);
-      if (on) play(c);
+      var moving = animate && prev >= 0 && !reduce.matches;
+      placeStack(c, moving);
+      // the phone leaving the front keeps its frame until it has swung round, then rewinds; the new
+      // front phone starts its prototype once it has landed
+      if (prev >= 0) setTimeout(function () { var ps = screenOf(prev); if (ps && prev !== active) IDEAS[prev].reset(ps); }, moving ? SWAP_MS * 1.3 : 0);
+      stopAll();
+      var s0 = screenOf(c); if (s0) IDEAS[c].reset(s0);
+      clearTimeout(startTimer);
+      if (on) startTimer = setTimeout(function () { if (active === c && running) play(c); }, moving ? SWAP_MS * 1.2 : 0);
     }
     if (on !== running) {
       running = on;
       if (on) { play(active); if (!barFrame) barFrame = requestAnimationFrame(drawBars); }
-      else { stopAll(); resetAll(); }
+      else { clearTimeout(startTimer); stopAll(); resetAll(); }
     }
     if (!on) drawBars();
   }

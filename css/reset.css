@@ -897,9 +897,11 @@ html:has(.reset-page) { overflow: hidden; height: 100%; overscroll-behavior: non
   opacity: 0;
   visibility: hidden;
   transform: translateY(12px);
-  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.6s;
+  /* the old concept fades out first, then the new one comes in, so the two never overlap */
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
 }
-.reset3-concept.is-active { opacity: 1; visibility: visible; transform: none; transition-delay: 0.15s, 0.15s, 0s; }
+.reset3-concept.is-active { opacity: 1; visibility: visible; transform: none;
+  transition: opacity 0.45s ease 0.3s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s, visibility 0s linear 0s; }
 .reset3-title {
   margin: 0;
   font-family: var(--font-family-body);
@@ -943,6 +945,7 @@ html:has(.reset-page) { overflow: hidden; height: 100%; overscroll-behavior: non
 .r3-phone[data-slot="1"] { transform: translate(100px, 44px) scale(0.689567); z-index: 2; }
 .r3-phone[data-slot="2"] { transform: translate(132px, 55px) scale(0.664122); z-index: 1; }
 .r3-phone[data-slot="1"] .r2-device, .r3-phone[data-slot="2"] .r2-device { box-shadow: inset 0 0 0 1px #3d3d40, inset 0 0 0 2.5px #161617, inset 0 0 0 4.5px #222224, inset 0 0 0 5.5px #020202, 0 4px 12px 0 rgba(0, 0, 0, 0.18); }
+.r3-phone .r3-ui { transition: filter 0.6s ease; }
 .r3-phone[data-slot="1"] .r3-ui, .r3-phone[data-slot="2"] .r3-ui { filter: brightness(0.94); }
 
 /* ── Screen ── */
@@ -989,15 +992,18 @@ html:has(.reset-page) { overflow: hidden; height: 100%; overscroll-behavior: non
 .r3-round { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 22px; background: rgba(255, 255, 255, 0.16); color: #fff; flex: none; }
 
 /* ── Idea 1: Ask Ester anywhere ── */
-.r3-i1 .r3-tabbar { left: 0; top: 791px; width: 402px; height: 83px; background: #f3efe3; border-top: 1px solid #bfbbb2; transition: opacity 0.3s, transform 0.6s; z-index: 4; }
+.r3-push { position: absolute; left: 0; top: 0; width: 402px; height: 874px; transition: transform 0.7s; }
+.r3-push > * { position: absolute; }
+.r3-i1 .r3-page { transition: none; }
+.r3-i1 .r3-tabbar { left: 0; top: 791px; width: 402px; height: 83px; background: #f3efe3; border-top: 1px solid #bfbbb2; transition: opacity 0.3s, transform 0.7s; z-index: 4; }
 .r3-tabs-row { display: flex; justify-content: space-between; padding: 8px 36px; }
 .r3-tab { display: grid; place-items: center; width: 135px; height: 38px; color: #3e1d1e; }
 .r3-tab::before { content: ""; position: absolute; width: 38px; height: 38px; border-radius: 19px; }
 .r3-tab--on::before { border: 1.5px solid #7e6869; }
 .r3-strip { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: #361416; border-radius: 28px 28px 0 0; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25); }
 .r3-strip .r3-logo { position: absolute; left: 181px; top: -24px; }
-.r3-panel { left: 0; top: 874px; width: 402px; height: 640px; z-index: 5; background: #361416; border-radius: 28px 28px 0 0; box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.18); color: #fff; transition: transform 0.7s; }
-.r3-panel-logo { position: absolute; left: 181px; top: -14px; }
+.r3-panel { left: 0; top: 846px; width: 402px; height: 640px; z-index: 5; background: #361416; border-radius: 28px 28px 0 0; box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.18); color: #fff; transition: transform 0.7s; }
+.r3-panel-logo { position: absolute; left: 181px; top: -24px; }
 .r3-p { position: absolute; left: 20px; right: 20px; top: 50px; opacity: 0; transition: opacity 0.35s ease; }
 .r3-prompt { padding: 15px 20px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 20px; letter-spacing: -0.2px; }
 .r3-try { margin-top: 24px !important; font-weight: 600; font-size: 12px; color: rgba(255, 255, 255, 0.45); }
@@ -1015,7 +1021,16 @@ html:has(.reset-page) { overflow: hidden; height: 100%; overscroll-behavior: non
 .r3-option div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .r3-option b { font-weight: 600; font-size: 16px; }
 .r3-option small { font-size: 12px; color: rgba(255, 255, 255, 0.55); }
-.r3-swap { padding: 8px 16px; border-radius: 999px; background: #fff; border: 1px solid #ede6e1; color: #3e1d1e; font-weight: 500; font-size: 14px; transition: transform 0.15s; }
+.r3-option { position: relative; }
+/* the picked option (js/reset-concepts.js animates it with GSAP): a ring, the other option dims,
+   the button turns green and reads "Swapped" */
+.r3-option--pick::after { content: ""; position: absolute; inset: -3px; border-radius: 21px; border: 2px solid #f3efe3; opacity: var(--ring, 0); pointer-events: none; }
+.r3-swap--pick { overflow: hidden; will-change: transform; }
+.r3-option .r3-swap--pick b { font-size: 14px; font-weight: 500; } /* not the option title style */
+.r3-swap--pick .r3-swap-b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; } /* same small size: picked = green with a check */
+.r3-swap-b { opacity: 0; color: #fff; }
+.r3-swap-b .r3-ic { width: 18px; height: 18px; }
+.r3-swap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; padding: 8px 16px; border-radius: 999px; background: #fff; border: 1px solid #ede6e1; color: #3e1d1e; font-weight: 500; font-size: 14px; transition: transform 0.15s; }
 .r3-controls { position: absolute; left: 20px; right: 20px; top: 350px; display: flex; align-items: flex-start; justify-content: space-between; transition: top 0.7s; }
 .r3-collapse, .r3-balance { width: 34px; height: 34px; margin-top: 28px; border-radius: 17px; }
 .r3-collapse { display: grid; place-items: center; background: rgba(255, 255, 255, 0.1); color: #fff; }
@@ -1026,27 +1041,24 @@ html:has(.reset-page) { overflow: hidden; height: 100%; overscroll-behavior: non
 .r3-orb-btn .r3-ic--arrowup { width: 32px; height: 32px; opacity: 0; }
 .r3-orb-cap { display: grid; font-size: 12px; color: #f3efe3; }
 .r3-orb-cap b { grid-area: 1 / 1; justify-self: center; font-weight: 400; white-space: nowrap; opacity: 0; transition: opacity 0.25s; }
-.r3-esterbar { left: 0; top: 788px; width: 402px; height: 86px; z-index: 6; display: flex; align-items: flex-start; gap: 14px; padding: 10px 22px 32px; background: #361416; color: #fff; opacity: 0; transform: translateY(20px); transition: opacity 0.35s, transform 0.5s; }
-.r3-esterbar > .r3-ic { width: 22px; height: 22px; margin-top: 11px; }
-.r3-pill { flex: 1; display: flex; align-items: center; gap: 10px; height: 44px; padding: 4px 4px 4px 10px; border-radius: 21px; background: rgba(255, 255, 255, 0.1); }
-.r3-check { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 12px; background: #2e9e5b; }
+.r3-p-done { position: absolute; left: 36px; top: 26px; width: 330px; height: 44px; display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 10px; border-radius: 21px; background: rgba(255, 255, 255, 0.1); opacity: 0; transition: opacity 0.35s ease; }
+.r3-check { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 12px; background: #2e9e5b; flex: none; }
 .r3-check .r3-ic { width: 14px; height: 14px; }
-.r3-pill b { flex: 1; font-weight: 500; font-size: 14px; }
-.r3-pill em { padding: 9px 12px; font-style: normal; font-weight: 600; font-size: 14px; color: #e7b793; }
+.r3-p-done b { flex: 1; font-weight: 500; font-size: 14px; }
+.r3-p-done em { padding: 9px 12px; font-style: normal; font-weight: 600; font-size: 14px; color: #e7b793; }
 
 /* idea 1 steps */
-.r3-i1[data-step="open"] .r3-page, .r3-i1[data-step="talk"] .r3-page { transform: translateY(-444px); }
-.r3-i1[data-step="answer"] .r3-page { transform: translateY(-594px); }
-.r3-i1[data-step="open"] .r3-panel, .r3-i1[data-step="talk"] .r3-panel { transform: translateY(-470px); }
-.r3-i1[data-step="answer"] .r3-panel { transform: translateY(-620px); }
+/* The page, the tabs and the panel are one layer (.r3-push) that moves up as it is: the panel
+   (whose top edge is the dark strip) pushes everything above it up, nothing is covered. */
+.r3-i1[data-step="open"] .r3-push, .r3-i1[data-step="talk"] .r3-push { transform: translateY(-442px); }
+.r3-i1[data-step="answer"] .r3-push { transform: translateY(-592px); }
 .r3-i1[data-step="answer"] .r3-controls { top: 500px; }
-.r3-i1:not([data-step="bar"]) .r3-tabbar { opacity: 0; }
 .r3-i1[data-step="open"] .r3-p-ask, .r3-i1[data-step="talk"] .r3-p-talk, .r3-i1[data-step="answer"] .r3-p-answer { opacity: 1; transition-delay: 0.25s; }
 .r3-i1[data-step="open"] .c-ask, .r3-i1[data-step="talk"] .c-talk, .r3-i1[data-step="answer"] .c-answer { opacity: 1; }
 .r3-i1[data-step="talk"] .r3-orb-btn .r3-ic--mic { opacity: 0; }
 .r3-i1[data-step="talk"] .r3-orb-btn .r3-ic--arrowup { opacity: 1; }
-.r3-i1[data-step="done"] .r3-tabbar { opacity: 0; }
-.r3-i1[data-step="done"] .r3-esterbar { opacity: 1; transform: none; transition-delay: 0.3s; }
+.r3-i1[data-step="done"] .r3-push { transform: translateY(-58px); } /* Figma 5: panel 86 tall (strip 28 + 58) */
+.r3-i1[data-step="done"] .r3-p-done { opacity: 1; transition-delay: 0.35s; }
 
 /* ── Ideas 2 and 3: a card sits at the top of home and pushes the page down ── */
 .r3-page--split .r3-page-top, .r3-page--split .r3-page-rest { position: absolute; left: 0; width: 402px; background: url(../images/reset/r3/r3-home-page.jpg) no-repeat 0 0 / 402px 874px; }
@@ -1077,6 +1089,10 @@ html:has(.reset-page) { overflow: hidden; height: 100%; overscroll-behavior: non
 .r3-call > * { position: absolute; }
 .r3-timer { left: 50%; top: 59px; transform: translateX(-50%); padding: 4px 12px; border-radius: 14px; background: #361416; font-size: 16px; color: #fafdfe; }
 .r3-ester3d { left: 29px; top: 92px; width: 270px; height: 270px; mix-blend-mode: screen; animation: r3-bob 3.2s ease-in-out infinite; transition: width 0.6s, height 0.6s, left 0.6s, top 0.6s; }
+/* Ester in layers (legs, head, nose) so the head can tip open and the nose pulse as it talks; js sets the transforms */
+.r3-ester3d img, .r3-e-head { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.r3-e-head { transform-origin: 14.4% 58.7%; will-change: transform; }
+.r3-e-nose { transform-origin: 63.7% 38.5%; will-change: transform; }
 @keyframes r3-bob { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -10px; rotate: -3deg; } }
 .r3-captions { left: 25px; top: 500px; width: 280px; height: 230px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; }
 .r3-captions span { display: block; line-height: 1.05; animation: r3-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
@@ -1203,3 +1219,163 @@ html:has(.reset-page) { overflow: hidden; height: 100%; overscroll-behavior: non
 @media (prefers-reduced-motion: reduce) {
   .reset3-concept, .r3-screen .r3-ui *, .r3-phone { transition: none !important; animation: none !important; }
 }
+
+/* ══ Section 4 — vote on a concept (js/reset-vote.js) ═══════════════════════════════════════
+   A just-for-fun poll: three columns, each a copy of a section 3 phone held on its key screen,
+   the concept's name and a Vote button. After voting the buttons give way to vote counts and the
+   visitor's pick is marked. Site buttons (.btn-primary) and tokens; GSAP runs the vote moment. */
+.reset4 {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  height: 100vh;
+  height: 100svh;
+  padding: calc(var(--responsive-nav-height) + clamp(var(--space-2), 3vh, var(--space-8))) var(--reset-gutter) clamp(var(--space-14), 9vh, var(--space-24));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  row-gap: clamp(var(--space-4), 3vh, var(--space-8));
+}
+.reset4-head { display: grid; gap: var(--space-2); max-width: 760px; }
+.reset4-title {
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-32);
+  line-height: var(--line-height-130);
+  color: var(--color-text-secondary);
+}
+.reset4-lead {
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--responsive-type-body-xl);
+  line-height: var(--line-height-130);
+  color: var(--color-text-secondary);
+}
+.reset4-lead .w.is-spoken { font-weight: var(--font-weight-bold); }
+.reset4-note { margin: 0; font-family: var(--font-family-body); font-size: var(--font-size-14); line-height: var(--line-height-130); color: var(--color-text-secondary); opacity: 0.7; }
+
+.reset4-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+.reset4-col {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-5) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.reset4-grid[data-state="open"] .reset4-col:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.reset4-col::after { /* the visitor's pick: a brand ring (GSAP fades it in) */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--color-border-brand);
+  opacity: var(--ring, 0);
+  pointer-events: none;
+}
+
+/* the phone: a copy of section 3's device, scaled to the column (--k from js) */
+.reset4-phone { position: relative; min-height: 0; height: 100%; }
+.reset4-phone > .r2-device {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform-origin: 0 0;
+  transform: scale(var(--k, 0.4)) translateX(-50%);
+  box-shadow: inset 0 0 0 1px #3d3d40, inset 0 0 0 2.5px #161617, inset 0 0 0 4.5px #222224, inset 0 0 0 5.5px #020202, 0 4px 12px rgba(0, 0, 0, 0.18), 0 24px 60px rgba(0, 0, 0, 0.14);
+}
+
+.reset4-meta { display: grid; gap: var(--space-1); text-align: center; justify-items: center; }
+.reset4-kicker {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-16);
+  color: var(--color-text-brand);
+}
+.reset4-name {
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-18);
+  line-height: var(--line-height-130);
+  color: var(--color-text-secondary);
+}
+/* the button and the result share one spot, so nothing moves when one replaces the other */
+.reset4-act { display: grid; margin-top: var(--space-3); width: 100%; justify-items: center; }
+.reset4-act > * { grid-area: 1 / 1; }
+.reset4-vote { min-width: 140px; transition: transform 0.15s ease, background-color 0.2s ease; }
+.reset4-vote:hover { transform: translateY(-1px); }
+.reset4-vote:active { transform: scale(0.96); }
+.reset4-vote[disabled] { cursor: default; }
+.reset4-result {
+  margin: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-16);
+  color: var(--color-text-secondary);
+  visibility: hidden;
+}
+.reset4-count { font-weight: var(--font-weight-bold); font-size: var(--font-size-24); color: var(--color-text-brand); font-variant-numeric: tabular-nums; }
+.reset4-mine {
+  display: none;
+  margin-left: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-semibold);
+}
+.reset4-grid:not([data-state="open"]) .reset4-vote { visibility: hidden; }
+.reset4-grid[data-state="voted"] .reset4-result { visibility: visible; }
+.reset4-grid[data-state="voted"] .reset4-col.is-mine .reset4-mine { display: inline-block; }
+.reset4-grid[data-state="saved"] .reset4-col.is-mine .reset4-result { visibility: visible; } /* totals didn't load */
+.reset4-grid[data-state="saved"] .reset4-count, .reset4-grid[data-state="saved"] .reset4-unit { display: none; }
+.reset4-grid[data-state="saved"] .reset4-col.is-mine .reset4-mine { display: inline-block; }
+.reset4-col.is-mine { --ring: 1; }
+.reset4-status {
+  margin: 0;
+  min-height: 1.4em;
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-16);
+  color: var(--color-text-brand);
+}
+
+@media (max-width: 899px) {
+  .reset4 { padding-left: var(--reset-gutter); padding-right: var(--reset-gutter); row-gap: var(--space-4); }
+  .reset4-title { font-size: var(--font-size-24); }
+  .reset4-note { font-size: var(--font-size-12); }
+  .reset4-grid { gap: var(--space-2); }
+  .reset4-col { padding: var(--space-3) var(--space-2) var(--space-4); gap: var(--space-3); border-radius: var(--radius-md); }
+  .reset4-kicker { font-size: var(--font-size-14); }
+  .reset4-name { font-size: var(--font-size-12); min-height: 3.9em; }
+  .reset4-act { margin-top: var(--space-2); }
+  .reset4-vote { min-width: 0; width: 100%; padding-left: var(--space-2); padding-right: var(--space-2); min-height: 40px; }
+  .reset4-result { min-height: 40px; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-1); font-size: var(--font-size-12); }
+  .reset4-count { font-size: var(--font-size-18); }
+  .reset4-mine { margin: 0; font-size: var(--font-size-10); padding: 2px var(--space-2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reset4-col, .reset4-vote { transition: none; }
+}
+
+/* stand-ins for the phones flying from the section 3 stack into the vote columns (js/reset-vote.js) */
+.reset4-flight { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+.reset4-flight .r2-device { will-change: transform; }

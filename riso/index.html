@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en" class="js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Riso concept</title>
+<meta name="claude:search" content="A riso-print style portfolio homepage prototype: a 'my Work' hero with a halftone croissant and latte, then a case study section with two phones playing app demos over a band of halftone plants and a scrolling client logo marquee. Hovering a photo shows a personal note, with a custom ring cursor and scroll parallax.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--p:#723B7D;--o:#F9571C;--paper:#FCF9F3;--bw:12px;--ink:#444}
+*{box-sizing:border-box;margin:0}
+html{background:var(--paper);overscroll-behavior:none;overflow-x:hidden;overflow-x:clip}
+body{font-family:Montserrat,system-ui,sans-serif;color:var(--p);-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}
+#paper{position:fixed;inset:0;background:var(--paper);z-index:-1}
+#paper::after{content:"";position:absolute;inset:0;background:url(img/paper.jpg) center/700px;mix-blend-mode:multiply;opacity:.12}
+#frame{position:fixed;inset:0;border:var(--bw) solid var(--p);pointer-events:none;z-index:40}
+.sec{position:relative;height:100vh;height:100svh;isolation:isolate;overflow-x:clip}
+#hero{z-index:1}
+#hero .cv,#work .cv{perspective:1700px;perspective-origin:50% 50%}
+#work{z-index:2;margin-top:10vh;margin-top:10svh;height:260vh;height:260svh}
+/* the case studies pin while scroll swaps them (logo marquee stays on the bottom edge) */
+#work .cv{z-index:6}
+#work .pos.gfx{pointer-events:none}
+#work .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.sk canvas{position:absolute;inset:0;width:100%;height:100%}
+.cv{position:absolute;left:0;top:0;transform-origin:0 0}
+.pos{position:absolute;will-change:transform}
+/* each layer is its own stacking context, so it must blend itself for overlaps to multiply */
+.pos.gfx,.pos.glyph,.pos.line,.pos.cline,.pos.head{mix-blend-mode:multiply}
+.pos .in,.pos .mv{position:absolute;inset:0}
+.pos .in{mix-blend-mode:multiply}
+.pos img,.pos svg,.pos video{display:block;width:100%;height:100%}
+.mv{will-change:transform}
+.letters{mix-blend-mode:multiply;overflow:visible}
+.letters g{mix-blend-mode:multiply}
+.line,.cline{position:absolute;letter-spacing:-.02em;color:var(--o);font-weight:800;white-space:nowrap;mix-blend-mode:multiply;line-height:1.22}
+.line span,.cline span{display:block}
+.head{position:absolute;font-weight:800;color:var(--p);letter-spacing:-.02em;line-height:1.1;font-size:24px;mix-blend-mode:multiply;width:186px}
+.head span{display:block;will-change:clip-path}
+.head.r{text-align:right}
+.pos canvas.vc{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the vine and sakura canvases run 40% past both ends of their strip, so the 3D camera never reaches an edge */
+.pos canvas.vc,.sk canvas.scv{left:-40%;right:auto;width:180%}
+.sk canvas.tcv,.sk canvas.pcv{left:0;width:100%}
+.vine-on .vf{visibility:hidden}
+/* 3D slab pieces for each hero plane: cast shadow, two edge layers, a highlight */
+.slab{pointer-events:none;opacity:0}
+.slab .cin,.slab .cmv{position:absolute;inset:0}
+.slab .cin{mix-blend-mode:multiply}
+.slab span{opacity:1!important}
+.s-sh{filter:brightness(0) blur(34px)}
+.pos.glyph .in{mix-blend-mode:normal}
+canvas.relief{position:absolute;left:-8%;top:-8%;width:116%;height:116%;pointer-events:none}
+.has-relief>img{visibility:hidden}
+.edge,.edge svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.edge svg{color:#4a2152;will-change:transform}
+.pos.glyph .letters,.pos.glyph .letters g{mix-blend-mode:normal}
+.phone{mix-blend-mode:normal}
+.phone video,.phone img{object-fit:contain}
+.phone .still{position:absolute;inset:0}
+.phone video.stk{position:absolute;opacity:.002;pointer-events:none}
+.phone canvas.stk{position:absolute;opacity:0;transition:opacity .4s;pointer-events:none}
+.phone.vid canvas.stk{opacity:1}
+.phone.vid .still{opacity:0;transition:opacity .4s}
+/* buttons */
+.btn{position:absolute;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:15px 20px;border:1px solid #c8c8c8;border-radius:2px;color:var(--p);font:500 14px/1.3 Montserrat,system-ui,sans-serif;text-decoration:none;white-space:nowrap;overflow:hidden;isolation:isolate;transition:color .55s cubic-bezier(.7,0,.2,1),border-color .55s cubic-bezier(.7,0,.2,1)}
+.btn::before{content:"";position:absolute;inset:-1px;background:var(--p);transform:scaleX(0);transform-origin:right center;transition:transform .55s cubic-bezier(.7,0,.2,1);z-index:-1}
+.btn .ar{display:inline-block;transition:transform .55s cubic-bezier(.7,0,.2,1)}
+.btn:hover,.btn:focus-visible{color:#fff;border-color:var(--p);outline:none}
+.btn:hover::before,.btn:focus-visible::before{transform:scaleX(1);transform-origin:left center}
+.btn:hover .ar,.btn:focus-visible .ar{transform:translateX(4px)}
+.btn.sm{padding:15px 8px;gap:4px}
+/* nav (fixed, laid out from the hero's scale) */
+#nav{position:fixed;left:0;right:0;top:0;z-index:30;pointer-events:none}
+#nav a{pointer-events:auto}
+#nav .veil{position:absolute;left:0;right:0;top:0;background:linear-gradient(var(--paper) 55%,rgba(252,249,243,0));opacity:0;transition:opacity .6s ease}
+#nav.scrolled .veil{opacity:.94}
+#nav .logo{position:absolute;display:block}
+#nav .logo img{display:block;width:100%;height:100%;transition:opacity .2s}
+#nav ul{position:absolute;display:flex;list-style:none;padding:0;align-items:center}
+#nav ul a{position:relative;display:inline-flex;align-items:center;gap:4px;color:var(--p);text-decoration:none;font-weight:500;padding:14px 0}
+#nav ul a.on{font-weight:700}
+#nav ul a::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+#nav ul a:hover::after,#nav ul a:focus-visible::after{transform:scaleX(1);transform-origin:left}
+#nav a:focus-visible{outline:none}
+/* background music toggle: four little bars that dance while it plays */
+#nav .snd{pointer-events:auto;position:relative;display:inline-flex;align-items:flex-end;gap:.16em;height:1em;padding:14px 2px;box-sizing:content-box;background:none;border:0;color:var(--p);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nav .snd i{display:block;width:.14em;height:1em;background:currentColor;border-radius:1px;transform:scaleY(.22);transform-origin:50% 100%;transition:transform .5s ease}
+#nav .snd:hover i{transform:scaleY(.4)}
+#nav.music .snd i{animation:eq 1.1s ease-in-out infinite}
+#nav.music .snd i:nth-child(2){animation-duration:.8s;animation-delay:-.3s}
+#nav.music .snd i:nth-child(3){animation-duration:1.3s;animation-delay:-.6s}
+#nav.music .snd i:nth-child(4){animation-duration:.95s;animation-delay:-.2s}
+@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){#nav.music .snd i{animation:none;transform:scaleY(.7)}}
+#nav .snd:focus-visible{outline:1.5px solid var(--p);outline-offset:2px}
+/* marquee */
+.marquee{position:absolute;left:0;right:0;bottom:0;overflow:hidden;background:linear-gradient(rgba(249,246,241,.88),rgba(249,246,241,.88)),url(img/paper.jpg) center/700px fixed;border-top:1px solid #c8c8c8;z-index:5}
+.marquee .track{display:flex;width:max-content;will-change:transform}
+.marquee .cell{flex:none;display:grid;place-items:center;border-right:1px solid #c8c8c8}
+.marquee img{display:block;opacity:.48}
+/* tooltip */
+#tip{position:fixed;left:0;top:0;z-index:60;pointer-events:none;will-change:transform}
+#tip .b{display:flex;align-items:center;min-height:48px;padding:8px 16px;background:var(--p);color:#fff;font:500 12px/1.15 Montserrat,system-ui,sans-serif;white-space:nowrap;border-radius:2px 16px 16px 16px;box-shadow:0 4px 4px rgba(0,0,0,.16);transform-origin:0 0;opacity:0;transform:translate3d(0,6px,0) scale(.96);filter:blur(3px);transition:opacity .22s ease,transform .3s cubic-bezier(.4,0,.2,1),filter .22s ease}
+#tip.on .b{opacity:1;transform:none;filter:blur(0);transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1),filter .5s cubic-bezier(.16,1,.3,1)}
+#tip .t{transition:opacity .25s ease}
+#tip.fx .b{border-radius:16px 2px 16px 16px;transform-origin:100% 0}
+#tip.fy .b{border-radius:16px 16px 16px 2px;transform-origin:0 100%}
+#tip.fx.fy .b{border-radius:16px 16px 2px 16px;transform-origin:100% 100%}
+#tip .t.swap{opacity:0}
+/* cursor */
+#cur{position:fixed;left:0;top:0;z-index:70;pointer-events:none;mix-blend-mode:multiply;opacity:0;transition:opacity .3s}
+#cur.vis{opacity:1}
+#cur i{position:absolute;left:0;top:0;border-radius:50%;will-change:transform}
+#cur .ring{width:36px;height:36px;margin:-18px 0 0 -18px;border:1.25px solid var(--ink);transition:width .45s cubic-bezier(.16,1,.3,1),height .45s cubic-bezier(.16,1,.3,1),margin .45s cubic-bezier(.16,1,.3,1),border-color .3s,background-color .3s}
+#cur .dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--ink);transition:opacity .3s}
+#cur.link .ring{width:56px;height:56px;margin:-28px 0 0 -28px;background:rgba(68,68,68,.06)}
+#cur.photo .ring{width:28px;height:28px;margin:-14px 0 0 -14px}
+#cur.down .ring{width:30px;height:30px;margin:-15px 0 0 -15px}
+/* case study cursor (Figma 2288:3768): the ring grows into a frosted circle with an arrow over a phone, title or button */
+#cur.cs{mix-blend-mode:normal}
+#cur.cs .ring{width:44px;height:44px;margin:-22px 0 0 -22px;border:1px solid #444;background:rgba(255,249,239,.24);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#cur.cs .dot{opacity:0}
+/* pressed: the arrow circle dips, like the ring does */
+/* over a dark part of a phone screen the arrow flips to cream so it stays readable */
+#cur.cs .ring{transition:width .45s cubic-bezier(.16,1,.3,1),height .45s cubic-bezier(.16,1,.3,1),margin .45s cubic-bezier(.16,1,.3,1),border-color .3s,background-color .3s}
+#cur .ring::after{transition:opacity .2s,transform .45s cubic-bezier(.16,1,.3,1),color .3s}
+#cur.cs.dk .ring{border-color:rgba(255,249,239,.75);background:rgba(255,249,239,.14)}
+#cur.cs.dk .ring::after{color:#fff9ef}
+#cur.cs.down .ring{width:38px;height:38px;margin:-19px 0 0 -19px;background:rgba(255,249,239,.38)}
+#cur.cs.down .ring::after{transform:scale(.86)}
+#cur .ring::after{content:'\2192';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:3px;font:600 24px/1 Montserrat,sans-serif;color:#444;opacity:0;transform:scale(.5);transition:opacity .2s,transform .45s cubic-bezier(.16,1,.3,1)}
+#cur.cs .ring::after{opacity:1;transform:none;transition-delay:.06s}
+html.cursor,html.cursor *{cursor:none!important}
+/* the custom cursor only runs once the page is in, so the entry screen uses the normal one */
+html.cursor #ld.ask:not(.go),html.cursor #ld.ask:not(.go) *{cursor:default!important}
+html.cursor #ld.ask:not(.go) button{cursor:pointer!important}
+/* print-run start states */
+.pre .in,.pre .line span{opacity:0}
+/* loader, same as the spinning phone site */
+#ld{position:fixed;inset:0;z-index:100;pointer-events:all}#ld.go{pointer-events:none}
+#ld .hole{position:absolute;inset:50%;box-shadow:0 0 0 150vmax var(--p);transition:inset 1.1s cubic-bezier(.65,0,.25,1)}
+#ld.go .hole{inset:var(--bw,12px)}
+/* entry screen (Figma 2284:3498): logo + "Enter with / without audio", then the purple border shrinks to the frame */
+#ld .gate{position:fixed;left:50%;top:calc(50% + 40px);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:40px;width:209px}
+#ld .lg{width:128px;height:128px;display:grid;place-items:center;transition:transform .9s cubic-bezier(.65,0,.25,1) .2s}
+#ld .lg img{position:relative;width:128px;height:128px;display:block}
+#ld .ch{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;transition:opacity .35s,transform .5s cubic-bezier(.16,1,.3,1)}
+#ld .ch button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:16px 20px;border:1px solid transparent;border-radius:2px;background:none;color:#e6d6ec;font:500 14px/1.3 Montserrat,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background-color .25s,border-color .25s,color .25s}
+#ld .ch button.au{border-color:#c8c8c8}
+#ld .ch button:hover{color:#fff;background:rgba(255,255,255,.07)}
+#ld .ch button.au:hover{border-color:#e6d6ec}
+#ld .ch button:focus-visible{outline:2px solid #e6d6ec;outline-offset:3px}
+#ld .ch svg{flex:none;display:block}
+#ld:not(.ask) .ch{opacity:0;pointer-events:none}
+#ld.ask .ch{animation:chIn .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes chIn{from{opacity:0;transform:translateY(8px)}}
+#ld.go .ch{opacity:0;transform:translateY(8px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){#ld:not(.ask){display:none}.pre .in,.pre .line span{opacity:1}#tip .b,#tip.on .b{transition:opacity .2s;transform:none;filter:none}}
+/* one-canvas renderer: the canvas sits under the page; the HTML that's left is titles, buttons, nav and overlays */
+#gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none;display:block}
+html.gl #paper{display:none}
+html.gl .marquee{background:none;border-top-color:transparent}
+html.gl .marquee .cell{border-right-color:transparent}
+html.gl .marquee img{opacity:0;visibility:hidden}
+html.gl .glk{opacity:0!important}
+html.gl .pos.head{mix-blend-mode:normal}
+#glvids{position:fixed;left:0;bottom:0;width:48px;height:48px;opacity:.001;pointer-events:none;z-index:-1;overflow:hidden}
+#glvids video{display:block;width:48px;height:48px}
+</style>
+</head>
+<body class="pre">
+<div id="paper"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="grain" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".0625" numOctaves="3" seed="2" result="warp"/>
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".4" numOctaves="3" seed="6945" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" type="luminanceToAlpha" result="na"/>
+    <feComponentTransfer in="na" result="spk"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"/></feComponentTransfer>
+    <feComposite in="spk" in2="shape" operator="in" result="spk2"/>
+    <feFlood flood-color="#fff" flood-opacity=".42"/>
+    <feComposite in2="spk2" operator="in" result="dots"/>
+    <feMerge><feMergeNode in="shape"/><feMergeNode in="dots"/></feMerge>
+  </filter>
+</svg>
+<nav id="nav" aria-label="Main"></nav>
+<main>
+  <section class="sec" id="hero" aria-label="my Work. Obsessed with the little things, curious about every problem, and proud of every decision."><div class="cv"></div></section>
+  <section class="sec" id="work" aria-label="Selected work"><div class="stage"><div class="cv"></div><div class="marquee" aria-label="Brands I've designed for"><div class="track"></div></div></div></section>
+</main>
+<div id="frame"></div>
+<div id="tip" role="status" aria-live="polite"><div class="b"><span class="t"></span></div></div>
+<div id="cur" aria-hidden="true"><i class="ring"></i><i class="dot"></i></div>
+<div id="ld" role="dialog" aria-label="Welcome"><div class="hole"></div><div class="gate"><div class="lg"><img alt="" src="img/logo-lg.webp?v=patch"></div><div class="ch"><button class="au" type="button" data-a="1"><svg width="18" height="18" viewBox="0 0 18.011 18" fill="none" aria-hidden="true"><path d="M1.5 4.4925C1.10218 4.4925 0.720644 4.65054 0.43934 4.93184C0.158035 5.21314 0 5.59468 0 5.9925L0 12.003C0 12.4008 0.158035 12.7824 0.43934 13.0637C0.720644 13.345 1.10218 13.503 1.5 13.503H3.6L9 18V0L3.6 4.4925H1.5ZM7.5 3.201V14.7968L4.14375 12.0052H1.5V5.99475H4.14375L7.5 3.201Z" fill="currentColor"/>
+<path d="M14.9998 9.00039C14.9996 8.00533 14.6046 7.05101 13.9016 6.34684C13.1985 5.64267 12.2448 5.24618 11.2498 5.24439H10.4998V6.74439H11.2498C11.8475 6.74439 12.4207 6.98184 12.8434 7.4045C13.2661 7.82716 13.5035 8.40041 13.5035 8.99814C13.5035 9.59587 13.2661 10.1691 12.8434 10.5918C12.4207 11.0144 11.8475 11.2519 11.2498 11.2519H10.4998V12.7519H11.2498C12.244 12.7499 13.1969 12.354 13.8997 11.6508C14.6026 10.9477 14.9982 9.9946 14.9998 9.00039V9.00039Z" fill="currentColor"/>
+<path d="M11.2498 2.23822H10.4998V3.73822H11.2498C12.6445 3.73822 13.9822 4.29229 14.9684 5.27855C15.9547 6.2648 16.5088 7.60245 16.5088 8.99722C16.5088 10.392 15.9547 11.7296 14.9684 12.7159C13.9822 13.7021 12.6445 14.2562 11.2498 14.2562H10.4998V15.7562H11.2498C13.043 15.7562 14.7627 15.0439 16.0307 13.7759C17.2987 12.5079 18.011 10.7882 18.011 8.99497C18.011 7.20178 17.2987 5.48203 16.0307 4.21405C14.7627 2.94606 13.043 2.23372 11.2498 2.23372V2.23822Z" fill="currentColor"/></svg>Enter with audio</button><button type="button" data-a="0"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M1.5 4.4925C1.10218 4.4925 0.720644 4.65054 0.43934 4.93184C0.158035 5.21314 0 5.59468 0 5.9925L0 12.003C0 12.4008 0.158035 12.7824 0.43934 13.0637C0.720644 13.345 1.10218 13.503 1.5 13.503H3.6L9 18V0L3.6 4.4925H1.5ZM7.5 3.201V14.7968L4.14375 12.0052H1.5V5.99475H4.14375L7.5 3.201Z" fill="currentColor"/>
+<path d="M15.4397 9L18 11.5603L16.8103 12.75L14.25 10.1897L11.6897 12.75L10.5 11.5603L13.0603 9L10.5 6.4397L11.6897 5.25L14.25 7.8103L16.8103 5.25L18 6.4397L15.4397 9Z" fill="currentColor"/></svg>Enter without audio</button></div></div></div>
+
+<script>window.GLYPHS={"desk": {"vb": [940.0, 751.0], "o": [264, 164.42], "p": {"w": "M266.1 266.58L171.53 1.00005H259.73L334.7 222.97H292.56L370.47 1.00005H449.85L524.82 222.97H483.66L561.08 1.00005H642.91L548.34 266.58H458.18L394.48 82.8301H421.92L356.26 266.58H266.1Z", "r": "M693.195 387.58L693.195 119.29L782.79 119.29L782.79 197.5L769.425 175.225C777.345 155.095 790.215 140.08 808.035 130.18C825.855 119.95 847.47 114.835 872.88 114.835L872.88 199.48C868.59 198.82 864.795 198.49 861.495 198.49C858.525 198.16 855.225 197.995 851.595 197.995C832.455 197.995 816.945 203.275 805.065 213.835C793.185 224.065 787.245 240.895 787.245 264.325L787.245 387.58L693.195 387.58Z", "o": "M578.36 469.54C549.98 469.54 524.735 463.6 502.625 451.72C480.845 439.84 463.52 423.67 450.65 403.21C438.11 382.42 431.84 358.825 431.84 332.425C431.84 305.695 438.11 282.1 450.65 261.64C463.52 240.85 480.845 224.68 502.625 213.13C524.735 201.25 549.98 195.31 578.36 195.31C606.41 195.31 631.49 201.25 653.6 213.13C675.71 224.68 693.035 240.685 705.575 261.145C718.115 281.605 724.385 305.365 724.385 332.425C724.385 358.825 718.115 382.42 705.575 403.21C693.035 423.67 675.71 439.84 653.6 451.72C631.49 463.6 606.41 469.54 578.36 469.54ZM578.36 406.18C591.23 406.18 602.78 403.21 613.01 397.27C623.24 391.33 631.325 382.915 637.265 372.025C643.205 360.805 646.175 347.605 646.175 332.425C646.175 316.915 643.205 303.715 637.265 292.825C631.325 281.935 623.24 273.52 613.01 267.58C602.78 261.64 591.23 258.67 578.36 258.67C565.49 258.67 553.94 261.64 543.71 267.58C533.48 273.52 525.23 281.935 518.96 292.825C513.02 303.715 510.05 316.915 510.05 332.425C510.05 347.605 513.02 360.805 518.96 372.025C525.23 382.915 533.48 391.33 543.71 397.27C553.94 403.21 565.49 406.18 578.36 406.18Z", "k": "M708.31 700.58L710.76 589.35L819.05 484L929.3 484L809.25 607.97L761.72 646.19L708.31 700.58ZM630.89 749.58L630.89 386L723.99 386L723.99 749.58L630.89 749.58ZM825.91 749.58L744.57 647.66L802.39 576.12L938.61 749.58L825.91 749.58Z", "Headline": "M10.98 363.58V266.02H43.56V293.2L37.08 285.46C40.68 278.5 45.6 273.28 51.84 269.8C58.08 266.2 65.04 264.4 72.72 264.4C81.48 264.4 89.16 266.68 95.76 271.24C102.48 275.68 106.98 282.64 109.26 292.12L98.1 289.78C101.58 281.86 106.8 275.68 113.76 271.24C120.84 266.68 128.94 264.4 138.06 264.4C145.62 264.4 152.34 265.96 158.22 269.08C164.22 272.08 168.9 276.76 172.26 283.12C175.74 289.48 177.48 297.7 177.48 307.78V363.58H143.28V313.36C143.28 306.4 141.96 301.36 139.32 298.24C136.68 295 133.08 293.38 128.52 293.38C125.28 293.38 122.34 294.16 119.7 295.72C117.06 297.28 115.02 299.68 113.58 302.92C112.14 306.04 111.42 310.12 111.42 315.16V363.58H77.22V313.36C77.22 306.4 75.9 301.36 73.26 298.24C70.74 295 67.14 293.38 62.46 293.38C59.1 293.38 56.1 294.16 53.46 295.72C50.94 297.28 48.9 299.68 47.34 302.92C45.9 306.04 45.18 310.12 45.18 315.16V363.58H10.98ZM211.327 400.12C206.167 400.12 200.947 399.28 195.667 397.6C190.507 396.04 186.307 393.94 183.067 391.3L194.947 367.36C196.987 369.16 199.327 370.54 201.967 371.5C204.727 372.58 207.427 373.12 210.067 373.12C213.787 373.12 216.727 372.28 218.887 370.6C221.047 368.92 222.907 366.28 224.467 362.68L228.967 351.34L231.667 347.92L264.787 266.02H297.367L255.247 367.54C251.887 375.94 247.987 382.48 243.547 387.16C239.227 391.96 234.367 395.32 228.967 397.24C223.687 399.16 217.807 400.12 211.327 400.12ZM224.647 367.72L181.627 266.02H216.727L248.407 344.86L224.647 367.72Z"}}, "mob": {"vb": [281.0, 295.0], "o": [56.47, 177], "p": {"w": "M34.9683 107L1.00032 11.608H32.6803L59.6083 91.336H44.4723L72.4563 11.608H100.968L127.896 91.336H113.112L140.92 11.608H170.312L136.344 107H103.96L81.0803 41H90.9363L67.3523 107H34.9683Z", "k": "M197.072 276.4L197.952 236.448L236.848 198.608H276.448L233.328 243.136L216.256 256.864L197.072 276.4ZM169.264 294V163.408H202.704V294H169.264ZM239.312 294L210.096 257.392L230.864 231.696L279.792 294H239.312Z", "o": "M147.792 192.872C135.451 192.872 124.496 190.376 114.928 185.384C105.36 180.392 97.803 173.528 92.2563 164.792C86.8483 155.917 84.1443 145.795 84.1443 134.424C84.1443 123.053 86.8483 113 92.2563 104.264C97.803 95.528 105.36 88.7333 114.928 83.88C124.496 78.888 135.451 76.392 147.792 76.392C160.134 76.392 171.088 78.888 180.656 83.88C190.363 88.7333 197.92 95.528 203.328 104.264C208.736 113 211.44 123.053 211.44 134.424C211.44 145.795 208.736 155.917 203.328 164.792C197.92 173.528 190.363 180.392 180.656 185.384C171.088 190.376 160.134 192.872 147.792 192.872ZM147.792 161.464C152.368 161.464 156.39 160.424 159.856 158.344C163.462 156.264 166.304 153.213 168.384 149.192C170.464 145.032 171.504 140.109 171.504 134.424C171.504 128.739 170.464 123.955 168.384 120.072C166.304 116.051 163.462 113 159.856 110.92C156.39 108.84 152.368 107.8 147.792 107.8C143.355 107.8 139.334 108.84 135.728 110.92C132.262 113 129.419 116.051 127.2 120.072C125.12 123.955 124.08 128.739 124.08 134.424C124.08 140.109 125.12 145.032 127.2 149.192C129.419 153.213 132.262 156.264 135.728 158.344C139.334 160.424 143.355 161.464 147.792 161.464Z", "r": "M200.63 164V65.356H233.572V94.112L228.658 85.922C231.57 78.5207 236.302 73 242.854 69.36C249.406 65.5987 257.354 63.718 266.696 63.718V94.84C265.119 94.5973 263.724 94.476 262.51 94.476C261.418 94.3547 260.205 94.294 258.87 94.294C251.833 94.294 246.13 96.2353 241.762 100.118C237.394 103.879 235.21 110.067 235.21 118.682V164H200.63Z"}}, "mobmy": {"vb": [104.0, 51.0], "o": [58.9, 118.74], "p": {"Headline": "M0.999703 36.2639V1.57591H12.5837V11.2399L10.2797 8.48792C11.5597 6.01325 13.309 4.15725 15.5277 2.91991C17.7464 1.63992 20.221 0.999916 22.9517 0.999916C26.0664 0.999916 28.797 1.81058 31.1437 3.43192C33.533 5.01058 35.133 7.48525 35.9437 10.8559L31.9757 10.0239C33.213 7.20792 35.069 5.01058 37.5437 3.43192C40.061 1.81058 42.941 0.999916 46.1837 0.999916C48.8717 0.999916 51.261 1.55458 53.3517 2.66391C55.485 3.73058 57.149 5.39458 58.3437 7.65591C59.581 9.91725 60.1997 12.8399 60.1997 16.4239V36.2639H48.0397V18.4079C48.0397 15.9333 47.5704 14.1413 46.6317 13.0319C45.693 11.8799 44.413 11.3039 42.7917 11.3039C41.6397 11.3039 40.5944 11.5812 39.6557 12.1359C38.717 12.6906 37.9917 13.5439 37.4797 14.6959C36.9677 15.8052 36.7117 17.2559 36.7117 19.0479V36.2639H24.5517V18.4079C24.5517 15.9333 24.0824 14.1413 23.1437 13.0319C22.2477 11.8799 20.9677 11.3039 19.3037 11.3039C18.109 11.3039 17.0424 11.5812 16.1037 12.1359C15.2077 12.6906 14.4824 13.5439 13.9277 14.6959C13.4157 15.8052 13.1597 17.2559 13.1597 19.0479V36.2639H0.999703ZM72.2342 49.2559C70.3995 49.2559 68.5435 48.9573 66.6662 48.3599C64.8315 47.8053 63.3382 47.0586 62.1862 46.1199L66.4102 37.6079C67.1355 38.2479 67.9675 38.7386 68.9062 39.0799C69.8875 39.4639 70.8475 39.6559 71.7862 39.6559C73.1089 39.6559 74.1542 39.3572 74.9222 38.7599C75.6902 38.1626 76.3515 37.2239 76.9062 35.9439L78.5062 31.9119L79.4662 30.6959L91.2422 1.57591H102.826L87.8502 37.6719C86.6555 40.6586 85.2689 42.9839 83.6902 44.6479C82.1542 46.3546 80.4262 47.5492 78.5062 48.2319C76.6289 48.9146 74.5382 49.2559 72.2342 49.2559ZM76.9702 37.7359L61.6742 1.57591H74.1542L85.4182 29.6079L76.9702 37.7359Z"}}};</script>
+<script src="js/gsap.min.js"></script>
+<script>
+{
+const G=window.GLYPHS;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer=matchMedia('(hover:hover) and (pointer:fine)').matches;
+// phones: the address bar showing/hiding changes innerHeight on every scroll. Re-laying out the page then makes it jump,
+// so touch screens keep the height they loaded with (until the width changes, e.g. rotating) and the stage uses dvh
+const touchUI=!finePointer, hasDvh=!!(window.CSS&&CSS.supports&&CSS.supports('height','100dvh'));
+let VH=innerHeight, VW=innerWidth; const vhh=()=>touchUI?VH:innerHeight;
+const rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+/* Personal notes for the photos */
+const NOTES={
+  croissant:'I’m a baker. Love<br>making bread.',
+  latte:'Obsessed with<br>matcha lattes lately.',
+  plants:'I’m a huge plant lover,<br>I have 20+ plants...',
+  keychain:'I’ve been studying<br>Japanese for 3 years.',
+  sakura:'My husband proposed to me<br>at Hikone Castle under<br>a sakura tree.',
+  tomato:'I went to La Tomatina<br>in Spain in 2025.',
+  paws:'My dog, Dapple,<br>is 5 years old.'
+};
+const LOGOS=[['publix',111,25],['carmax',128,25],['jbhunt',129,33],['arrow',134,27],['hopper',121,32],['dominion',104,37],['vcu',135,29],['oneok',131,40],['winndixie',132,19]];
+
+/* Layouts measured from Figma "riso concept" (2274:35717): desktop 1495x984 per section, mobile 393x671 */
+const L={
+  desk:{W:1495,H:984,bw:12,
+    hero:{
+      croissant:{c:[770.5,464.6],w:756.2,h:501.0,r:4,d:.16},   // user's 3D editor values (2026-12-18): moved, 97% size
+      latte:{c:[153.4,855.8],w:381.8,h:532.7,r:6,d:-.22},
+      // 愛 keychain (Figma 2277:36675): large screens only, hangs off the top, kept the same distance past the screen's right edge
+      keychain:{c:[1396,114.4],w:307.6,h:522,r:17,d:.16,past:-67,minW:1312},
+      letters:[{k:'desk',ids:{w:.2,r:.34,o:.27,k:.4,Headline:.15}}],
+      lines:[[203,164,.24],[1075,505,.3],[607,700,.36]],font:28},
+    work:{
+      plants:{x:-47,y:237,w:1728,h:521,d:.2,dx:.14},
+      back:{x:29,y:36,w:1340,h:893,d:.1},front:{x:81,y:36,w:1340,h:893,d:-.1},
+      heads:[{x:1049,y:231,t:['checkout','conversions','2min faster'],d:.14},{x:260,y:636,t:['concept to','beta launch','in 3 months'],r:1,d:.06}],
+      btns:[{x:1049,y:321,d:.14},{x:359,y:726,d:.06}],
+      // 3rd case study (Figma 2275:36289): phone 1 leaves up, Nuano grows into its place, a 3rd phone rises in, sakura blow in
+      third:{x:66,y:262,w:1294,h:862,d:.1},
+      heads3:{x:1027,y:636,t:['3rd case study','title goes here'],d:.14},btn3:{x:1027,y:704,d:.14},
+      scene:{len:1.6,back:[-28,-177,1379,919],move1:[-97,-405],sakura:{x:12,y:220,w:1471,h:544},
+        // 4th case study (Figma 2294:10493): Nuano lifts off, phone 3 moves up into phone 1's old spot, a 4th phone rises in, tomatoes blow in
+        hold:.35,len2:1.6,third2:[81,36,1340,893],move3:[22,-405],tomato:{x:-1010,y:-115,w:3474,h:833},
+        // 5th case study (no Figma frame yet): the 3rd case study's layout again, with an invisible dog's paw trail (Figma Component 14, 2289:8417)
+        hold2:.35,len3:1.6,paws:{x:-1849,y:201,w:3642,h:421}},
+      fifth:{x:66,y:262,w:1294,h:862,d:.1},
+      heads5:{x:1027,y:636,t:['5th case study','title goes here'],d:.14},btn5:{x:1027,y:704,d:.14},
+      fourth:{x:29,y:36,w:1340,h:893,d:.1},
+      heads4:{x:260,y:636,t:['4th case study','title goes here'],r:1,d:.06},btn4:{x:359,y:726,d:.06},
+      cell:[260,96],logo:1},
+    logo:[203.5,40,64],nav:{right:1271.5,y:40,h:64,gap:40,f:14}},
+  mob:{W:393,H:671,bw:6,
+    hero:{
+      croissant:{c:[203,295],w:390,h:258,r:0,d:.14},
+      latte:{c:[139.95,657.6],w:181.8,h:253.6,r:6,d:-.18},
+      letters:[{k:'mob',ids:{w:.2,k:.36,o:.28,r:.32}},{k:'mobmy',ids:{Headline:.15}}],
+      lines:[[178,115,.22],[58,431,.3],[198,506,.38]],font:18},
+    work:{
+      plants:{x:-301,y:185,w:995,h:300,d:.18,dx:.12},
+      // mobile shows one case study per screen (user, 2026-12-19): text and phone switch sides every step and the next phone peeks in below.
+      // checkout-style phones (1, 3, 5) sit top right, Nuano-style phones (2, 4) top left. Bases here are each phone's on-screen spot.
+      back:{x:-262,y:-84,w:888,h:592,d:.08},front:{x:-255,y:46,w:888,h:592,d:-.08},
+      heads:[{x:32,y:125,t:['checkout','conversions','2min faster'],d:.12},{x:175,y:125,t:['concept to','beta launch','in 3 months'],r:1,d:.12}],
+      btns:[{x:274,y:458,d:.1,sm:1},{x:40,y:458,d:.1,sm:1}],
+      steps:{seg:1.2,hold:.3,botR:[15,330],botL:[0,270]},
+      // zig zag on mobile too (user, 2026-12-18): Nuano/phone 4 sit high on the left, phones 3/5 low on the right, the button under Nuano
+      third:{x:-255,y:46,w:888,h:592,d:.08},
+      heads3:{x:32,y:125,t:['3rd case study','title goes here'],d:.12},btn3:{x:274,y:458,d:.1,sm:1},
+      scene:{len:1.6,back:[-268,-30,915,610],move1:null,sakura:{x:-301,y:175,w:995,h:368},
+        hold:.35,len2:1.6,third2:[-255,46,888,592],move3:null,tomato:{x:-604,y:140,w:1600,h:384},
+        hold2:.35,len3:1.6,paws:{x:-1100,y:250,w:2003,h:232}},
+      fifth:{x:-255,y:46,w:888,h:592,d:.08},
+      heads5:{x:32,y:125,t:['5th case study','title goes here'],d:.12},btn5:{x:274,y:458,d:.1,sm:1},
+      fourth:{x:-262,y:-84,w:888,h:592,d:.08},
+      heads4:{x:175,y:125,t:['4th case study','title goes here'],r:1,d:.12},btn4:{x:40,y:458,d:.1,sm:1},
+      cell:[160,48],logo:.75},
+    logo:[16,20,40],nav:{right:369,y:20,h:40,gap:16,f:14}}
+};
+
+const hero=document.getElementById('hero'), work=document.getElementById('work'), stage=work.querySelector('.stage');
+const secRect=s=>(s===work?stage:s).getBoundingClientRect();
+const SAKURA={"W":2576,"H":952,"b":[{"x":0,"y":22,"w":142,"h":259,"a":[187,713]},{"x":0,"y":590,"w":158,"h":350,"a":[1359,0]},{"x":0,"y":274,"w":315,"h":317,"a":[1350,364]},{"x":210,"y":555,"w":327,"h":345,"a":[0,364]},{"x":297,"y":230,"w":180,"h":168,"a":[1215,713]},{"x":473,"y":360,"w":246,"h":245,"a":[584,713]},{"x":649,"y":119,"w":186,"h":193,"a":[1025,713]},{"x":671,"y":549,"w":378,"h":360,"a":[0,0]},{"x":878,"y":247,"w":341,"h":336,"a":[673,364]},{"x":1073,"y":591,"w":372,"h":356,"a":[764,0]},{"x":1104,"y":6,"w":326,"h":307,"a":[1669,364]},{"x":1278,"y":273,"w":328,"h":318,"a":[1018,364]},{"x":1497,"y":552,"w":326,"h":346,"a":[1521,0]},{"x":1586,"y":230,"w":178,"h":168,"a":[1399,713]},{"x":1760,"y":359,"w":247,"h":246,"a":[333,713]},{"x":1937,"y":119,"w":187,"h":195,"a":[834,713]},{"x":1959,"y":548,"w":378,"h":360,"a":[382,0]},{"x":2171,"y":246,"w":338,"h":337,"a":[331,364]},{"x":2361,"y":593,"w":215,"h":352,"a":[1140,0]},{"x":2393,"y":6,"w":183,"h":306,"a":[0,713]},{"x":2567,"y":342,"w":9,"h":37,"a":[1581,713]}]}, TOMATO={"W":3072,"H":736,"b":[{"k":"leaf","x":0,"y":209,"w":219,"h":246,"p":[99.9,225.1],"a":[1925,406]},{"k":"leaf","x":282,"y":7,"w":266,"h":229,"p":[306.6,235.6],"a":[2444,406]},{"k":"leaf","x":306,"y":305,"w":262,"h":182,"p":[505.2,302.9],"a":[0,744]},{"k":"leaf","x":999,"y":274,"w":123,"h":174,"p":[1030.2,447.0],"a":[539,744]},{"k":"leaf","x":1220,"y":417,"w":196,"h":216,"p":[1284.5,420.2],"a":[2714,406]},{"k":"leaf","x":1584,"y":281,"w":203,"h":167,"p":[1684.1,436.5],"a":[666,744]},{"k":"leaf","x":1685,"y":527,"w":269,"h":181,"p":[1894.3,523.6],"a":[266,744]},{"k":"leaf","x":2178,"y":353,"w":287,"h":287,"p":[2196.3,602.6],"a":[513,406]},{"k":"leaf","x":2667,"y":292,"w":223,"h":249,"p":[2835.1,491.1],"a":[1698,406]},{"k":"leaf","x":3013,"y":477,"w":59,"h":199,"p":[3062.7,476.0],"a":[2914,406]},{"k":"stem","x":0,"y":221,"w":3072,"h":402,"p":[1536.0,422.0],"a":[0,0]},{"k":"fruit","x":203,"y":140,"w":292,"h":236,"p":[253.2,228.6],"a":[2148,406]},{"k":"fruit","x":296,"y":199,"w":348,"h":274,"p":[386.8,248.4],"a":[1096,406]},{"k":"fruit","x":960,"y":339,"w":288,"h":284,"p":[1166.1,440.0],"a":[804,406]},{"k":"fruit","x":1417,"y":249,"w":267,"h":334,"p":[1583.0,398.2],"a":[0,406]},{"k":"fruit","x":1649,"y":449,"w":246,"h":266,"p":[1774.7,464.4],"a":[1448,406]},{"k":"fruit","x":2288,"y":438,"w":238,"h":292,"p":[2497.1,565.4],"a":[271,406]}]}, PAWS={"W":4761,"H":549,"b":[{"x":10.8,"y":205.2,"w":234,"h":202,"a":[0,0]},{"x":237.6,"y":19.8,"w":232,"h":194,"a":[238,0]},{"x":378.0,"y":300.6,"w":220,"h":205,"a":[474,0]},{"x":637.2,"y":113.4,"w":223,"h":196,"a":[698,0]},{"x":910.8,"y":293.4,"w":230,"h":202,"a":[925,0]},{"x":1090.8,"y":66.6,"w":266,"h":203,"a":[1159,0]},{"x":1400.4,"y":320.4,"w":207,"h":184,"a":[1429,0]},{"x":1575.0,"y":82.8,"w":241,"h":198,"a":[1640,0]},{"x":1863.0,"y":329.4,"w":247,"h":198,"a":[0,209]},{"x":2053.8,"y":88.2,"w":268,"h":211,"a":[251,209]},{"x":2291.4,"y":230.4,"w":362,"h":223,"a":[523,209]},{"x":2597.4,"y":10.8,"w":218,"h":200,"a":[889,209]},{"x":2901.6,"y":250.2,"w":227,"h":198,"a":[1111,209]},{"x":3083.4,"y":25.2,"w":256,"h":194,"a":[1342,209]},{"x":3357.0,"y":311.4,"w":238,"h":205,"a":[1602,209]},{"x":3544.2,"y":82.8,"w":229,"h":184,"a":[0,436]},{"x":3846.6,"y":270.0,"w":234,"h":194,"a":[233,436]},{"x":4026.6,"y":28.8,"w":256,"h":203,"a":[471,436]},{"x":4239.0,"y":338.4,"w":281,"h":198,"a":[731,436]},{"x":4480.2,"y":88.2,"w":270,"h":207,"a":[1016,436]}]};
+const cvH=hero.querySelector('.cv'), cvW=work.querySelector('.cv');
+const nav=document.getElementById('nav'), frame=document.getElementById('frame');
+const track=work.querySelector('.track'), marquee=work.querySelector('.marquee');
+let mode, lay, scale=1, ox=0, oy=0, els=[], inks=[], targets=[], heads=[], btns=[], tl;
+const isSafari=/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+// Safari, the iPhone in-app browsers (Claude, Instagram…) and every iOS browser are WebKit, which plays WebM without its
+// alpha channel (a black box). Those get the still phones instead.
+const ua=navigator.userAgent, appleWebKit=isSafari||/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)||(/AppleWebKit/i.test(ua)&&!/Chrome|Chromium|Android/i.test(ua));
+const canAlphaWebm=!appleWebKit&&!!document.createElement('video').canPlayType('video/webm; codecs="vp9"');
+// Apple WebKit gets "stacked alpha" MP4s instead: colour on top, the alpha mask below, recombined in WebGL.
+// They're cropped to the phone (STK = crop box in the 2000x1333 render) and small (~0.2-0.4 MB each).
+const STK={front:[824,110,616,880],third:[824,110,616,880],back:[510,416,600,852]};
+const canStack=!canAlphaWebm&&(()=>{try{return !!document.createElement('canvas').getContext('webgl');}catch(_){return false;}})();
+
+const layer=(html,k)=>`<div class="in" data-k="${k}"><div class="mv">${html}</div></div>`;
+function lettersSvg(k,ids){const g=G[k];return `<svg class="letters" viewBox="0 0 ${g.vb[0]} ${g.vb[1]}" aria-hidden="true">${ids.map(i=>`<g filter="url(#grain)"><path d="${g.p[i]}" fill="#723B7D"/></g>`).join('')}</svg>`;}
+function box(name,x,y,w,h,inner,cls=''){return `<div class="pos ${cls}" data-n="${name}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${inner}</div>`;}
+function gfx(name,o){return box(name,o.c[0]-o.w/2,o.c[1]-o.h/2,o.w,o.h,
+  layer(`<img src="img/${name}-orange.webp" alt="" draggable="false">`,'orange')+layer(`<img src="img/${name}-purple.webp" alt="" draggable="false">`,'purple'),'gfx');}
+
+function build(){
+  mode=(innerWidth<700||innerWidth/innerHeight<.8)?'mob':'desk';
+  lay=L[mode]; const H=lay.hero, Wk=lay.work;
+  document.documentElement.style.setProperty('--bw',lay.bw+'px');
+  /* hero: croissant, letters, orange lines, latte (Figma stacking order) */
+  let h=gfx('croissant',H.croissant);
+  // one layer per letter so each can drift at its own speed
+  H.letters.forEach(l=>{const g=G[l.k];for(const id in l.ids)h+=box('L'+l.k+id,g.o[0],g.o[1],g.vb[0],g.vb[1],layer(lettersSvg(l.k,[id]),'glyph'),'glyph')});
+  H.lines.forEach(([x,y],i)=>{h+=`<div class="pos line" data-n="line${i}" style="left:${x}px;top:${y}px;font-size:${H.font}px"><span>${['Obsessed with','curious about','and proud of'][i]}</span><span>${['the little things,','every problem,','every decision.'][i]}</span></div>`});
+  h+=gfx('latte',H.latte);
+  if(H.keychain) h+=gfx('keychain',H.keychain);
+  cvH.innerHTML=h;
+  cropLetters(); addSlabs(); if(!GLON) setupRelief();
+  /* work: plants band, back phone, front phone, headlines, buttons */
+  const P=Wk.plants;
+  // vine: each leaf is its own layer drawn on a canvas per ink; the flat print stays underneath as a fallback
+  let w=box('plants',P.x,P.y,P.w,P.h,layer('<img class="vf" src="img/plants-orange.webp" alt="" draggable="false"><canvas class="vc"></canvas>','orange')+layer('<img class="vf" src="img/plants-purple.webp" alt="" draggable="false"><canvas class="vc"></canvas>','purple'),'gfx');
+  // sakura band: 21 blossoms drawn on a canvas per ink, padded above and below so they can fly in on the wind
+  const SK=Wk.scene.sakura;
+  w+=box('sakura',SK.x,SK.y,SK.w,SK.h,layer('<canvas class="scv"></canvas>','orange')+layer('<canvas class="scv"></canvas>','purple'),'gfx sk');
+  // tomato vine (Figma Component 15): stem, leaves and tomato clusters drawn on a canvas per ink, padded so they can blow in
+  const TO=Wk.scene.tomato;
+  w+=box('tomato',TO.x,TO.y,TO.w,TO.h,layer('<canvas class="tcv"></canvas>','orange')+layer('<canvas class="tcv"></canvas>','purple'),'gfx sk');
+  // paw trail: each print stamped on a canvas per ink as the invisible dog walks across
+  const PO=Wk.scene.paws;
+  w+=box('paws',PO.x,PO.y,PO.w,PO.h,layer('<canvas class="pcv"></canvas>','orange')+layer('<canvas class="pcv"></canvas>','purple'),'gfx sk');
+  // phone 5 (checkout placeholder) under phone 4, phone 4 (Nuano placeholder) under phone 3, phone 3 under Nuano (Figma)
+  for(const k of ['fifth','fourth','third','back','front']){const o=Wk[k], src=k==='fifth'?'front':k==='fourth'?'back':k;   // phone 3 has its own screen (catering size picker recording, 2026-12-18)
+    w+=box(k,o.x,o.y,o.w,o.h,`<img class="still" src="img/${src}-still.webp" alt="" draggable="false">`+(GLON?'':canAlphaWebm?`<video muted loop playsinline preload="auto" src="media/${src}.webm" aria-hidden="true"></video>`
+      :canStack?(c=>`<video class="stk" muted loop playsinline autoplay preload="auto" src="media/${src}-stack.mp4" aria-hidden="true" style="left:${c[0]/20}%;top:${c[1]/13.33}%;width:${c[2]/20}%;height:${c[3]/13.33}%"></video><canvas class="stk" style="left:${c[0]/20}%;top:${c[1]/13.33}%;width:${c[2]/20}%;height:${c[3]/13.33}%"></canvas>`)(STK[src]):''),'phone');}
+  Wk.heads.forEach((o,i)=>{w+=`<div class="pos head${o.r?' r':''}" data-n="head${i}" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`});
+  Wk.btns.forEach((o,i)=>{w+=`<a class="pos btn${o.sm?' sm':''}" data-n="btn${i}" href="#" style="left:${o.x}px;top:${o.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> ${i?'Nuano':'Checkout'} case study</span></a>`});
+  {const o=Wk.heads3, b=Wk.btn3; w+=`<div class="pos head" data-n="head3" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`;
+   w+=`<a class="pos btn${b.sm?' sm':''}" data-n="btn3" href="#" style="left:${b.x}px;top:${b.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> third case study</span></a>`;}
+  {const o=Wk.heads4, b=Wk.btn4; w+=`<div class="pos head${o.r?' r':''}" data-n="head4" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`;
+   w+=`<a class="pos btn${b.sm?' sm':''}" data-n="btn4" href="#" style="left:${b.x}px;top:${b.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> fourth case study</span></a>`;}
+  {const o=Wk.heads5, b=Wk.btn5; w+=`<div class="pos head${o.r?' r':''}" data-n="head5" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`;
+   w+=`<a class="pos btn${b.sm?' sm':''}" data-n="btn5" href="#" style="left:${b.x}px;top:${b.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> fifth case study</span></a>`;}
+  cvW.innerHTML=w;
+  /* marquee: enough copies of the 9 logos to cover any width twice */
+  const [cw,ch]=Wk.cell;
+  const set=LOGOS.map(([n,lw,lh])=>`<div class="cell" style="width:${cw}px;height:${ch}px">${GLON?'':`<img src="img/logos/${n}.svg" alt="${n}" width="${lw*Wk.logo}" height="${lh*Wk.logo}" draggable="false">`}</div>`).join('');
+  track.innerHTML=set+set+set;
+  [...track.children].forEach((c,i)=>{if(i>=LOGOS.length)c.setAttribute('aria-hidden','true')});
+  /* nav */
+  const [lx,ly,ls]=lay.logo, N=lay.nav;
+  nav.innerHTML=`<div class="veil"></div><a class="logo" href="#"><img src="img/logo.webp?v=patch" alt="Smashley home"></a><ul><li><a class="on" href="#">Portfolio</a></li><li><a href="#">About</a></li><li><a href="#">Resume <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M4 2h4v4" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></a></li><li><button class="snd" type="button" aria-label="Background music" aria-pressed="false" title="Background music"><i></i><i></i><i></i><i></i></button></li></ul>`;
+  nav.querySelector('.snd').addEventListener('click',()=>setMusic(!MUS.on));
+  document.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{const p=im.closest('.in');if(p)p.style.display='none';else if(im.closest('.cell'))im.replaceWith(Object.assign(document.createElement('span'),{textContent:im.alt,style:'font-weight:700;opacity:.5;text-transform:uppercase;font-size:12px'}))}));
+  document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+  collect(); fit(); setupVideos(); makeMasks(); setupVine(); setupSakura(); setupTomato(); setupPaws(); glAdopt();
+}
+
+/* every moving piece: its rest position, parallax depth and current offset */
+// trim each letter's layer to its own shape (smaller 3D layers, cheaper to move)
+function cropLetters(){
+  cvH.querySelectorAll('.pos.glyph').forEach(el=>{ const svg=el.querySelector('svg'); let b; try{b=svg.getBBox();}catch(_){return;} if(!b.width) return;
+    const pad=8, x=parseFloat(el.style.left), y=parseFloat(el.style.top);
+    svg.setAttribute('viewBox',`${b.x-pad} ${b.y-pad} ${b.width+2*pad} ${b.height+2*pad}`);
+    Object.assign(el.style,{left:x+b.x-pad+'px',top:y+b.y-pad+'px',width:b.width+2*pad+'px',height:b.height+2*pad+'px'}); });
+}
+const SLABS=[['sh',-70]], EDGE_N=7, EDGE_T=26;
+function addSlabs(){
+  const mains=[...cvH.querySelectorAll('.pos')], frag={};
+  SLABS.forEach(([k])=>frag[k]=document.createDocumentFragment());
+  mains.forEach(el=>SLABS.forEach(([k])=>{ const c=el.cloneNode(true); c.classList.add('slab','s-'+k); c.classList.remove('line');
+    if(el.classList.contains('line')) c.classList.add('cline');
+    c.dataset.of=el.dataset.n; c.dataset.n=el.dataset.n+'~'+k; c.setAttribute('aria-hidden','true');
+    c.querySelectorAll('.in').forEach(n=>{n.classList.replace('in','cin')}); c.querySelectorAll('.mv').forEach(n=>{n.classList.replace('mv','cmv')});
+    frag[k].appendChild(c); }));
+  // painting order: shadows, deep edge, near edge, the planes, highlights
+  cvH.prepend(frag.sh);
+  // letter thickness: a stack of flat copies under each letter face, slid by the camera angle so the side of the slab shows
+  cvH.querySelectorAll('.pos.glyph:not(.slab)').forEach(el=>{ const svg=el.querySelector('.in svg'); if(!svg) return;
+    const wrap=document.createElement('div'); wrap.className='edge';
+    for(let i=EDGE_N;i>=1;i--){ const c=svg.cloneNode(true); c.querySelectorAll('g').forEach(g=>g.removeAttribute('filter')); c.querySelectorAll('path').forEach(pp=>pp.setAttribute('fill','currentColor')); c.dataset.i=i; wrap.appendChild(c); }
+    el.prepend(wrap); });
+}
+// the back of the slab slides the way the camera moves; sides facing the light (upper left) read lighter, the rest darker
+const EDGE_LIT=[155,96,165], EDGE_DARK=[52,20,60];
+function slabEdge(e,ax,ay){
+  const r=Math.PI/180, ex=-EDGE_T*Math.sin(ay*r)*slabOn, ey=EDGE_T*Math.sin(ax*r)*slabOn, len=Math.hypot(ex,ey);
+  const lit=len>.01?clamp(.5-.5*(ex+ey*1.2)/len/1.1):.5;   // seeing the top/left sides = lit, bottom/right = shade
+  for(const c of e.edge){ const i=+c.dataset.i, f=i/EDGE_N;
+    c.style.transform=`translate(${(ex*f).toFixed(2)}px,${(ey*f).toFixed(2)}px)`;
+    const g=lit*(1-.35*f), col=EDGE_DARK.map((d,j)=>Math.round(d+(EDGE_LIT[j]-d)*g));
+    c.style.color=`rgb(${col})`; }
+}
+// photos as curved surfaces: each ink print is drawn on a grid mesh pushed out by a hand-made depth map
+// (croissant = soft dome, latte = cylinder with the coffee sunk inside the rim). The mesh shifts with the camera,
+// so the near parts of the photo slide against the far parts. Falls back to the flat print if WebGL is missing.
+const RELIEF={}, RELIEF_PAD=.08; let reliefGL=[];
+function setupRelief(){
+  reliefGL.forEach(gl=>{const x=gl.getExtension('WEBGL_lose_context'); x&&x.loseContext();}); reliefGL=[];
+  for(const k in RELIEF) delete RELIEF[k];
+  cvH.querySelectorAll('.pos.gfx:not(.slab)').forEach(el=>{
+    const n=el.dataset.n, list=RELIEF[n]=[];
+    const dimg=new Image(); dimg.src=`img/${n}-depth.png`;
+    el.querySelectorAll('.in .mv').forEach(mv=>{ const img=mv.querySelector('img'); if(!img) return;
+      const R={draw(){}}; list.push(R);
+      Promise.all([img.decode?img.decode().catch(()=>{}):0, dimg.decode?dimg.decode().catch(()=>{}):0]).then(()=>{
+        if(!img.naturalWidth||!dimg.naturalWidth) return;
+        try{ Object.assign(R,makeRelief(el,mv,img,dimg)); }catch(err){ console.warn('relief off',err); } }); }); });
+}
+function makeRelief(el,mv,img,dimg){
+  const cv=document.createElement('canvas'); cv.className='relief';
+  const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:true}); if(!gl) throw 'no webgl';
+  reliefGL.push(gl);
+  const bw=parseFloat(el.style.width), bh=parseFloat(el.style.height), P=RELIEF_PAD;
+  const dpr=Math.min(2,devicePixelRatio||1), sc=Math.min(1.6,innerWidth/lay.W*1.15);
+  cv.width=Math.min(2048,Math.round(bw*(1+2*P)*sc*dpr)); cv.height=Math.round(cv.width*bh/bw);
+  // sample the depth map on the CPU (no vertex textures needed) and light it from the upper left
+  const GX=140, GY=Math.max(20,Math.round(GX*bh/bw));
+  const c2=document.createElement('canvas'); c2.width=GX+1; c2.height=GY+1; const x2=c2.getContext('2d');
+  x2.drawImage(dimg,0,0,GX+1,GY+1); const dd=x2.getImageData(0,0,GX+1,GY+1).data;
+  const H=(i,j)=>dd[(Math.min(GY,Math.max(0,j))*(GX+1)+Math.min(GX,Math.max(0,i)))*4]/255;
+  const v=new Float32Array((GX+1)*(GY+1)*4); let o=0;
+  for(let j=0;j<=GY;j++)for(let i=0;i<=GX;i++){ const h=H(i,j), hx=(H(i+1,j)-H(i-1,j))*GX/2, hy=(H(i,j+1)-H(i,j-1))*GY/2;
+    v[o++]=i/GX; v[o++]=j/GY; v[o++]=h; v[o++]=clamp(1+.022*(hx+hy*1.1),.84,1.1); }
+  const idx=new Uint16Array(GX*GY*6); o=0;
+  for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){ const a=j*(GX+1)+i,b=a+1,c=a+GX+1,d=c+1; idx.set([a,b,c,b,d,c],o); o+=6; }
+  const sh=(t,src)=>{const s=gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s;};
+  const pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec4 a; uniform vec2 off; uniform float P; varying vec2 uv; varying float sh;
+    void main(){ uv=a.xy; sh=a.w; vec2 q=(a.xy+P)/(1.+2.*P); gl_Position=vec4(q.x*2.-1.+off.x*a.z, 1.-q.y*2.+off.y*a.z, .5-a.z*.45, 1.); }`));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float; uniform sampler2D tex; varying vec2 uv; varying float sh;
+    void main(){ vec4 c=texture2D(tex,uv); gl_FragColor=vec4(min(c.rgb*sh,vec3(c.a)),c.a); }`));
+  gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw gl.getProgramInfoLog(pr); gl.useProgram(pr);
+  const vb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vb); gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
+  const ib=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
+  const al=gl.getAttribLocation(pr,'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al,4,gl.FLOAT,false,0,0);
+  const tx=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.uniform1f(gl.getUniformLocation(pr,'P'),P); const uo=gl.getUniformLocation(pr,'off');
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.viewport(0,0,cv.width,cv.height);
+  const relief=RELIEF_AMT*Math.min(bw,bh); let last='';
+  mv.appendChild(cv); mv.classList.add('has-relief');
+  // near points move like a plane in front of the photo: rotateY shifts them by z*sin(ay), rotateX by -z*sin(ax)
+  function draw(ax=0,ay=0,rot=0){
+    const r=Math.PI/180, k=reduce?0:1, dx=Math.sin(ay*r)*relief*k, dy=-Math.sin(ax*r)*relief*k, cs=Math.cos(-rot*r), sn=Math.sin(-rot*r);
+    const lx=dx*cs-dy*sn, ly=dx*sn+dy*cs, key=lx.toFixed(2)+','+ly.toFixed(2); if(key===last) return; last=key;
+    gl.uniform2f(uo, lx*2/(bw*(1+2*P)), -ly*2/(bh*(1+2*P)));
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);
+  }
+  draw(); return {draw};
+}
+const RELIEF_AMT=.2;
+function collect(){
+  els=[]; inks=[]; targets=[]; heads=[]; btns=[];
+  const H=lay.hero, Wk=lay.work;
+  const depth={croissant:H.croissant.d,latte:H.latte.d,keychain:H.keychain?H.keychain.d:0,
+    line0:H.lines[0][2],line1:H.lines[1][2],line2:H.lines[2][2],plants:Wk.plants.d,back:Wk.back.d,front:Wk.front.d};
+  H.letters.forEach(l=>{for(const id in l.ids)depth['L'+l.k+id]=l.ids[id]});
+  Wk.heads.forEach((o,i)=>depth['head'+i]=o.d); Wk.btns.forEach((o,i)=>depth['btn'+i]=o.d);
+  depth.third=Wk.third.d; depth.sakura=Wk.plants.d; depth.head3=Wk.heads3.d; depth.btn3=Wk.btn3.d;
+  depth.fourth=Wk.fourth.d; depth.tomato=Wk.plants.d; depth.head4=Wk.heads4.d; depth.btn4=Wk.btn4.d;
+  depth.fifth=Wk.fifth.d; depth.paws=Wk.plants.d; depth.head5=Wk.heads5.d; depth.btn5=Wk.btn5.d;
+  const rot={croissant:H.croissant.r,latte:H.latte.r,keychain:H.keychain?H.keychain.r:0};
+  for(const [sec,cv] of [[hero,cvH],[work,cvW]]) cv.querySelectorAll('.pos').forEach(el=>{
+    const n=el.dataset.n, x=parseFloat(el.style.left), y=parseFloat(el.style.top);
+    const e={el,n,sec,x,y,w:el.offsetWidth||parseFloat(el.style.width),h:el.offsetHeight||parseFloat(el.style.height),
+      d:(depth[n]??.1)*rand(.92,1.08), z:null, r:rot[n]||0, tx:0, ty:0, rr:0, ph:rand(0,6.28), sp:rand(.35,.6)};
+    els.push(e);
+    if(el.dataset.of){ e.of=el.dataset.of; e.kind=n.split('~')[1]; return; }
+    if(n.startsWith('head')) heads.push(e);
+    if(n.startsWith('btn')) btns.push(e);
+    el.querySelectorAll('.in[data-k=orange]').forEach(inn=>{const m=mode==='mob'?.5:1;
+      inks.push({mv:inn.firstElementChild,e,amp:rand(6,10)*m,dir:rand(-.35,.35),lag:rand(.03,.05),rot:rand(.3,.8)*pick([-1,1]),push:rand(8,14)*m,R:380*m,slip:rand(.12,.22),
+        px:0,py:0,x:0,y:0,r:0,s:1,ph:rand(0,6.28),ph2:rand(0,6.28),sp:rand(.25,.55),idle:rand(1,1.8)*m})});
+  });
+  // hero depth planes, 1 = nearest (user's order): croissant + latte / my + orange text / o / k / r / w
+  // each layer's depth in design px (+ toward the visitor, - behind the screen), set by the user in the hero 3D editor
+  const zKey=n=>/^(croissant|latte|keychain)$/.test(n)?n:/Headline$/.test(n)?'Headline':/^line\d$/.test(n)?'line':/^L(desk|mob)([wrok])$/.test(n)?n.slice(-1):null;
+  els.forEach(e=>{ if(e.sec!==hero) return; const k=zKey(e.n); if(!k) return;
+    e.z=HERO_Z[k]*(mode==='mob'?MOB_Z:1)/(2*ORBIT.depth)+.5; e.d=.3-.55*e.z; });   // scroll: nearer layers move faster than the page, far ones linger
+  // case study depths from the user's 3D editor (2026-12-18); the scroll parallax (e.d) is left as it was
+  els.forEach(e=>{ if(e.sec!==work||!(e.n in WORK_Z)) return; e.z=WORK_Z[e.n]*(mode==='mob'?MOB_Z:1)/(2*ORBIT.depth)+.5; e.s3=WORK_S[e.n]||1; });
+  // slab pieces follow their plane exactly
+  els.forEach(e=>{ if(!e.of) return; const m=els.find(x=>x.n===e.of); if(!m) return;
+    e.main=m; e.z=m.z; e.d=m.d; e.r=m.r; e.dz=SLABS.find(s=>s[0]===e.kind)[1];
+    const o=e.el.querySelector('.cin[data-k=orange] .cmv'); if(o){ const ink=inks.find(i=>i.e===m); if(ink)(ink.clones=ink.clones||[]).push(o); } });
+  els.forEach(e=>{ const w=e.el.querySelector(':scope>.edge'); if(w) e.edge=[...w.children]; if(!e.of&&RELIEF[e.n]) e.relief=RELIEF[e.n]; });
+  els.forEach(e=>{e.cs=Math.cos(e.r*Math.PI/180);e.sn=Math.sin(e.r*Math.PI/180);});
+  const by=n=>els.find(e=>e.n===n);
+  targets=[{e:by('latte'),note:'latte'},...(by('keychain')?[{e:by('keychain'),note:'keychain'}]:[]),{e:by('croissant'),note:'croissant'},{e:by('front'),block:1},{e:by('back'),block:1},{e:by('third'),block:1},{e:by('fourth'),block:1},{e:by('fifth'),block:1},{e:by('plants'),note:'plants',when:()=>V.away<.3},{e:by('sakura'),note:'sakura',hit:sakuraHit},{e:by('tomato'),note:'tomato',hit:tomatoHit},{e:by('paws'),note:'paws',hit:pawsHit}];
+}
+
+function fit(){
+  const vw=innerWidth, vh=vhh();
+  scale=Math.min(vw/lay.W, vh/lay.H);
+  if(mode==='mob') scale=Math.min(vw/lay.W, vh/lay.H*1.06);
+  ox=(vw-lay.W*scale)/2; oy=Math.max(0,(vh-lay.H*scale)/2);
+  for(const cv of [cvH,cvW]){cv.style.width=lay.W+'px';cv.style.height=lay.H+'px';cv.style.transform=`translate(${ox}px,${oy}px) scale(${scale})`;}
+  /* marquee cells scale with the canvas, sit on the bottom border */
+  const Wk=lay.work, s=scale;
+  marquee.style.bottom=lay.bw+'px';
+  marquee.style.left=marquee.style.right=lay.bw+'px';
+  track.style.transform=`scale(${s})`; track.style.transformOrigin='0 0';
+  marquee.style.height=(Wk.cell[1]*s)+'px';
+  M.setW=Wk.cell[0]*LOGOS.length*s;
+  // pin the phones stage to the actual visible height so the marquee always docks to the very bottom
+  stage.style.height=(touchUI&&hasDvh)?'100dvh':vh+'px'; {const S=lay.work.scene; work.style.height=vh*(1+S.len+S.hold+S.len2+S.hold2+S.len3)+'px';}
+  if(lay.work.steps){const M=lay.work.steps; work.style.height=vh*(1+4*M.seg+3*M.hold)+'px';}
+  fitPlants(); sizeVine(); fitKeychain(); fitSakura(); sizeSakura(); fitTomato(); sizeTomato(); fitPaws(); sizePaws();
+  /* nav */
+  const [lx,ly,ls]=lay.logo, N=lay.nav, f=Math.max(13,N.f*Math.min(1,s*1.05));
+  nav.querySelector('.veil').style.height=(N.y+N.h+28)*s+'px';
+  const lg=nav.querySelector('.logo');
+  Object.assign(lg.style,{left:ox+lx*s+'px',top:ly*s+'px',width:ls*s+'px',height:ls*s+'px'});
+  const ul=nav.querySelector('ul');
+  Object.assign(ul.style,{right:(vw-(ox+N.right*s))+'px',top:(N.y+N.h/2)*s+'px',transform:'translateY(-50%)',gap:N.gap*s+'px',fontSize:f+'px'});
+}
+
+
+/* ---------- background music: faint, looping with a soft crossfade, off until the visitor turns it on ---------- */
+// Web Audio gain (not audio.volume, which iPhones ignore) keeps it faint everywhere
+// the faint level (.1) and the 5 s loop crossfade are baked into the file, so it plays as plain audio: the browser's media
+// engine runs it on its own, so a busy frame can never make it drag (iPhones ignore volume, so the fade only shows elsewhere)
+const MUS={on:false,el:null,ctx:null,hidden:false,fade:null};
+function musInit(){
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(_){}
+  const a=new Audio(); a.src='media/bg-music-loop.mp4'; a.loop=true; a.preload='auto'; a.playsInline=true; a.setAttribute('playsinline',''); MUS.el=a;
+  const C=window.AudioContext||window.webkitAudioContext; if(C){ try{ MUS.ctx=new C(); }catch(_){} }   // for the click sound only
+  return true;
+}
+function musFade(to,ms,done){ const a=MUS.el; clearInterval(MUS.fade); const from=a.volume, t0=performance.now();
+  MUS.fade=setInterval(()=>{ const k=Math.min(1,(performance.now()-t0)/ms); try{ a.volume=from+(to-from)*k; }catch(_){} if(k>=1){ clearInterval(MUS.fade); done&&done(); } },40); }
+function musPlay(){ if(MUS.ctx) MUS.ctx.resume(); const a=MUS.el; try{ a.volume=0; }catch(_){} a.play().catch(()=>{}); musFade(MUS.tv??1,2500); }
+function musStop(){ musFade(0,700,()=>{ if(!MUS.on||MUS.hidden) MUS.el.pause(); }); }
+function setMusic(on){
+  if(on&&!MUS.el&&!musInit()) return; MUS.on=on;
+  nav.classList.toggle('music',on); const b=nav.querySelector('.snd'); if(b) b.setAttribute('aria-pressed',on);
+  try{ localStorage.setItem('riso-music',on?'1':'0'); }catch(_){}
+  if(!MUS.el) return; on?musPlay():musStop();
+}
+/* button click sound (user's switch recording, trimmed to the press): only for visitors with sound on, a touch louder than the music */
+const SFX={vol:.16,raw:fetch('media/click.mp3').then(r=>r.arrayBuffer()).catch(()=>null),buf:null};
+async function sfxClick(){
+  if(!MUS.ctx) return; const c=MUS.ctx;
+  if(!SFX.buf){ const raw=await SFX.raw; if(!raw) return; try{ SFX.buf=await c.decodeAudioData(raw.slice(0)); }catch(_){ return; } }
+  c.resume(); const s=c.createBufferSource(), g=c.createGain(); s.buffer=SFX.buf; g.gain.value=SFX.vol; s.connect(g); g.connect(c.destination); s.start();
+}
+// runs after each element's own handler, so "Enter with audio" (which turns sound on) clicks and "without" stays silent
+// phones and case study titles lead into a case study too, so they click like links (user, 2026-12-19)
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#ld button,a.btn,#nav a,#nav .snd,.head');
+  if(!t){ if(!MUS.on||!booted) return; hitAt(e.clientX,e.clientY); if(HIT_PHONE) sfxClick(); return; }
+  if(MUS.on||t.classList.contains('snd')) sfxClick(); });
+// quiet while the tab is in the background
+document.addEventListener('visibilitychange',()=>{ MUS.hidden=document.hidden; if(!MUS.on||!MUS.el) return; MUS.hidden?musStop():musPlay(); });
+// a visitor who turned it on before gets it back on their first tap or key (browsers need a gesture to play sound)
+function resumeMusic(){ try{ if(localStorage.getItem('riso-music')==='1'){ const go=e=>{ if(e.target.closest&&e.target.closest('.snd,#ld')) return; removeEventListener('click',go,true); removeEventListener('touchend',go,true); removeEventListener('keydown',go,true); if(!MUS.on) setMusic(true); };
+  addEventListener('click',go,true); addEventListener('touchend',go,true); addEventListener('keydown',go,true); } }catch(_){} }
+
+/* ---------- vine: leaves sway like a soft wind is moving through them ---------- */
+const VINE={"W":3091,"H":932,"leaves":[{"a":[0,748,239,205],"x":2629,"y":11,"p":[2750,201],"c":[2733,126],"s":21361},{"a":[362,955,143,122],"x":123,"y":44,"p":[254,59],"c":[196,109],"s":5018},{"a":[1841,748,195,164],"x":900,"y":84,"p":[1029,234],"c":[995,178],"s":11584},{"a":[783,504,223,233],"x":1283,"y":113,"p":[1372,337],"c":[1391,244],"s":29079},{"a":[1288,0,196,280],"x":0,"y":123,"p":[154,216],"c":[84,259],"s":27508},{"a":[450,748,216,201],"x":2481,"y":149,"p":[2608,336],"c":[2589,259],"s":21941},{"a":[1637,748,202,169],"x":2264,"y":230,"p":[2431,368],"c":[2373,313],"s":16813},{"a":[542,504,239,234],"x":126,"y":247,"p":[357,379],"c":[256,355],"s":26092},{"a":[242,955,118,123],"x":1190,"y":282,"p":[1270,392],"c":[1240,347],"s":4440},{"a":[0,504,314,242],"x":1420,"y":222,"p":[1507,456],"c":[1572,346],"s":38377},{"a":[1391,748,244,172],"x":807,"y":285,"p":[1039,386],"c":[941,368],"s":18773},{"a":[675,0,293,444],"x":2798,"y":91,"p":[2809,494],"c":[2957,299],"s":73042},{"a":[1577,504,241,223],"x":2082,"y":296,"p":[2161,507],"c":[2207,422],"s":22431},{"a":[970,0,316,368],"x":1689,"y":158,"p":[1889,520],"c":[1841,346],"s":39220},{"a":[0,0,426,502],"x":469,"y":62,"p":[887,284],"c":[644,318],"s":90320},{"a":[782,748,204,193],"x":1908,"y":427,"p":[1967,608],"c":[2002,534],"s":16900},{"a":[1231,748,158,179],"x":1720,"y":447,"p":[1820,606],"c":[1796,543],"s":14571},{"a":[1259,504,125,227],"x":0,"y":426,"p":[124,504],"c":[52,527],"s":17421},{"a":[507,955,106,92],"x":418,"y":492,"p":[512,509],"c":[469,537],"s":3379},{"a":[316,504,224,237],"x":701,"y":417,"p":[922,532],"c":[829,539],"s":24359},{"a":[1008,504,249,231],"x":1269,"y":388,"p":[1493,510],"c":[1383,518],"s":27427},{"a":[1386,504,189,226],"x":1055,"y":464,"p":[1241,535],"c":[1147,567],"s":25609},{"a":[1486,0,318,269],"x":2250,"y":407,"p":[2537,474],"c":[2415,549],"s":42999},{"a":[988,748,241,189],"x":2537,"y":508,"p":[2566,562],"c":[2660,613],"s":23165},{"a":[0,955,240,160],"x":1219,"y":559,"p":[1455,617],"c":[1317,643],"s":18786},{"a":[241,748,207,204],"x":2103,"y":584,"p":[2125,655],"c":[2200,695],"s":25431},{"a":[1806,0,203,263],"x":1443,"y":555,"p":[1516,562],"c":[1548,704],"s":23143},{"a":[668,748,112,196],"x":1981,"y":682,"p":[2015,691],"c":[2037,769],"s":11825},{"a":[428,0,245,456],"x":2846,"y":469,"p":[2954,533],"c":[2987,710],"s":66782}],"pairs":[[1,6],[1,12],[4,10],[5,8],[7,13],[10,14],[11,20],[12,29],[13,23],[14,16],[14,17],[15,20],[21,25],[21,27],[23,24],[25,27]]};
+const V={away:0,gone:false,sweeps:[],lr:null,on:false,leaves:[],pairs:VINE.pairs,cv:[],cx:[],img:{},vis:false,hist:[],lsy:0,vs:0};
+function setupVine(){
+  V.on=false; V.e=els.find(e=>e.n==='plants'); if(!V.e) return;
+  V.cv=[...V.e.el.querySelectorAll('canvas.vc')]; V.cx=V.cv.map(cx2d);
+  V.leaves=VINE.leaves.map(L=>{const dx=L.c[0]-L.p[0], dy=L.c[1]-L.p[1], len=Math.max(30,Math.hypot(dx,dy));
+    const K=rand(24,34)*Math.sqrt(140/Math.max(70,len));
+    return {...L,ux:dx/len,uy:dy/len,len,phi:Math.atan2(dy,dx),K,C:2*.24*Math.sqrt(K),g:clamp(Math.sqrt(26000/L.s),.55,1.5)*rand(.85,1.15),
+      th:0,w:0,ph:rand(0,6.28),ph2:rand(0,6.28),r1:Math.random(),r2:Math.random(),spin:rand(-1,1)*rand(.4,1.2)};});
+  const srcs={so:'img/vine-stem-orange.webp',sp:'img/vine-stem-purple.webp',lo:'img/vine-leaves-orange.webp',lp:'img/vine-leaves-purple.webp'};
+  let left=4; const done=()=>{ if(--left) return; V.on=true; V.e.el.classList.add('vine-on'); sizeVine(); vineDraw(0); };
+  for(const k in srcs){ const im=new Image(); im.onload=done; im.onerror=()=>{left=-99;}; im.src=srcs[k]; V.img[k]=im; }
+  if(V.io) V.io.disconnect(); V.io=new IntersectionObserver(es=>{V.vis=es[0].isIntersecting},{rootMargin:'100px'}); V.io.observe(work);
+}
+// the vine always runs edge to edge: grow it (keeping its shape) when the screen is wider than the design
+// the keychain only shows when the screen is wide enough, and always hangs the same way off the right edge
+function fitKeychain(){
+  const K=lay.hero.keychain; if(!K) return;
+  const on=innerWidth>=K.minW, x=lay.W+ox/scale+K.past-K.w/2;
+  for(const e of els) if(e.n==='keychain'||e.of==='keychain'){ e.el.style.display=on?'':'none'; e.el.style.left=x+'px'; e.x=x; }
+  cvH.querySelectorAll('[data-n^="keychain"]').forEach(el=>{el.style.display=on?'':'none'; el.style.left=x+'px';});
+}
+/* ---------- endless strips: the drawn strip is repeated past both ends with soft crossfades ---------- */
+const EXT=.4, XO=.07, extTmp=document.createElement('canvas');
+function stripSize(c,mw,h){ const W=Math.round(mw*(1+2*EXT)); if(c.width!==W||c.height!==h){ c.width=W; c.height=h; } c._mw=mw; c._p=Math.round(mw*EXT); }
+function extendStrip(c,x){
+  const mw=c._mw, p=c._p, h=c.height, o=Math.round(mw*XO); if(!mw) return;
+  if(extTmp.width!==mw||extTmp.height!==h){ extTmp.width=mw; extTmp.height=h; }
+  const t=extTmp.getContext('2d'); t.globalCompositeOperation='copy'; t.drawImage(c,p,0,mw,h,0,0,mw,h);
+  t.globalCompositeOperation='destination-in'; const g=t.createLinearGradient(0,0,mw,0);
+  g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(XO,'#000'); g.addColorStop(1-XO,'#000'); g.addColorStop(1,'rgba(0,0,0,0)');
+  t.fillStyle=g; t.fillRect(0,0,mw,h); t.globalCompositeOperation='source-over';
+  x.save(); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,c.width,h); for(const dx of [-(mw-o),0,mw-o]) x.drawImage(extTmp,p+dx,0); x.restore();
+}
+/* ---------- sakura: blossoms ride the wind in as the vine blows away, then sway like the leaves ---------- */
+const K={on:false,e:null,cv:[],cx:[],img:{},b:[],PY:.4,SQ:.8,last:-1,sa:0,lp:null};
+// keep the case study headlines and buttons clear of blossoms (like Figma): nudge any blossom that lands under them
+function layoutSakura(){
+  if(!K.e||!K.b.length) return; const W=lay.work, k=K.e.w/SAKURA.W, pad=44, R=[];
+  const rect=(n,dx=0,dy=0)=>{const el=cvW.querySelector(`[data-n="${n}"]`); if(!el) return; const x=parseFloat(el.style.left)+dx, y=parseFloat(el.style.top)+dy; R.push([x-pad,y-pad,x+el.offsetWidth+pad,y+el.offsetHeight+pad]);};
+  rect('head3'); rect('btn3'); const m=W.scene.move1; if(m){ rect('head1',m[0],m[1]); rect('btn1',m[0],m[1]); }
+  for(const B of K.b){ B.ox=0; B.oy=0; B.hide=false;
+    const ins=.1, X0=K.e.x+(B.x+B.w*ins)*k, Y0=K.e.y+(SAKURA.H*K.PY+B.y+B.h*ins)*k, X1=X0+B.w*(1-2*ins)*k, Y1=Y0+B.h*(1-2*ins)*k;
+    for(const [a,b,c,d] of R){ if(X1<a||X0>c||Y1<b||Y0>d) continue;
+      const opts=[a-X1,c-X0,b-Y1,d-Y0], i=opts.reduce((bi,v,j)=>Math.abs(v)<Math.abs(opts[bi])?j:bi,0), v=opts[i]/k;
+      if(Math.abs(v)>Math.max(B.w,B.h)*.45){ B.hide=true; break; }
+      if(i<2) B.ox+=v; else B.oy+=v; } }
+}
+function setupSakura(){
+  K.on=false; K.e=els.find(e=>e.n==='sakura'); if(!K.e) return;
+  K.cv=[...K.e.el.querySelectorAll('canvas.scv')]; K.cx=K.cv.map(cx2d); K.last=-1;
+  // the strip is drawn a little thinner than the component: blossoms pulled toward its middle line
+  // one extra whole blossom (a copy of #12) fills the gap the sliced left-edge blossom left (user, 2026-12-18)
+  K.b=[...SAKURA.b,{...SAKURA.b[11],x:-10,y:274,extra:1}].map(B=>{const k=rand(14,22), y=SAKURA.H/2+(B.y+B.h/2-SAKURA.H/2)*K.SQ-B.h/2; return {...B,y,cut:!B.extra&&(B.x<=1||B.x+B.w>=SAKURA.W-1),cx:B.x+B.w/2,cy:y+B.h/2,ox:0,oy:0,hide:false,th:0,av:0,K:k,C:2*.22*Math.sqrt(k),
+    r1:Math.random(),r2:Math.random(),r3:Math.random(),spin:rand(-1,1)*rand(2.5,5),ph:rand(0,6.28),g:clamp(Math.sqrt(60000/Math.max(4000,B.w*B.h)),.6,1.6)*rand(.85,1.15)};});
+  layoutSakura(); if(document.fonts) document.fonts.ready.then(layoutSakura);   // headline sizes settle once the font loads
+  let left=2; const done=()=>{ if(--left) return; K.on=true; sizeSakura();
+    // alpha mask (quarter size) so the note only shows over petals
+    const c=document.createElement('canvas'), q=.25; c.width=Math.ceil(K.img.orange.width*q); c.height=Math.ceil(K.img.orange.height*q);
+    const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(K.img.orange,0,0,c.width,c.height); x.drawImage(K.img.purple,0,0,c.width,c.height);
+    const d=x.getImageData(0,0,c.width,c.height).data, a=new Uint8Array(c.width*c.height); for(let i=0;i<a.length;i++)a[i]=d[i*4+3]; K.mask={a,w:c.width,h:c.height,q}; };
+  for(const ink of ['orange','purple']){ const im=new Image(); im.onload=done; im.onerror=()=>{left=-99;}; im.src=`img/sakura-${ink}.webp`; K.img[ink]=im; }
+}
+function fitSakura(){
+  const e=els.find(e=>e.n==='sakura'); if(!e) return; const S=lay.work.scene.sakura;
+  const w=Math.max(S.w,innerWidth/scale+60), h=w*S.h/S.w;
+  const vc=(innerWidth/2-ox)/scale, dc=S.x+S.w/2-lay.W/2;
+  e.w=w; e.h=h*(1+2*K.PY); e.x=vc+dc*(S.w/w)-w/2; e.y=S.y+S.h/2-h/2-h*K.PY;
+  Object.assign(e.el.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px'});
+  layoutSakura();
+}
+function sizeSakura(){
+  if(!K.cv.length||!K.e) return; const dpr=Math.min(2,devicePixelRatio||1);
+  const cw=Math.min(SAKURA.W,Math.round(K.e.w*scale*dpr)), ch=Math.round(cw*SAKURA.H*(1+2*K.PY)/SAKURA.W);
+  K.cv.forEach((c,i)=>{ stripSize(c,cw,ch); K.cx[i].setTransform(cw/SAKURA.W,0,0,cw/SAKURA.W,c._p,cw/SAKURA.W*SAKURA.H*K.PY); });
+  K.last=-1;
+}
+function sakuraLocal(cx,cy){ const e=K.e, sr=secRect(work), k=SAKURA.W/e.w;
+  return [((cx-sr.left-ox)/scale-(e.x+e.tx))*k, ((cy-sr.top-oy)/scale-(e.y+e.ty))*k-SAKURA.H*K.PY]; }
+function sakuraHit(cx,cy){
+  if(!K.on||!K.mask||K.sa<.95||SF2>.1) return false; const [x,y]=sakuraLocal(cx,cy), M=K.mask;
+  for(let i=K.b.length-1;i>=0;i--){ const B=K.b[i]; if(B.hide) continue; const u=(x-B.x-B.ox)/B.w, v=(y-B.y-B.oy)/B.h; if(u<0||u>1||v<0||v>1) continue;
+    const ix=Math.min(M.w-1,((B.a[0]+u*B.w)*M.q)|0), iy=Math.min(M.h-1,((B.a[1]+v*B.h)*M.q)|0); if(M.a[iy*M.w+ix]>40) return true; }
+  return false;
+}
+function sakuraStep(dt,t){
+  if(!K.on) return; const sa=K.sa=clamp((SF-.02)/.55);   // blossoms blow in from the left as the leaves blow off to the right
+  const sb=clamp((SF2-.04)/.5);   // ...and blow off to the right as the tomatoes arrive
+  if(sa<=0||sb>=1){ if(K.last!==0){ K.cx.forEach((x,i)=>{x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,K.cv[i].width,K.cv[i].height);x.restore();}); K.last=0; } return; }
+  if(!V.vis) return; K.last=sa;
+  // the cursor stirs the blossoms it passes, like the vine
+  let px=-1e5,py=-1e5,vx=0,vy=0;
+  if(P.src==='mouse'&&P.inside){ [px,py]=sakuraLocal(P.cx,P.cy); const now=performance.now();
+    if(K.lp){ const q=Math.max(.008,(now-K.lp.t)/1000); vx=(px-K.lp.x)/q; vy=(py-K.lp.y)/q; vx=K.lp.vx+(vx-K.lp.vx)*.4; vy=K.lp.vy+(vy-K.lp.vy)*.4; }
+    K.lp={x:px,y:py,t:now,vx,vy}; } else K.lp=null;
+  if(!reduce) for(const B of K.b){
+    const base=(.035*Math.sin(t*.9-B.cx*.002+B.ph)+.015*Math.sin(t*2.1+B.ph*1.7));
+    let F=-B.K*(B.th-base)-B.C*B.av;
+    const dx=B.cx-px, dy=B.cy-py, d2=dx*dx+dy*dy;
+    if(d2<480*480){ const d=Math.sqrt(d2), f=(1-d/480)**2; F+=clamp((dx*vy-dy*vx)/(d2+3000)*.35,-9,9)*f*B.g; }
+    F+=V.vs*.0005*B.g;
+    B.av+=F*dt; B.th=clamp(B.th+B.av*dt,-.4,.4);
+  }
+  ['orange','purple'].forEach((ink,ci)=>{ const x=K.cx[ci]; if(!x) return; const im=K.img[ink];
+    x.save(); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,K.cv[ci].width,K.cv[ci].height); x.restore();
+    for(const B of K.b){ if(B.hide) continue; const k=clamp(sa*1.7-(B.cx/SAKURA.W)*.7); if(k<=0) continue;
+      const a=sb>0?clamp(sb*1.7-(B.cx/SAKURA.W)*.7):0; if(a>=1) continue; const ae=a*a;
+      const e=1-(1-k)**3, q=1-e;
+      // carried in from the left on the same wind, tumbling, then settling into place
+      const dx=-q*(B.x*.5+B.w+120+B.r1*420), dy=q*(B.r2*320-170)+Math.sin(q*Math.PI*(1.4+B.r3))*80*q, rot=q*B.spin+B.th*(ci?1.05:1), s=.8+.2*e;
+      // the strip carries on past both ends with whole extra blossoms (the same ones, one strip-width over), never faded halves
+      for(const off of [-SAKURA.W,0,SAKURA.W]){ if(B.cut||(off&&(B.w<60||B.h<60))) continue;
+        x.save(); x.globalAlpha=clamp(k*4)*(1-ease(clamp(a/.55))); x.translate(B.cx+(off?0:B.ox)+off+dx+ae*(SAKURA.W*1.05+B.r1*700),B.cy+(off?0:B.oy)+dy-a*(140+B.r2*380)+Math.sin(a*7+B.ph)*45*a); x.rotate(rot+a*B.spin); x.scale(s,s);
+        x.drawImage(im,B.a[0],B.a[1],B.w,B.h,-B.w/2,-B.h/2,B.w,B.h); x.restore(); } }
+  });
+}
+/* ---------- tomato vine: blows in from the left as the sakura blow off, then sways (clusters hang from the stem) ---------- */
+const TM={on:false,e:null,cv:[],cx:[],img:{},b:[],PY:.3,last:-1,ta:0,lp:null};
+function setupTomato(){
+  TM.on=false; TM.e=els.find(e=>e.n==='tomato'); if(!TM.e) return;
+  TM.cv=[...TM.e.el.querySelectorAll('canvas.tcv')]; TM.cx=TM.cv.map(cx2d); TM.last=-1;
+  const rank={leaf:0,stem:1,fruit:2};   // leaves under the stem, tomatoes on top
+  TM.b=TOMATO.b.map(B=>{const fruit=B.k==='fruit', stem=B.k==='stem', k=stem?60:fruit?rand(6,9):rand(14,22);
+    return {...B,cx:B.x+B.w/2,cy:B.y+B.h/2,th:0,av:0,K:k,C:2*(fruit?.12:.22)*Math.sqrt(k),stem,fruit,
+      r1:Math.random(),r2:Math.random(),r3:Math.random(),spin:rand(-1,1)*(fruit?rand(1,2):rand(2.5,5)),ph:rand(0,6.28),
+      g:(stem?.15:clamp(Math.sqrt(60000/Math.max(4000,B.w*B.h)),.6,1.6))*(fruit?.75:1)*rand(.85,1.15)};}).sort((a,b)=>rank[a.k]-rank[b.k]);
+  let left=2; const done=()=>{ if(--left) return; TM.on=true; sizeTomato();
+    const c=document.createElement('canvas'), q=.25; c.width=Math.ceil(TM.img.orange.width*q); c.height=Math.ceil(TM.img.orange.height*q);
+    const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(TM.img.orange,0,0,c.width,c.height); x.drawImage(TM.img.purple,0,0,c.width,c.height);
+    const d=x.getImageData(0,0,c.width,c.height).data, a=new Uint8Array(c.width*c.height); for(let i=0;i<a.length;i++)a[i]=d[i*4+3]; TM.mask={a,w:c.width,h:c.height,q}; };
+  for(const ink of ['orange','purple']){ const im=new Image(); im.onload=done; im.onerror=()=>{left=-99;}; im.src=`img/tomato-${ink}.webp`; TM.img[ink]=im; }
+}
+function fitTomato(){
+  const e=els.find(e=>e.n==='tomato'); if(!e) return; const S=lay.work.scene.tomato;
+  const w=Math.max(S.w,innerWidth/scale+60), h=w*S.h/S.w;
+  const vc=(innerWidth/2-ox)/scale, dc=S.x+S.w/2-lay.W/2;
+  e.w=w; e.h=h*(1+2*TM.PY); e.x=vc+dc*(S.w/w)-w/2; e.y=S.y+S.h/2-h/2-h*TM.PY;
+  Object.assign(e.el.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px'});
+}
+function sizeTomato(){
+  if(!TM.cv.length||!TM.e) return; const dpr=Math.min(2,devicePixelRatio||1);
+  const cw=Math.min(TOMATO.W,Math.round(TM.e.w*scale*dpr)), ch=Math.round(cw*TOMATO.H*(1+2*TM.PY)/TOMATO.W);
+  TM.cv.forEach((c,i)=>{ c.width=cw; c.height=ch; TM.cx[i].setTransform(cw/TOMATO.W,0,0,cw/TOMATO.W,0,cw/TOMATO.W*TOMATO.H*TM.PY); });
+  TM.last=-1;
+}
+function tomatoLocal(cx,cy){ const e=TM.e, sr=secRect(work), k=TOMATO.W/e.w;
+  return [((cx-sr.left-ox)/scale-(e.x+e.tx))*k, ((cy-sr.top-oy)/scale-(e.y+e.ty))*k-TOMATO.H*TM.PY]; }
+function tomatoHit(cx,cy){
+  if(!TM.on||!TM.mask||TM.ta<.95||SF3>.1) return false; const [x,y]=tomatoLocal(cx,cy), M=TM.mask;
+  for(let i=TM.b.length-1;i>=0;i--){ const B=TM.b[i]; const u=(x-B.x)/B.w, v=(y-B.y)/B.h; if(u<0||u>1||v<0||v>1) continue;
+    const ix=Math.min(M.w-1,((B.a[0]+u*B.w)*M.q)|0), iy=Math.min(M.h-1,((B.a[1]+v*B.h)*M.q)|0); if(M.a[iy*M.w+ix]>40) return true; }
+  return false;
+}
+function tomatoStep(dt,t){
+  if(!TM.on) return; const ta=TM.ta=clamp((SF2-.02)/.55), sb=clamp((SF3-.04)/.5);   // ...and blow off to the right before the dog comes through
+  if(ta<=0||sb>=1){ if(TM.last!==0){ TM.cx.forEach((x,i)=>{x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,TM.cv[i].width,TM.cv[i].height);x.restore();}); TM.last=0; } return; }
+  if(!V.vis) return; TM.last=ta;
+  let px=-1e5,py=-1e5,vx=0,vy=0;
+  if(P.src==='mouse'&&P.inside){ [px,py]=tomatoLocal(P.cx,P.cy); const now=performance.now();
+    if(TM.lp){ const q=Math.max(.008,(now-TM.lp.t)/1000); vx=(px-TM.lp.x)/q; vy=(py-TM.lp.y)/q; vx=TM.lp.vx+(vx-TM.lp.vx)*.4; vy=TM.lp.vy+(vy-TM.lp.vy)*.4; }
+    TM.lp={x:px,y:py,t:now,vx,vy}; } else TM.lp=null;
+  if(!reduce) for(const B of TM.b){
+    // idle breeze travels along the vine; the cursor and scroll stir whatever they pass, tomatoes swing slower and heavier
+    const base=(B.fruit?.03:.035)*Math.sin(t*(B.fruit?.7:.9)-B.cx*.002+B.ph)+.015*Math.sin(t*2.1+B.ph*1.7);
+    let F=-B.K*(B.th-base*(B.stem?.12:1))-B.C*B.av;
+    const dx=B.cx-px, dy=B.cy-py, d2=dx*dx+dy*dy;
+    if(d2<520*520){ const d=Math.sqrt(d2), f=(1-d/520)**2; F+=clamp((dx*vy-dy*vx)/(d2+3000)*.35,-9,9)*B.g*f; }
+    F+=V.vs*.0005*B.g;
+    B.av+=F*dt; B.th=clamp(B.th+B.av*dt,B.stem?-.012:-.4,B.stem?.012:.4);
+  }
+  ['orange','purple'].forEach((ink,ci)=>{ const x=TM.cx[ci]; if(!x) return; const im=TM.img[ink];
+    x.save(); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,TM.cv[ci].width,TM.cv[ci].height); x.restore();
+    for(const B of TM.b){ const k=clamp(ta*1.7-(B.cx/TOMATO.W)*.7); if(k<=0) continue;
+      const aw=sb>0?clamp(sb*1.7-(B.cx/TOMATO.W)*.7):0; if(aw>=1) continue; const ae=aw*aw;
+      const e=1-(1-k)**3, q=1-e;
+      // carried in from the left on the same wind; the stem slides in, leaves and tomatoes tumble and settle onto it
+      let dx,dy,rot,s;
+      if(B.stem){ dx=-q*900; dy=0; rot=0; s=1; }
+      else { dx=-q*(B.x*.35+B.w+160+B.r1*420); dy=q*(B.r2*300-160)+Math.sin(q*Math.PI*(1.4+B.r3))*80*q; rot=q*B.spin; s=.8+.2*e; }
+      rot+=B.th*(ci?1.05:1)+aw*B.spin;
+      if(aw>0){ dx+=ae*(TOMATO.W*1.05+B.r1*700)*(B.stem?.3:1); dy+=-aw*(140+B.r2*380)*(B.stem?.2:1)+Math.sin(aw*7+B.ph)*45*aw; }
+      const [pvx,pvy]=B.p;
+      x.save(); x.globalAlpha=clamp(k*(B.stem?2:4))*(1-ease(clamp(aw/(B.stem?.4:.55)))); x.translate(pvx+dx,pvy+dy); x.rotate(rot); x.scale(s,s);
+      x.drawImage(im,B.a[0],B.a[1],B.w,B.h,B.x-pvx,B.y-pvy,B.w,B.h); x.restore(); }
+  });
+}
+/* ---------- paw trail: an invisible dog walks across. Scroll walks it in; once the scene settles the prints slowly fade
+   and the dog comes through again every so often. It stops to sniff the cursor before stepping past it. ---------- */
+const PW={on:false,e:null,cv:[],cx:[],img:{},b:[],order:[],mode:'scrub',ph:'rest',t0:0,idx:0,next:0,sniff:0,last:-1,lw:0};
+function setupPaws(){
+  PW.on=false; PW.e=els.find(e=>e.n==='paws'); if(!PW.e) return;
+  PW.cv=[...PW.e.el.querySelectorAll('canvas.pcv')]; PW.cx=PW.cv.map(cx2d); PW.last=-1;
+  PW.b=PAWS.b.map((B,i)=>({...B,i,cx:B.x+B.w/2,cy:B.y+B.h/2,st:-1,ft:-1,tw:rand(-.06,.06),sq:pick([-1,1])}));
+  pawOrder(); if(document.fonts) document.fonts.ready.then(pawOrder);
+  let left=2; const done=()=>{ if(--left) return; PW.on=true; sizePaws();
+    const c=document.createElement('canvas'), q=.25; c.width=Math.ceil(PW.img.orange.width*q); c.height=Math.ceil(PW.img.orange.height*q);
+    const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(PW.img.orange,0,0,c.width,c.height); x.drawImage(PW.img.purple,0,0,c.width,c.height);
+    const d=x.getImageData(0,0,c.width,c.height).data, a=new Uint8Array(c.width*c.height); for(let i=0;i<a.length;i++)a[i]=d[i*4+3]; PW.mask={a,w:c.width,h:c.height,q}; };
+  for(const ink of ['orange','purple']){ const im=new Image(); im.onload=done; im.onerror=()=>{left=-99;}; im.src=`img/paws-${ink}.webp`; PW.img[ink]=im; }
+}
+// the prints the visitor can actually see, left to right (the dog walks through the rest instantly)
+function pawOrder(){
+  if(!PW.e) return; const e=PW.e, k=e.w/PAWS.W, x0=(-ox)/scale-180, x1=(innerWidth-ox)/scale+180, pad=30, R=[], m=lay.work.scene.move1;
+  // no prints under the case study titles or buttons (the dog walks around them)
+  const rect=(n,dx=0,dy=0)=>{const el=cvW.querySelector(`[data-n="${n}"]`); if(!el) return; const x=parseFloat(el.style.left)+dx, y=parseFloat(el.style.top)+dy; R.push([x-pad,y-pad,x+el.offsetWidth+pad,y+el.offsetHeight+pad]);};
+  rect('head5'); rect('btn5'); if(m){ rect('head4',m[0],m[1]); rect('btn4',m[0],m[1]); }
+  for(const B of PW.b){ const X0=e.x+(B.x+B.w*.15)*k, Y0=e.y+(B.y+B.h*.15)*k, X1=e.x+(B.x+B.w*.85)*k, Y1=e.y+(B.y+B.h*.85)*k;
+    B.hide=R.some(([a,b,c,d])=>!(X1<a||X0>c||Y1<b||Y0>d)); }
+  PW.order=PW.b.filter(B=>{const X=e.x+B.cx*k; return !B.hide&&X>x0&&X<x1;}).sort((a,b)=>a.cx-b.cx);
+}
+function fitPaws(){
+  const e=els.find(e=>e.n==='paws'); if(!e) return; const S=lay.work.scene.paws;
+  e.w=S.w; e.h=S.h; e.x=S.x; e.y=S.y;
+  Object.assign(e.el.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px'});
+  pawOrder();
+}
+function sizePaws(){
+  if(!PW.cv.length||!PW.e) return; const dpr=Math.min(2,devicePixelRatio||1);
+  const cw=Math.min(PAWS.W,Math.round(PW.e.w*scale*dpr)), ch=Math.round(cw*PAWS.H/PAWS.W);
+  PW.cv.forEach((c,i)=>{ c.width=cw; c.height=ch; PW.cx[i].setTransform(cw/PAWS.W,0,0,cw/PAWS.W,0,0); });
+  PW.last=-1;
+}
+function pawsLocal(cx,cy){ const e=PW.e, sr=secRect(work), k=PAWS.W/e.w;
+  return [((cx-sr.left-ox)/scale-(e.x+e.tx))*k, ((cy-sr.top-oy)/scale-(e.y+e.ty))*k]; }
+function pawsHit(cx,cy){
+  if(!PW.on||!PW.mask||SF3<.3) return false; const [x,y]=pawsLocal(cx,cy), M=PW.mask, now=performance.now();
+  for(const B of PW.b){ if(B.hide||pawAmt(B,now)<.5) continue; const u=(x-B.x)/B.w, v=(y-B.y)/B.h; if(u<0||u>1||v<0||v>1) continue;
+    const ix=Math.min(M.w-1,((B.a[0]+u*B.w)*M.q)|0), iy=Math.min(M.h-1,((B.a[1]+v*B.h)*M.q)|0); if(M.a[iy*M.w+ix]>40) return true; }
+  return false;
+}
+// how pressed-in a print is (0 none, 1 fully stamped), and how faded
+function pawAmt(B,now){
+  if(PW.mode==='scrub') return B.sa||0;
+  if(B.st<0) return 0; const a=clamp((now-B.st)/260); return B.ft<0?a:a*(1-clamp((now-B.ft)/2200));
+}
+function pawsStep(dt,t){
+  if(!PW.on) return; const now=performance.now();
+  if(SF3<=0){ if(PW.last!==0){ PW.cx.forEach((x,i)=>{x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,PW.cv[i].width,PW.cv[i].height);x.restore();}); PW.last=0; } PW.mode='scrub'; return; }
+  if(!V.vis) return; PW.last=1; const N=PW.order.length;
+  // scroll walks the dog in, one print at a time, after the tomatoes have blown away
+  const w=reduce?1:clamp((SF3-.16)/.62);   // starts while the last of the tomatoes are still blowing off
+  if(SF3<.999){ PW.mode='scrub'; PW.order.forEach((B,i)=>{ B.sa=clamp(w*N-i); }); }
+  else if(PW.mode==='scrub'){ PW.mode='auto'; PW.ph='rest'; PW.t0=now; PW.b.forEach(B=>{B.st=B.sa>=1?now-1e4:-1; B.ft=-1;}); }
+  if(PW.mode==='auto'&&!reduce){
+    if(PW.ph==='rest'&&now-PW.t0>7000){ PW.ph='fade'; PW.t0=now; PW.order.forEach((B,i)=>{ if(B.st>=0) B.ft=now+i*320; }); }
+    else if(PW.ph==='fade'&&now-PW.t0>N*320+2200+1400){ PW.ph='walk'; PW.idx=0; PW.next=now; PW.sniff=0; PW.b.forEach(B=>{B.st=-1;B.ft=-1;}); }
+    else if(PW.ph==='walk'&&now>=PW.next){
+      const B=PW.order[PW.idx];
+      if(!B){ PW.ph='rest'; PW.t0=now; }
+      else {
+        // the dog stops to sniff when the cursor is right where it's about to step (but not forever)
+        let near=false; if(P.src==='mouse'&&P.inside){ const [mx,my]=pawsLocal(P.cx,P.cy); near=Math.hypot(mx-B.cx,my-B.cy)<B.w*1.6; }
+        if(near&&PW.sniff<2600){ PW.sniff+=16; PW.next=now+16; }
+        else { B.st=now; B.ft=-1; PW.idx++; PW.sniff=0; PW.next=now+(near?260:rand(400,480)); }
+      }
+    }
+  }
+  ['orange','purple'].forEach((ink,ci)=>{ const x=PW.cx[ci]; if(!x) return; const im=PW.img[ink];
+    x.save(); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,PW.cv[ci].width,PW.cv[ci].height); x.restore();
+    for(const B of PW.b){ if(B.hide) continue; let a; if(PW.mode==='scrub') a=B.sa||0; else { if(B.st<0) continue; a=clamp((now-B.st)/260); }
+      if(a<=0) continue; const fa=PW.mode==='auto'&&B.ft>=0?1-clamp((now-B.ft)/2200):1; if(fa<=0) continue;
+      // a stamp: lands a touch big and tilted, the purple ink presses in a beat after the orange
+      const p=ease(clamp(ci?a*1.25-.25:a)), s=1.16-.16*p;
+      x.save(); x.globalAlpha=clamp(p*1.6)*fa; x.translate(B.cx,B.cy); x.rotate(B.tw*(1-p)*B.sq); x.scale(s,s);
+      x.drawImage(im,B.a[0],B.a[1],B.w,B.h,-B.w/2,-B.h/2,B.w,B.h); x.restore(); }
+  });
+}
+function fitPlants(){
+  const e=els.find(e=>e.n==='plants'); if(!e) return; const P=lay.work.plants;
+  const need=innerWidth/scale + 2*(P.dx*innerHeight/scale) + 60;
+  const w=Math.max(P.w,need), h=w*P.h/P.w;
+  const vc=(innerWidth/2-ox)/scale, dc=P.x+P.w/2-lay.W/2;   // keep the design's slight off-centre
+  e.w=w; e.h=h; e.x=vc+dc*(P.w/w)-w/2; e.y=P.y+P.h/2-h/2;
+  Object.assign(e.el.style,{left:e.x+'px',top:e.y+'px',width:w+'px',height:h+'px'});
+}
+function sizeVine(){
+  if(!V.cv.length||!V.e) return; const dpr=Math.min(2,devicePixelRatio||1);
+  const cw=Math.min(VINE.W,2600,Math.round(V.e.w*scale*dpr)), ch=Math.round(cw*VINE.H/VINE.W);   // capped: the canvas is 1.8x this wide
+  V.cv.forEach((c,i)=>{ stripSize(c,cw,ch); V.cx[i].setTransform(cw/VINE.W,0,0,ch/VINE.H,c._p,0); });
+  if(V.on) vineDraw(0);
+}
+// pointer position in vine image pixels
+function vineLocal(cx,cy){ const e=V.e, sr=secRect(e.sec), k=VINE.W/e.w;
+  return [((cx-sr.left-ox)/scale-(e.x+e.tx))*k, ((cy-sr.top-oy)/scale-(e.y+e.ty))*k]; }
+function vineBurst(cx,cy){ if(!V.on||reduce) return; const [x,y]=vineLocal(cx,cy);
+  for(const L of V.leaves){ const dx=L.c[0]-x, dy=L.c[1]-y, d=Math.hypot(dx,dy); if(d>520) continue;
+    const f=(1-d/520)**2; L.w+=(L.ux*dy-L.uy*dx)/(d||1)*f*L.g*2.4; } }
+function vineStep(dt,t){
+  if(!V.on||!V.vis) return;
+  // once the vine has fully blown away there is nothing to draw
+  if(V.away>=1){ if(!V.gone){ V.cx.forEach((x,i)=>{x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,V.cv[i].width,V.cv[i].height);x.restore();}); V.gone=true; } return; }
+  if(V.gone){ V.gone=false; vineDraw(t); }
+  if(reduce){ vineDraw(t); return; }
+  const now=performance.now();
+  // pointer history so the gust reaches far leaves a moment later
+  if(P.src==='mouse'&&P.inside){ const [x,y]=vineLocal(P.cx,P.cy), h=V.hist, l=h[h.length-1];
+    if(!l||now-l.t>8){ let vx=0,vy=0; if(l){const q=(now-l.t)/1000; vx=(x-l.x)/q; vy=(y-l.y)/q; vx=l.vx+(vx-l.vx)*.5; vy=l.vy+(vy-l.vy)*.5;}
+      h.push({t:now,x,y,vx,vy}); while(h.length&&now-h[0].t>600) h.shift(); } }
+  else V.hist.length=0;
+  // scroll moves air too
+  const sv=(scrollY-V.lsy)/Math.max(dt,1e-3); V.lsy=scrollY; V.vs+=(clamp(sv,-4000,4000)-V.vs)*.12;
+  const gust=.65+.35*Math.sin(t*.21)+.2*Math.sin(t*.53+1.3);
+  // entering or leaving the section sends one big gust across the whole vine, in the scroll direction
+  const r=(work.offsetTop-scrollY)/vhh();
+  if(V.lr!==null) for(const th of [.55]){ if((V.lr-th)*(r-th)<0){ const dir=r<V.lr?1:-1; V.sweeps.push({t0:now,dir}); } }
+  V.lr=r;
+  const SW=VINE.W+900, DUR=1900;
+  V.sweeps=V.sweeps.filter(w=>now-w.t0<DUR+1800);
+  const h=V.hist, still=h.length&&now-h[h.length-1].t>90;
+  for(const L of V.leaves){
+    // idle breeze: a slow wave that travels left to right along the vine
+    const base=(.013*Math.sin(t*.85-L.c[0]*.0024+L.ph)+.007*Math.sin(t*1.9-L.c[0]*.004+L.ph2))*gust;
+    let F=-L.K*(L.th-base)-L.C*L.w;
+    if(h.length&&!still){ const l=h[h.length-1], d0=Math.hypot(L.c[0]-l.x,L.c[1]-l.y);
+      if(d0<760){ const tt=now-d0/2.4; let s=l; for(let i=h.length-1;i>=0;i--){ if(h[i].t<=tt){s=h[i];break;} }
+        const d=Math.hypot(L.c[0]-s.x,L.c[1]-s.y), R=600;
+        if(d<R){ const f=(1-d/R)**2; F+=(L.ux*s.vy-L.uy*s.vx)*.0066*f*L.g; } } }
+    F+=L.ux*V.vs*.0011*L.g;
+    if(V.away>0) F+=-L.uy*14*L.g*Math.sin(Math.PI*Math.min(1,V.away*1.4))*(.7+.3*Math.sin(t*9+L.ph));
+    for(const w of V.sweeps){ const k=(now-w.t0)/DUR, e=ease(clamp(k)); const front=w.dir>0? -450+e*SW : VINE.W+450-e*SW;
+      const ahead=(L.c[0]-front)*w.dir, band=Math.exp(-((ahead/420)**2));
+      const behind=ahead<0?Math.exp(ahead/1100)*Math.max(0,1-(now-w.t0-DUR*.4)/(DUR+1400)):0;
+      const S=10*L.g*(band+behind*.35*(.6+.4*Math.sin(t*8+L.ph)));
+      F+=(L.ux*(-.35*S)-L.uy*(w.dir*S)); }
+    L.w+=F*dt;
+  }
+  for(const [a,b] of V.pairs){ const A=V.leaves[a-1], B=V.leaves[b-1]; if(!A||!B) continue; const c=(B.th-A.th)*30*dt; A.w+=c; B.w-=c; }
+  for(const L of V.leaves){ L.th=clamp(L.th+L.w*dt,-.28,.28); }
+  // leaves that touch can never pull more than ~1.2° apart, so no cut line opens up
+  for(const [a,b] of V.pairs){ const A=V.leaves[a-1], B=V.leaves[b-1]; if(!A||!B) continue; const d=B.th-A.th, lim=.021;
+    if(Math.abs(d)>lim){ const c=(Math.abs(d)-lim)/2*Math.sign(d); A.th+=c; B.th-=c; const wm=(A.w+B.w)/2; A.w+=(wm-A.w)*.5; B.w+=(wm-B.w)*.5; } }
+  vineDraw(t);
+}
+function vineDraw(){
+  if(!V.on) return;
+  const A0=V.away||0;
+  ['o','p'].forEach((ink,ci)=>{ const x=V.cx[ci]; if(!x) return;
+    x.save(); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,V.cv[ci].width,V.cv[ci].height); x.restore();
+    // stems slip away to the right and fade as the wind takes the vine
+    // the vine carries on past both ends: the stems repeat one strip-width over, and so do the whole leaves (never faded halves)
+    for(const off of [-VINE.W,0,VINE.W]){
+    if(A0>0){ x.save(); x.globalAlpha=1-ease(clamp(A0*1.6)); x.drawImage(V.img['s'+ink],off+ease(clamp(A0*1.3))*260,-A0*60,VINE.W,VINE.H); x.restore(); }
+    else x.drawImage(V.img['s'+ink],off,0,VINE.W,VINE.H); }
+    const A=V.img['l'+ink];
+    for(const off of [-VINE.W,0,VINE.W]) for(const L of V.leaves){ const [ax,ay,aw,ah]=L.a, th=L.th+(ci?L.w*.012:0);
+      if(L.x<=1||L.x+aw>=VINE.W-1) continue;   // leaves sliced by the artwork's edge are left out
+      // each leaf lets go when the wind front reaches it (left first), then tumbles off to the right
+      const a=A0>0?clamp(A0*1.7-L.c[0]/VINE.W*.7):0, ae=a*a;
+      if(a>=1) continue;
+      x.save(); x.translate(off,0); if(a>0){ x.globalAlpha=1-ease(clamp(a/.55)); x.translate(ae*(VINE.W*1.05+L.r1*700), -a*(140+L.r2*380)+Math.sin(a*7+L.ph)*45*a); }
+      x.translate(L.p[0],L.p[1]); x.rotate(th+L.phi+a*L.spin);
+      // a leaf catching the wind foreshortens a little across its width
+      x.scale(1,1-Math.min(.12,Math.abs(L.th)*.8)); x.rotate(-L.phi);
+      x.drawImage(A,ax,ay,aw,ah,L.x-L.p[0],L.y-L.p[1],aw,ah); x.restore(); }
+  });
+}
+
+/* ---------- videos: play only while the section is on screen ---------- */
+let io;
+function setupVideos(){
+  if(io) io.disconnect();
+  const vids=[...cvW.querySelectorAll('video')];
+  vids.forEach(v=>{
+    const ph=v.closest('.phone');
+    v.addEventListener('playing',()=>ph.classList.add('vid'),{once:true});
+    v.addEventListener('error',()=>{ph.classList.remove('vid');v.remove();});
+  });
+  STKS.length=0;
+  vids.filter(v=>v.classList.contains('stk')).forEach(v=>{ const c=v.nextElementSibling, s=stackGL(c,v); if(s) STKS.push(s); else { v.closest('.phone').classList.remove('vid'); v.remove(); c.remove(); } });
+  io=new IntersectionObserver(es=>es.forEach(en=>{ VIS_ON=en.isIntersecting; vids.forEach(v=>{ if(en.isIntersecting){ if(!reduce&&vidNear(v)) v.play().catch(()=>{}); } else v.pause(); })}),{threshold:.05});
+  io.observe(work);
+  // iOS can refuse to start muted video before the first touch; try again then
+  if(STKS.length) addEventListener('touchend',function kick(){ removeEventListener('touchend',kick); vids.forEach(v=>{ if(!reduce&&VIS_ON&&vidNear(v)) v.play().catch(()=>{}); }); },{passive:true});
+}
+// on phones only the phones on (or peeking onto) the screen decode video; the rest wait paused
+let VIS_ON=false;
+function vidNear(v){ if(!lay.work.steps) return true; const i=MOB_I[v.closest('.phone').dataset.n]; return i===undefined||(i-MS>-1.02&&i-MS<2.02); }
+function vidGate(){ if(!VIS_ON||reduce) return; for(const v of cvW.querySelectorAll('video')){ const n=vidNear(v); if(n&&v.paused) v.play().catch(()=>{}); else if(!n&&!v.paused) v.pause(); } }
+// stacked-alpha player: draws each new video frame into a WebGL canvas, colour from the top half, alpha from the bottom
+const STKS=[];
+function stackGL(cv,v){
+  const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false}); if(!gl) return null;
+  const sh=(t,src)=>{const o=gl.createShader(t); gl.shaderSource(o,src); gl.compileShader(o); return o;};
+  const pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 u;uniform sampler2D t;void main(){vec3 c=texture2D(t,vec2(u.x,u.y*.5)).rgb;float a=texture2D(t,vec2(u.x,u.y*.5+.5)).r;gl_FragColor=vec4(c*a,a);}'));
+  gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) return null; gl.useProgram(pr);
+  const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const l=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  const tx=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tx);
+  [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  const S={v,cv,gl,lt:-1,
+    draw(){ if(v.readyState<2||!v.videoWidth) return; const t=v.currentTime; if(t===S.lt) return; S.lt=t;
+      const W=v.videoWidth, H=v.videoHeight>>1; if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gl.viewport(0,0,W,H);}
+      try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v); }catch(_){ return; }
+      gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }};
+  // draw on every decoded frame where the browser can tell us, otherwise from the main loop
+  if(v.requestVideoFrameCallback){ const f=()=>{S.draw(); v.requestVideoFrameCallback(f);}; v.requestVideoFrameCallback(f); S.rvfc=true; }
+  return S;
+}
+
+/* ---------- alpha masks so notes only show over the actual ink ---------- */
+function makeMasks(){
+  const srcs={croissant:['img/croissant-orange.webp','img/croissant-purple.webp'],latte:['img/latte-orange.webp','img/latte-purple.webp'],keychain:['img/keychain-orange.webp','img/keychain-purple.webp'],
+    plants:['img/plants-orange.webp','img/plants-purple.webp'],front:['img/front-still.webp'],third:['img/front-still.webp'],back:['img/back-still.webp']};
+  targets.forEach(t=>{
+    const list=srcs[t.e.n]; if(!list) return; const MW=t.e.n==='plants'?420:160, MH=Math.round(MW*t.e.h/t.e.w); if(!(MH>0)) return;
+    const c=document.createElement('canvas'); c.width=MW; c.height=MH; const x=c.getContext('2d',{willReadFrequently:true});
+    let left=list.length;
+    list.forEach(src=>{const im=new Image(); im.onload=()=>{x.drawImage(im,0,0,MW,MH); if(--left===0){const d=x.getImageData(0,0,MW,MH).data; const a=new Uint8Array(MW*MH); for(let i=0;i<a.length;i++)a[i]=d[i*4+3]; t.mask={a,MW,MH};}}; im.onerror=()=>{left--;}; im.src=src;});
+  });
+}
+function hitAt(cx,cy){
+  HIT_PHONE=false;
+  for(const t of targets){ if(t.when&&!t.when()) continue; if(t.hit){ if(t.hit(cx,cy)) return t; continue; }
+    if(!t.mask||t.e.el.style.display==='none') continue; const e=t.e;
+    const sr=secRect(e.sec);
+    const px=(cx-sr.left-ox)/scale, py=(cy-sr.top-oy)/scale;
+    const dx=px-(e.x+e.w/2+e.tx), dy=py-(e.y+e.h/2+e.ty);
+    const a=-(e.r+e.rr)*Math.PI/180, lx=dx*Math.cos(a)-dy*Math.sin(a), ly=dx*Math.sin(a)+dy*Math.cos(a);
+    const u=lx/e.w+.5, v=ly/e.h+.5; if(u<0||u>1||v<0||v>1) continue;
+    const {a:A,MW,MH}=t.mask; const ix=Math.min(MW-1,u*MW|0), iy=Math.min(MH-1,v*MH|0);
+    // phones count their soft shadow as see-through
+    if(A[iy*MW+ix]>(t.block?200:40)){ if(t.block) HIT_PHONE={e,u,v}; return t.block?null:t; }
+  }
+  return null;
+}
+
+/* ---------- brightness of the phone screen under the cursor (for the arrow circle) ---------- */
+const LUM={t:0,dark:false,c:null,x:null};
+function lumUnder(h){
+  if(!h||!h.e) return null; const el=h.e.el, v=el.querySelector('video:not(.stk)'), src=v&&el.classList.contains('vid')&&v.readyState>=2?v:el.querySelector('img.still');
+  if(!src) return null; const sw=src.videoWidth||src.naturalWidth, sh=src.videoHeight||src.naturalHeight; if(!sw||!sh) return null;
+  if(!LUM.c){ LUM.c=document.createElement('canvas'); LUM.c.width=LUM.c.height=6; LUM.x=LUM.c.getContext('2d',{willReadFrequently:true}); }
+  // object-fit: contain inside the phone's box
+  const bw=h.e.w, bh=h.e.h, f=Math.min(bw/sw,bh/sh), dw=sw*f, dh=sh*f, mx=(h.u*bw-(bw-dw)/2)/f, my=(h.v*bh-(bh-dh)/2)/f, r=22/f;
+  try{ LUM.x.clearRect(0,0,6,6); LUM.x.drawImage(src,mx-r,my-r,2*r,2*r,0,0,6,6); const d=LUM.x.getImageData(0,0,6,6).data; let s=0,n=0;
+    for(let i=0;i<d.length;i+=4){ const a=d[i+3]/255; s+=a*(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255; n+=a; } return n>.5?s/n:null; }catch(_){ return null; }
+}
+/* ---------- pointer ---------- */
+let HIT_PHONE=false;
+const P={x:0,y:0,cx:-999,cy:-999,vx:0,vy:0,last:0,src:'idle',inside:false};
+const cur=document.getElementById('cur'), ring=cur.querySelector('.ring'), dot=cur.querySelector('.dot');
+const tip=document.getElementById('tip'), tipT=tip.querySelector('.t');
+const C={rx:-999,ry:-999,tx:-999,ty:-999};
+if(finePointer){document.documentElement.classList.add('cursor');} else cur.style.display='none';
+function setPointer(cx,cy,src){
+  const nx=(cx/innerWidth)*2-1, ny=(cy/innerHeight)*2-1;
+  P.vx+=(nx-P.x)*.6; P.vy+=(ny-P.y)*.6; P.x=nx; P.y=ny; P.cx=cx; P.cy=cy; P.last=performance.now(); P.src=src;
+}
+addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse'){return;}
+  setPointer(e.clientX,e.clientY,'mouse');
+  if(!P.inside){P.inside=true; C.rx=C.tx=e.clientX; C.ry=C.ty=e.clientY; cur.classList.add('vis');}
+  cur.classList.toggle('link',!!e.target.closest('a,button'));
+},{passive:true});
+document.addEventListener('mouseleave',()=>{P.inside=false;cur.classList.remove('vis');P.cx=P.cy=-999;showTip(null);});
+addEventListener('pointerdown',e=>{ vineBurst(e.clientX,e.clientY); if(e.pointerType==='mouse'){cur.classList.add('down');return;}
+  // touch: tap a photo to read its note for a few seconds
+  const t=hitAt(e.clientX,e.clientY); if(t){touchTip={x:e.clientX,y:e.clientY,until:performance.now()+2800}; C.tx=e.clientX; C.ty=e.clientY; showTip(t.note);} },{passive:true});
+addEventListener('pointerup',()=>cur.classList.remove('down'));
+// phones: tilt moves the camera (iOS asks permission on the first tap)
+function onTilt(e){ if(e.gamma==null) return;
+  const gx=clamp(e.gamma/22,-1,1), gy=clamp((e.beta-45)/22,-1,1);
+  P.x=gx; P.y=gy; P.last=performance.now(); P.src='tilt'; }
+try{ addEventListener('deviceorientation',onTilt); }catch(_){}
+addEventListener('touchend',function ask(){ removeEventListener('touchend',ask);
+  try{ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{}); }catch(_){} },{passive:true});
+let touchTip=null, tipNote=null, swapT, tbC=null;
+const tipB=tip.querySelector('.b');
+function tipBox(){ if(!tbC) tbC={w:tipB.offsetWidth,h:tipB.offsetHeight}; return tbC; }
+function showTip(note){
+  if(note===tipNote) return;
+  const was=tipNote; tipNote=note;
+  if(!note){tip.classList.remove('on');return;}
+  if(was&&tip.classList.contains('on')){ tipT.classList.add('swap'); clearTimeout(swapT); swapT=setTimeout(()=>{tipT.innerHTML=NOTES[note];tbC=null;tipT.classList.remove('swap')},200); }
+  else{ tipT.innerHTML=NOTES[note]; tbC=null; tip.classList.add('on'); }
+}
+
+/* ---------- marquee ---------- */
+const M={x:0,v:1,setW:0,hover:false};
+marquee.addEventListener('pointerenter',()=>M.hover=true);
+marquee.addEventListener('pointerleave',()=>M.hover=false);
+
+/* ---------- main loop: smoothed scroll parallax + ink drift + cursor ---------- */
+let SF=0, SF2=0, SF3=0, MS=0;
+// mobile: 5 steps (one case study each). MS 0..4 is the case study on screen; the graphics follow desktop:
+// vine behind 1 and 2, sakura blows in for 3, tomatoes for 4, the paw trail for 5
+function mobStep(x){
+  const M=lay.work.steps; if(!M){ MS=0; return; }
+  let s=0; for(let k=0;k<4;k++){ s=k+clamp((x-k*(M.seg+M.hold))/M.seg); if(s<k+1) break; }
+  MS=s; SF=clamp(s-1); SF2=clamp(s-2); SF3=clamp(s-3);
+}
+const MOB_I={front:0,head0:0,btn0:0,back:1,head1:1,btn1:1,third:2,head3:2,btn3:2,fourth:3,head4:3,btn4:3,fifth:4,head5:4,btn5:4};
+function mobScene(e){
+  const o={x:0,y:0,r:0,s:1}, i=MOB_I[e.n]; if(i===undefined) return o;
+  const M=lay.work.steps, H=lay.H, d=i-MS, right=i%2===0, B=right?M.botR:M.botL;
+  if(e.el.classList.contains('phone')){
+    if(d>=2){ o.x=B[0]; o.y=B[1]+H; }
+    else if(d>=1){ const k=ease(d-1); o.x=B[0]; o.y=B[1]+k*H; }                    // the next phone peeks in from below, bleeding off the bottom
+    else if(d>=0){ const k=ease(d); o.x=B[0]*k; o.y=B[1]*k; o.r=-12*k*(1-k)*(right?1:-1); }   // ...then moves up into place (a slight swing mid-rise, none at either end so it never snaps)
+    else { const k=ease(clamp(-d)); o.y=-k*H*1.15; o.s=1-.1*k; o.r=-2*k; }         // and lifts off the top
+  } else if(d<0) o.y=-ease(clamp(-d))*H*1.12;                                         // title and button leave with their phone
+  return o;
+}
+// where each piece of the phones section is during the swap (offsets from its own resting place)
+function sceneOf(e){
+  if(lay.work.steps) return mobScene(e);
+  const W=lay.work, S=W.scene, H=lay.H, o={x:0,y:0,r:0,s:1};
+  // one continuous move: phone 3 is already peeking in from below while phones 1 and 2 lift
+  const p1=ease(clamp(SF/.7)), p2=ease(clamp((SF-.02)/.72)), p3=1-(1-clamp(SF/.76))**3;   // ease-out: phone 3 is moving the moment the others start
+  switch(e.n){
+    case 'front': o.y=-p1*H*1.15; o.s=1-.1*p1; o.r=-2*p1; break;           // phone 1 rises off, a little smaller
+    case 'back': { const [x1,y1,w1,h1]=S.back, b=W.back;                   // Nuano grows a touch and moves up into place
+      o.x=((x1+w1/2)-(b.x+b.w/2))*p2; o.y=((y1+h1/2)-(b.y+b.h/2))*p2; o.s=1+(w1/b.w-1)*p2; break; }
+    case 'third': o.y=(1-p3)*H*.85; o.r=-3*(1-p3); o.s=1+.04*(1-p3); break;   // phone 3 rises in right behind them
+    case 'head0': case 'btn0': o.y=-p1*H*1.12; break;
+    case 'head1': case 'btn1': if(S.move1){ o.x=S.move1[0]*p2; o.y=S.move1[1]*p2; } break;
+  }
+  // 4th case study: the same move again, one step further down the zig zag
+  if(SF2>0||e.n==='fourth'){
+    const q1=ease(clamp(SF2/.7)), q2=ease(clamp((SF2-.02)/.72)), q3=1-(1-clamp(SF2/.76))**3;
+    switch(e.n){
+      case 'back': o.y-=q1*H*1.15; o.s*=1-.1*q1; o.r-=2*q1; break;          // Nuano rises off like phone 1 did
+      case 'head1': case 'btn1': o.y-=q1*H*1.12; break;
+      case 'third': { const [x1,y1,w1,h1]=S.third2, b=W.third;              // phone 3 moves up into phone 1's old spot
+        o.x+=((x1+w1/2)-(b.x+b.w/2))*q2; o.y+=((y1+h1/2)-(b.y+b.h/2))*q2; o.s*=1+(w1/b.w-1)*q2; break; }
+      case 'head3': case 'btn3': if(S.move3){ o.x=S.move3[0]*q2; o.y=S.move3[1]*q2; } else o.y=-q1*H*1.12; break;
+      case 'fourth': o.y=(1-q3)*H*1.15; o.r=-3*(1-q3); o.s=1+.04*(1-q3); break;   // phone 4 rises in behind
+    }
+  }
+  // 5th case study: phone 3 lifts off, phone 4 moves up to the top left like Nuano did, phone 5 rises in (the 3rd case study's layout again)
+  if(SF3>0||e.n==='fifth'){
+    const r1=ease(clamp(SF3/.7)), r2=ease(clamp((SF3-.02)/.72)), r3=1-(1-clamp(SF3/.76))**3;
+    switch(e.n){
+      case 'third': o.y-=r1*H*1.15; o.s*=1-.1*r1; o.r-=2*r1; break;
+      case 'head3': case 'btn3': o.y-=r1*H*1.12; break;
+      case 'fourth': { const [x1,y1,w1,h1]=S.back, b=W.fourth;
+        o.x+=((x1+w1/2)-(b.x+b.w/2))*r2; o.y+=((y1+h1/2)-(b.y+b.h/2))*r2; o.s*=1+(w1/b.w-1)*r2; break; }
+      case 'head4': case 'btn4': if(S.move1){ o.x=S.move1[0]*r2; o.y=S.move1[1]*r2; } else o.y=-r1*H*1.12; break;
+      case 'fifth': o.y=(1-r3)*H*1.15; o.r=-3*(1-r3); o.s=1+.04*(1-r3); break;
+    }
+  }
+  return o;
+}
+const CAM={x:0,y:0}, ORBIT={persp:1700,depth:340,y:10,x:4}; let slabOn=0;
+// hero depths from the user's 3D editor (2026-12-18). Mobile uses the same order, scaled by MOB_Z.
+const HERO_Z={croissant:-480,latte:-200,keychain:-200,Headline:-120,line:-180,o:-240,k:-60,r:-120,w:-60}, NAV_Z=-20, MOB_Z=.68;
+// case study: phones 1/2/3 = front/back/third, titles and buttons 1/2/3 = head0/head1/head3 and btn0/btn1/btn3. Mobile uses MOB_Z too.
+// phone 4, its title and button, and the tomato vine are my first guess (4th case study, 2026-12-18)
+// phone 5, its title and button are my guess too; the tomato vine and paws match the vine and sakura (user, 2026-12-18)
+const WORK_Z={front:-180,back:-240,third:-360,fourth:-420,fifth:-480,head0:-60,head1:-120,head3:-180,head4:-240,head5:-300,btn0:-60,btn1:-120,btn3:-180,btn4:-240,btn5:-300,plants:-640,sakura:-640,tomato:-640,paws:-640}, WORK_S={plants:1.03,sakura:1.15,tomato:1,paws:1};
+let sy=scrollY, t0=performance.now(), last=t0, raf;
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  const t=(now-t0)/1000, vh=vhh();
+  // phones follow the real scroll directly: smoothing on top of iOS momentum scrolling reads as tiny jumps
+  if(reduce||touchUI) sy=scrollY; else sy+=(scrollY-sy)*.085;
+  nav.classList.toggle('scrolled',scrollY>vh*.12);
+  const D=vh/scale;
+  // section progress: 0 when its top meets the top of the viewport
+  const rel={hero:(hero.offsetTop-sy)/vh, work:(work.offsetTop-sy)/vh};
+  if(GLON){ GLS.ht=hero.offsetTop; GLS.hh=hero.offsetHeight; GLS.wt=work.offsetTop; GLS.wh=work.offsetHeight; GLS.sh=stage.offsetHeight; }
+  // case study swap: 0 when the phones section pins, 1 at the end of the page
+  SF=clamp(-rel.work/lay.work.scene.len); {const S=lay.work.scene; SF2=clamp((-rel.work-S.len-S.hold)/S.len2); SF3=clamp((-rel.work-S.len-S.hold-S.len2-S.hold2)/S.len3);} mobStep(-rel.work); V.away=clamp((SF-.04)/.5);
+  // camera: mouse on desktop, tilt on phones, slow drift when nothing is moving it
+  {const idle=now-P.last; let ax=P.x, ay=P.y;
+   if(!finePointer&&idle>2600){const k=Math.min(1,(idle-2600)/2500); ax=P.x*(1-k)+Math.sin(t*.31)*.6*k; ay=P.y*(1-k)+Math.sin(t*.43+1)*.45*k;}
+   if(finePointer&&!P.inside){ax=0;ay=0;}
+   CAM.x+=(ax-CAM.x)*(reduce?1:.055); CAM.y+=(ay-CAM.y)*(reduce?1:.055);}
+  const camAmp=mode==='mob'?.6:1;
+  // skip (and hide) whole sections that are fully off screen: phones can't afford to re-render layers nobody sees
+  const heroOff=rel.hero<-1.3, workOff=rel.work>1.08;
+  for(const e of els){
+    const off=e.sec===hero?heroOff:workOff;
+    if(off!==!!e.off){ e.off=off; e.el.style.visibility=off?'hidden':''; }
+    if(off) continue;
+    const r=e.sec===hero?rel.hero:Math.max(0,rel.work);
+    let ty=0,tx=0,rr=0,sc=1;
+    if(!reduce){
+      // hero pieces linger at different rates, then resolve so nothing is left behind once the hero has scrolled away
+      ty=e.sec===hero? -r*(1+Math.max(-1,r))*D*e.d*1.6 : -r*D*e.d;
+      if(e.n==='plants') tx=-r*D*lay.work.plants.dx;
+      if(e.n==='back'){rr=r*2.2; ty+=Math.sin(t*.55+e.ph)*3;}
+      if(e.n==='front'){rr=-r*1.6; ty+=Math.sin(t*.48+e.ph)*4;}
+      if(e.n==='third'||e.n==='fourth'||e.n==='fifth'){ty+=Math.sin(t*.5+e.ph)*4;}
+    }
+    if(e.sec===work){ const o=sceneOf(e); tx+=o.x; ty+=o.y; rr+=o.r; sc=o.s; }
+    e.tx=tx; e.ty=ty; e.rr=rr;
+    if(e.z!==null){
+      // orbit camera: every plane sits at its own depth and the whole stack turns around the middle of the hero,
+      // so the viewpoint moves around the layers (scaled back so the resting composition matches Figma)
+      const Zp=(e.z-.5)*2*ORBIT.depth+(e.dz||0), k=(ORBIT.persp-Zp)/ORBIT.persp, ay=-CAM.x*ORBIT.y*camAmp, ax=CAM.y*ORBIT.x*camAmp;
+      const ox=lay.W/2-e.x, oy=lay.H/2-e.y;
+      e.el.style.transformOrigin='0 0';
+      // light comes from the upper left: shadows fall down-right onto the planes behind
+      if(e.gl){ e.G=[tx,ty,ox,oy,ax,ay,Zp,k,e.kind==='sh'?26+14*e.z:0,e.kind==='sh'?36+18*e.z:0,e.r+rr,sc*(e.s3||1)]; e.ax=ax; e.ay=ay;
+        if(e.kind) e.op=(.07+.1*clamp(Math.hypot(CAM.x,CAM.y)*camAmp*1.4))*slabOn;
+        const r2=Math.PI/180; e.tx=tx+Zp*Math.sin(ay*r2)*k; e.ty=ty-Zp*Math.sin(ax*r2)*k; if(!e.glk) continue; }
+      const sh=e.kind==='sh'?`translate(${(26+14*e.z).toFixed(1)}px,${(36+18*e.z).toFixed(1)}px) `:'';
+      if(e.kind){ const mag=clamp(Math.hypot(CAM.x,CAM.y)*camAmp*1.4); e.el.style.opacity=((.07+.1*mag)*slabOn).toFixed(3); }
+      if(e.relief) for(const R of e.relief) R.draw(ax,ay,e.r);
+      if(e.edge) slabEdge(e,ax,ay);
+      e.el.style.transform=`translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) translate(${ox}px,${oy}px) rotateX(${ax.toFixed(3)}deg) rotateY(${ay.toFixed(3)}deg) translateZ(${Zp.toFixed(1)}px) scale(${k.toFixed(4)}) ${sh}translate(${-ox}px,${-oy}px) translate(${e.w/2}px,${e.h/2}px) rotate(${(e.r+rr).toFixed(3)}deg)${sc*(e.s3||1)!==1?` scale(${(sc*(e.s3||1)).toFixed(4)})`:''} translate(${-e.w/2}px,${-e.h/2}px)`;
+      // rough on-screen shift, so the photo notes still line up
+      const r2=Math.PI/180; e.tx=tx+Zp*Math.sin(ay*r2)*k; e.ty=ty-Zp*Math.sin(ax*r2)*k;
+    } else { if(e.gl){ e.G=null; e.G2=[tx,ty,e.r+rr,sc]; } if(!e.gl||e.glk)
+    e.el.style.transform=`translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) rotate(${(e.r+rr).toFixed(3)}deg)${sc!==1?` scale(${sc.toFixed(4)})`:''}`; }
+  }
+  // the nav sits in the hero's 3D stack at NAV_Z: it turns with the camera, then settles flat as the hero scrolls away
+  { const f=reduce?0:clamp(1-scrollY/vh);
+    if(f>0){ const Z=NAV_Z*(mode==='mob'?MOB_Z:1), ay=-CAM.x*ORBIT.y*camAmp*f, ax=CAM.y*ORBIT.x*camAmp*f;
+      nav.style.transformOrigin=`${(ox+lay.W/2*scale).toFixed(1)}px ${(oy+lay.H/2*scale).toFixed(1)}px`;
+      nav.style.transform=`perspective(${(ORBIT.persp*scale).toFixed(1)}px) rotateX(${ax.toFixed(3)}deg) rotateY(${ay.toFixed(3)}deg) translateZ(${(Z*scale).toFixed(2)}px) scale(${((ORBIT.persp-Z)/ORBIT.persp).toFixed(4)})`; }
+    else if(nav.style.transform) nav.style.transform=''; }
+  vineStep(dt,t); sakuraStep(dt,t); tomatoStep(dt,t); pawsStep(dt,t);
+  for(const S of STKS) if(!S.rvfc) S.draw();
+  if(lay.work.steps&&now-(vidGate.t||0)>250){ vidGate.t=now; GLON?glVidGate():vidGate(); }
+  // headlines print in as the work section arrives, scrubbed by scroll
+  const arrive=1-clamp(rel.work,0,1);
+  heads.forEach((e,i)=>{const sp=e.el.children, late=e.n==='head3'||e.n==='head4'||e.n==='head5', LF=e.n==='head5'?SF3:e.n==='head4'?SF2:SF;
+    [...sp].forEach((s,j)=>{const md=lay.work.steps&&e.n!=='head0'?MOB_I[e.n]-MS:null, p=md!==null?ease(clamp((1-md-.6-j*.07)/.26)):late?ease(clamp((LF-.62-j*.07)/.24)):reduce?1:ease(clamp((arrive-.42-i*.08-j*.06)/.32));
+      s.style.clipPath=`inset(-10% ${((1-p)*100).toFixed(1)}% -10% 0)`; s.style.transform=`translateX(${((1-p)*-14).toFixed(2)}px)`;});});
+  btns.forEach((e,i)=>{const md=lay.work.steps&&e.n!=='btn0'?MOB_I[e.n]-MS:null, p=md!==null?ease(clamp((1-md-.75)/.2)):e.n==='btn3'?ease(clamp((SF-.74)/.2)):e.n==='btn4'?ease(clamp((SF2-.74)/.2)):e.n==='btn5'?ease(clamp((SF3-.74)/.2)):reduce?1:ease(clamp((arrive-.6-i*.08)/.3)); e.el.style.opacity=p; e.el.style.visibility=p<.02?'hidden':''; e.el.style.translate=`0 ${((1-p)*12).toFixed(2)}px`;});
+  // orange ink drift with the mouse (subtle), never lockstep
+  const idleFor=now-P.last; let tx=P.x, ty=P.y;
+  if(idleFor>2600){const k=Math.min(1,(idleFor-2600)/2000); tx=P.x*(1-k)+Math.sin(t*.37)*.55*k; ty=P.y*(1-k)+Math.sin(t*.53+1)*.4*k;}
+  P.vx*=.9; P.vy*=.9;
+  if(!reduce) for(const it of inks){
+    it.px+=(tx-it.px)*it.lag; it.py+=(ty-it.py)*it.lag;
+    let x=(it.px*Math.cos(it.dir)-it.py*Math.sin(it.dir))*it.amp, y=(it.px*Math.sin(it.dir)+it.py*Math.cos(it.dir))*it.amp*.8, r=it.px*it.rot, s=1;
+    x+=P.vx*it.slip*60; y+=P.vy*it.slip*45;
+    if(P.src==='mouse'&&P.cx>-999){ const sr=secRect(it.e.sec);
+      const px=(P.cx-sr.left-ox)/scale, py=(P.cy-sr.top-oy)/scale, e=it.e;
+      const ddx=e.x+e.w/2+e.tx-px, ddy=e.y+e.h/2+e.ty-py, d=Math.hypot(ddx,ddy), R=Math.max(it.R,Math.min(e.w,e.h)*.6);
+      if(d<R){const f=(1-d/R)**2; x+=ddx/(d||1)*it.push*f; y+=ddy/(d||1)*it.push*f; r+=ddx/(d||1)*f*.6*Math.sign(it.rot); s+=f*.008;} }
+    x+=Math.sin(t*it.sp+it.ph)*it.idle; y+=Math.cos(t*it.sp*.8+it.ph2)*it.idle;
+    it.x+=(x-it.x)*.18; it.y+=(y-it.y)*.18; it.r+=(r-it.r)*.15; it.s+=(s-it.s)*.15;
+    it.mv.style.transform=`translate3d(${it.x.toFixed(2)}px,${it.y.toFixed(2)}px,0) rotate(${it.r.toFixed(3)}deg) scale(${it.s.toFixed(4)})`;
+    if(it.clones) for(const c of it.clones) c.style.transform=it.mv.style.transform;
+  }
+  // marquee: slow, eases down on hover
+  if(M.setW){ M.v+=((M.hover?.25:1)-M.v)*.05; if(!reduce) M.x-=M.v*(M.setW/40)*dt; if(M.x<=-M.setW) M.x+=M.setW; track.style.transform=`translate3d(${M.x.toFixed(2)}px,0,0) scale(${scale})`; }
+  // cursor + notes
+  if(P.inside&&finePointer){
+    const hit=booted?hitAt(P.cx,P.cy):null;
+    // over a phone the ring becomes the arrow circle; titles and buttons keep the normal cursor (user, 2026-12-18)
+    const cs=!!HIT_PHONE;
+    cur.classList.toggle('cs',cs);
+    if(cs&&now-LUM.t>90){ LUM.t=now; const l=lumUnder(HIT_PHONE); if(l!==null) LUM.dark=LUM.dark?l<.62:l<.5; }   // a little hysteresis so it doesn't flicker
+    cur.classList.toggle('dk',cs&&LUM.dark);
+    showTip(hit&&!cs?hit.note:null); cur.classList.toggle('photo',!!hit&&!cs&&!cur.classList.contains('link'));
+    C.rx+=(P.cx-C.rx)*(reduce?1:.2); C.ry+=(P.cy-C.ry)*(reduce?1:.2);
+    C.tx+=(P.cx-C.tx)*(reduce?1:.16); C.ty+=(P.cy-C.ty)*(reduce?1:.16);
+    dot.style.transform=`translate3d(${P.cx}px,${P.cy}px,0)`;
+    ring.style.transform=`translate3d(${C.rx.toFixed(1)}px,${C.ry.toFixed(1)}px,0)`;
+  } else if(touchTip){ if(now>touchTip.until){touchTip=null;showTip(null);} }
+  // keep the note on screen: flip to the other side of the cursor near the edges
+  const tb=tipBox(), m=lay.bw+10; let nx=C.tx+13, ny=C.ty+13;
+  const fx=nx+tb.w>innerWidth-m, fy=ny+tb.h>innerHeight-m;
+  if(fx) nx=C.tx-13-tb.w; if(fy) ny=C.ty-13-tb.h;
+  tip.classList.toggle('fx',fx); tip.classList.toggle('fy',fy);
+  tip.style.transform=`translate3d(${nx.toFixed(1)}px,${ny.toFixed(1)}px,0)`;
+  glRender();
+  raf=requestAnimationFrame(loop);
+}
+
+/* ---------- intro: the two-pass print run on the hero ---------- */
+let booted=false;
+function intro(){
+  document.body.classList.remove('pre'); booted=true;
+  if(reduce||!window.gsap){[...document.querySelectorAll('.in,.line span'),...els.filter(e=>e.gl).flatMap(e=>[...e.el.querySelectorAll('.in,.line span')])].forEach(e=>{e.style.opacity=1});slabOn=1;return;}
+  if(tl) tl.kill();
+  // pieces drawn by the canvas have left the page, so look inside them too
+  const QA=(cv,sec,s)=>[...cv.querySelectorAll(s),...els.filter(e=>e.gl&&e.sec===sec).flatMap(e=>[...e.el.querySelectorAll(s)])];
+  const q=s=>QA(cvH,hero,s), m=mode==='mob'?.4:1;
+  gsap.set([...q('.in'),...q('.line span')],{clearProps:'all'});
+  slabOn=0; gsap.to({},{duration:1.2,delay:2.6,onUpdate(){slabOn=this.progress()}});
+  tl=gsap.timeline({defaults:{ease:'power3.out'}});
+  tl.from([...q('.in[data-k=glyph]'),...q('.in[data-k=purple]')],{scale:1.05,opacity:0,duration:.22,ease:'power4.out'},.15)
+    .from(q('.in[data-k=orange]'),{x:()=>rand(50,90)*m*pick([-1,1]),y:()=>rand(-60,-30)*m,rotation:()=>rand(-6,6),opacity:0,duration:1.5,ease:'elastic.out(1,.55)',stagger:.18},.55);
+  [0,1,2].forEach(i=>tl.from(q(`.line[data-n="line${i}"] span`),{clipPath:'inset(0 100% 0 0)',x:-12,opacity:0,duration:.6,ease:'power4.out',stagger:.14},.75+i*.6));
+  // the work section's ink is already printed
+  gsap.set(QA(cvW,work,'.in'),{opacity:1});
+}
+
+let rz, lastW=innerWidth;
+addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
+  if(touchUI){ if(innerWidth===VW) return; VW=innerWidth; VH=innerHeight; }
+  const want=(innerWidth<700||innerWidth/innerHeight<.8)?'mob':'desk';
+  if(want!==mode){build(); document.body.classList.remove('pre'); [...document.querySelectorAll('.in,.line span'),...els.filter(e=>e.gl).flatMap(e=>[...e.el.querySelectorAll('.in,.line span')])].forEach(e=>{e.style.opacity=1});} else fit();},120)});
+
+/* ================= one-canvas renderer (2026-12-19) =================
+   Every picture in the hero and the case studies (paper, photos, letters + their slabs, taglines, soft shadows, phones,
+   vine / sakura / tomatoes / paws, the logo marquee) is drawn into ONE WebGL canvas. The layout and motion code above is
+   unchanged: it still works out every piece's transform each frame, and this turns it into the same 3D matrix CSS would use.
+   Titles, buttons, nav, notes, cursor and the entry screen stay HTML on top. ?gl=0 falls back to the old HTML layers. */
+let GLX=null;
+// the tuner (if this page is inside it) exposes its values as T; the plain site has none
+const GT=()=>typeof T!=='undefined'?T:null;
+const GL_DPR=()=>Math.min(devicePixelRatio||1, 2);
+function glInit(){
+  try{ if(new URLSearchParams(location.search).get('gl')==='0') return false; }catch(_){}
+  const cv=document.createElement('canvas'); cv.id='gl'; cv.setAttribute('aria-hidden','true');
+  const opt={alpha:false,antialias:true,stencil:true,depth:true,premultipliedAlpha:true,powerPreference:'high-performance'};
+  let gl=null, v2=false;
+  try{ gl=cv.getContext('webgl2',opt); v2=!!gl; if(!gl) gl=cv.getContext('webgl',opt); }catch(_){ gl=null; }
+  if(!gl) return false;
+  const VS=`attribute vec3 aP; attribute vec2 aT; attribute float aA; attribute float aS;
+    uniform mat4 uM; uniform float uZ; varying vec2 vT; varying float vA; varying float vS;
+    void main(){ vT=aT; vA=aA; vS=aS; vec4 p=uM*vec4(aP,1.); p.z=uZ>0.?(.5-aP.z*uZ)*p.w:0.; gl_Position=p; }`;
+  const FS=`precision mediump float; uniform sampler2D uT; uniform int uMode; uniform vec4 uC; uniform float uO; uniform vec4 uClip; uniform float uDisc; uniform mat3 uCM;
+    varying vec2 vT; varying float vA; varying float vS;
+    void main(){
+      if(vT.x<uClip.x||vT.x>uClip.z||vT.y<uClip.y||vT.y>uClip.w) discard;
+      vec4 c;
+      if(uMode==1){ vec3 col=texture2D(uT,vec2(vT.x,vT.y*.5)).rgb; float a=texture2D(uT,vec2(vT.x,vT.y*.5+.5)).r; a=clamp((a-.02)/.96,0.,1.); c=vec4(col*a,a); }
+      else if(uMode==3){ vec3 t=texture2D(uT,fract(vT)).rgb; c=vec4(uC.rgb*mix(vec3(1.),t,uC.a),1.); }
+      else if(uMode==4){ c=vec4(uC.rgb*uC.a,uC.a); }
+      else c=texture2D(uT,vT);
+      if(uMode==2) c=vec4(uC.rgb*c.a,c.a);
+      c.rgb=clamp(uCM*c.rgb,0.,1.); c.rgb=min(c.rgb*vS,vec3(c.a));
+      c*=uO*vA;
+      if(uDisc>0.&&c.a<.02) discard;
+      gl_FragColor=c; }`;
+  const sh=(t,s)=>{const o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o;};
+  let pr;
+  try{ pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));
+    gl.bindAttribLocation(pr,0,'aP'); gl.bindAttribLocation(pr,1,'aT'); gl.bindAttribLocation(pr,2,'aA'); gl.bindAttribLocation(pr,3,'aS');
+    gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw gl.getProgramInfoLog(pr); }
+  catch(err){ console.warn('gl off',err); return false; }
+  gl.useProgram(pr);
+  const U={}; ['uM','uZ','uT','uMode','uC','uO','uClip','uDisc','uCM'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+  gl.uniform1i(U.uT,0); gl.uniformMatrix3fv(U.uCM,false,new Float32Array([1,0,0,0,1,0,0,0,1]));
+  const quad=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,quad);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,0,0,0,1,1, 1,0,0,1,0,1,1, 0,1,0,0,1,1,1, 1,1,0,1,1,1,1]),gl.STATIC_DRAW);
+  const dyn=gl.createBuffer();
+  document.body.prepend(cv); document.documentElement.classList.add('gl');
+  GLX={gl,v2,cv,U,quad,dyn,arr:new Float32Array(7*6*512),tex:new Map(),blend:null,stRef:0,fbo:null,
+    W:0,H:0,cw:0,ch:0,dpr:1,cur:{buf:null},vids:{},items:[],white:null};
+  // a 1x1 white texture for solid fills
+  const w=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,w); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255])); GLX.white={t:w,w:1,h:1};
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault(); GLX.lost=true;});
+  cv.addEventListener('webglcontextrestored',()=>{ location.reload(); });
+  return true;
+}
+const GLON=glInit();
+
+function glBind(buf){ const {gl}=GLX; if(GLX.cur.buf===buf) return; GLX.cur.buf=buf; gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  const S=28; gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,S,0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,2,gl.FLOAT,false,S,12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,1,gl.FLOAT,false,S,20);
+  gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3,1,gl.FLOAT,false,S,24); }
+function glBlend(k){ const {gl}=GLX; if(GLX.blend===k) return; GLX.blend=k;
+  if(k==='mul') gl.blendFunc(gl.DST_COLOR,gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); }
+const isPow2=n=>(n&(n-1))===0;
+const ID3=new Float32Array([1,0,0,0,1,0,0,0,1]);
+// CSS hue-rotate(h) then saturate(s), as one matrix (column-major for GL)
+function cssColorMatrix(h,sat){ const c=Math.cos(h*Math.PI/180), n=Math.sin(h*Math.PI/180);
+  const H=[.213+c*.787-n*.213,.715-c*.715-n*.715,.072-c*.072+n*.928, .213-c*.213+n*.143,.715+c*.285+n*.14,.072-c*.072-n*.283, .213-c*.213-n*.787,.715-c*.715+n*.715,.072+c*.928+n*.072];
+  const s=sat, S=[.213+.787*s,.715-.715*s,.072-.072*s, .213-.213*s,.715+.285*s,.072-.072*s, .213-.213*s,.715-.715*s,.072+.928*s];
+  const M=[]; for(let i=0;i<3;i++) for(let j=0;j<3;j++){ let v=0; for(let k=0;k<3;k++) v+=S[i*3+k]*H[k*3+j]; M[i*3+j]=v; }
+  return new Float32Array([M[0],M[3],M[6],M[1],M[4],M[7],M[2],M[5],M[8]]); }
+let GLCM=ID3;
+function glCM(m){ if(GLCM===m) return; GLCM=m; GLX.gl.uniformMatrix3fv(GLX.U.uCM,false,m); }
+// tuner show/hide toggles: the same CSS selectors, matched against the pieces the canvas draws
+let GLHIDE={key:'',sel:''};
+function glHidden(node){ const key=window.SHOW_KEY; if(!key&&!node._hk) return false;
+  if(node._hk!==key){ node._hk=key; try{ node._hid=!!key&&node.matches(key); }catch(_){ node._hid=false; } } return !!node._hid; }
+function glShow(k){ const t=GT(); return !t||t['show_'+k]!==false; }
+function glTexFrom(src,w,h,mip=true){ const {gl,v2}=GLX; const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src); }catch(err){ gl.deleteTexture(t); return null; }
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  const canMip=mip&&(v2||(isPow2(w)&&isPow2(h)));
+  if(canMip){ gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); }
+  else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  return {t,w,h}; }
+// images become textures the first time they're drawn (once loaded)
+function imgTex(im){ if(!im) return null; const key=im.currentSrc||im.src; let T=GLX.tex.get(key); if(T) return T;
+  if(!im.complete||!im.naturalWidth) return null;
+  T=glTexFrom(im,im.naturalWidth,im.naturalHeight); if(T) GLX.tex.set(key,T); return T; }
+function canvasTex(c,mip=true){ if(c._T) return c._T; c._T=glTexFrom(c,c.width,c.height,mip); return c._T; }
+
+/* the vine / sakura / tomato / paw code draws through this stand-in for a 2D canvas: it records each sprite instead of painting */
+class FakeCtx{
+  constructor(c){ this.canvas=c; this.q=[]; this.st=[]; this._m=[1,0,0,1,0,0]; this.globalAlpha=1; }
+  setTransform(a,b,c,d,e,f){ this._m=[a,b,c,d,e,f]; }
+  save(){ this.st.push([this._m.slice(),this.globalAlpha]); }
+  restore(){ const s=this.st.pop(); if(s){ this._m=s[0]; this.globalAlpha=s[1]; } }
+  translate(x,y){ const m=this._m; m[4]+=m[0]*x+m[2]*y; m[5]+=m[1]*x+m[3]*y; }
+  rotate(r){ const m=this._m, c=Math.cos(r), s=Math.sin(r), a=m[0], b=m[1], cc=m[2], d=m[3]; m[0]=a*c+cc*s; m[1]=b*c+d*s; m[2]=-a*s+cc*c; m[3]=-b*s+d*c; }
+  scale(x,y){ const m=this._m; m[0]*=x; m[1]*=x; m[2]*=y; m[3]*=y; }
+  clearRect(){ this.q.length=0; }
+  drawImage(im,...a){ let sx=0,sy=0,sw=im.naturalWidth||im.width,sh=im.naturalHeight||im.height,dx,dy,dw,dh;
+    if(a.length===2){ [dx,dy]=a; dw=sw; dh=sh; } else if(a.length===4){ [dx,dy,dw,dh]=a; } else { [sx,sy,sw,sh,dx,dy,dw,dh]=a; }
+    if(this.globalAlpha<=.002) return;
+    this.q.push({im,sx,sy,sw,sh,dx,dy,dw,dh,m:this._m.slice(),al:this.globalAlpha}); }
+}
+const cx2d=c=>GLON?(c._fx||(c._fx=new FakeCtx(c))):c.getContext('2d');
+
+/* ---------- textures made on the fly: letters with grain, tagline text, soft shadows ---------- */
+let GRAIN=null;
+// white speckles like the SVG grain filter: fractal noise, keep one narrow band of it (about 1 in 12 pixels, in small clusters)
+function grainTile(){
+  if(GRAIN) return GRAIN; const N=192, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'), im=x.createImageData(N,N);
+  const H=(i,j,s)=>{ const v=Math.sin((i*127.1+j*311.7+s*74.7))*43758.5453; return v-Math.floor(v); };
+  const noise=(px,py,f,s)=>{ const P=Math.round(N*f), X=px*f, Y=py*f, i=Math.floor(X), j=Math.floor(Y), u=X-i, v=Y-j, w=a=>((a%P)+P)%P;
+    const a=H(w(i),w(j),s), b=H(w(i+1),w(j),s), cc=H(w(i),w(j+1),s), d=H(w(i+1),w(j+1),s), su=u*u*(3-2*u), sv=v*v*(3-2*v);
+    return a+(b-a)*su+(cc-a)*sv+(a-b-cc+d)*su*sv; };
+  // sparse single specks, like the SVG grain filter shows at this size
+  for(let py=0;py<N;py++) for(let px=0;px<N;px++){ const n=H(px,py,7), o=(py*N+px)*4; im.data[o]=im.data[o+1]=im.data[o+2]=255; im.data[o+3]=n<.045?255:0; }
+  x.putImageData(im,0,0); GRAIN=c; return c;
+}
+function rasterGlyph(svg,w,h,res,col='#723B7D',grain=true){
+  const vb=svg.viewBox.baseVal, d=svg.querySelector('path').getAttribute('d');
+  const c=document.createElement('canvas'); c.width=Math.max(2,Math.ceil(w*res)); c.height=Math.max(2,Math.ceil(h*res)); const x=c.getContext('2d');
+  const kx=c.width/vb.width, ky=c.height/vb.height;
+  x.setTransform(kx,0,0,ky,-vb.x*kx,-vb.y*ky); x.fillStyle=col; x.fill(new Path2D(d)); if(!grain) return c;
+  x.setTransform(res,0,0,res,0,0); x.globalCompositeOperation='source-atop'; x.globalAlpha=.42;
+  x.fillStyle=x.createPattern(grainTile(),'repeat'); x.fillRect(0,0,w,h);
+  return c;
+}
+function rasterText(sp,font,res,col='#F9571C'){
+  const pad=4, c=document.createElement('canvas'), F=`800 ${font}px Montserrat, system-ui, sans-serif`;
+  const mx=c.getContext('2d'); mx.font=F; if('letterSpacing' in mx) mx.letterSpacing=(-.02*font)+'px';
+  sp.tw=Math.max(sp.w,Math.ceil(mx.measureText(sp.text).width)+2);
+  c.width=Math.ceil((sp.tw+2*pad)*res); c.height=Math.ceil((sp.h+2*pad)*res); const x=c.getContext('2d');
+  x.setTransform(res,0,0,res,pad*res,pad*res); x.font=F;
+  if('letterSpacing' in x) x.letterSpacing=(-.02*font)+'px';
+  x.fillStyle=col; x.textBaseline='middle'; x.fillText(sp.text,0,sp.h/2);
+  return {c,pad};
+}
+// case study headline: each line printed like the CSS (800 weight, -.02em), right aligned lines keep their right edge
+function rasterHead(e){
+  const cs=getComputedStyle(e.el), font=parseFloat(cs.fontSize)||24, col=cs.color, right=cs.textAlign==='right';
+  const mc=document.createElement('canvas').getContext('2d'); mc.font=`800 ${font}px Montserrat, system-ui, sans-serif`; if('letterSpacing' in mc) mc.letterSpacing=(-.02*font)+'px';
+  return [...e.el.children].map(sp=>{ const text=sp.textContent, mw=Math.ceil(mc.measureText(text).width)+2, s={s:sp,x:sp.offsetLeft,y:sp.offsetTop,w:mw,h:sp.offsetHeight,text};
+    const r=rasterText(s,font,e.res,col); const dx=right?sp.offsetWidth-s.tw+1:0; return {...s,x:s.x+dx,tw:s.tw,T:canvasTex(r.c),pad:r.pad}; });
+}
+// View button: border box, label and arrow; hv = the purple wipe (0..1), dir = which side it grows from
+const mixC=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+function rasterBtn(e){
+  const el=e.el, w=el.offsetWidth, h=el.offsetHeight, res=e.res, pad=2, sm=el.classList.contains('sm');
+  const c=e.bc||(e.bc=document.createElement('canvas')); c.width=Math.ceil((w+2*pad)*res); c.height=Math.ceil((h+2*pad)*res);
+  const x=c.getContext('2d'); x.setTransform(res,0,0,res,pad*res,pad*res); x.clearRect(-pad,-pad,w+2*pad,h+2*pad);
+  const cs=getComputedStyle(el), pv=cs.getPropertyValue('--p').trim(), P=/^#[0-9a-f]{6}$/i.test(pv)?[1,3,5].map(i=>parseInt(pv.slice(i,i+2),16)):[114,59,125], G=[200,200,200], W=[255,255,255], k=e.hvE||0, rad=Math.min(h/2,parseFloat(cs.borderTopLeftRadius)||0);
+  const box=(i)=>{ x.beginPath(); if(x.roundRect) x.roundRect(i,i,w-2*i,h-2*i,Math.max(0,rad-i)); else x.rect(i,i,w-2*i,h-2*i); };
+  x.fillStyle='rgba(252,249,243,0)';
+  if(k>0){ x.save(); box(0); x.clip(); x.fillStyle=`rgb(${P})`; const ww=w*k; x.fillRect(e.dir>0?0:w-ww,0,ww,h); x.restore(); }
+  const bc=mixC(G,P,k); x.strokeStyle=`rgb(${bc})`; x.lineWidth=1; box(.5); x.stroke();
+  const fs=parseFloat(getComputedStyle(el).fontSize)||14; x.font=`500 ${fs}px Montserrat, system-ui, sans-serif`; x.textBaseline='middle';
+  const tc=mixC(P,W,k); x.fillStyle=`rgb(${tc})`;
+  const px=sm?8:20, gap=sm?4:8, tw=x.measureText('View').width; x.fillText('View',px,h/2); x.fillText('\u2192',px+tw+gap+4*k,h/2);
+  return {c,pad,w,h};
+}
+// CSS blur(34px) = a gaussian with a 34px standard deviation: three box blurs on a 1/8 size alpha copy
+function blurAlpha(draw,w,h,sigma=34){
+  const q=1/8, pad=Math.ceil(3*sigma)+8, W=Math.ceil((w+2*pad)*q), H=Math.ceil((h+2*pad)*q);
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d',{willReadFrequently:true});
+  x.setTransform(q,0,0,q,pad*q,pad*q); draw(x); x.setTransform(1,0,0,1,0,0);
+  const im=x.getImageData(0,0,W,H), d=im.data; let a=new Float32Array(W*H); for(let i=0;i<a.length;i++) a[i]=d[i*4+3];
+  const r=Math.max(1,Math.round(Math.sqrt((sigma*q)**2+.25)-.5)), box=(src,horiz)=>{ const out=new Float32Array(src.length), n=2*r+1;
+    if(horiz) for(let y=0;y<H;y++){ let s=0; for(let k=-r;k<=r;k++) s+=src[y*W+Math.min(W-1,Math.max(0,k))];
+      for(let x0=0;x0<W;x0++){ out[y*W+x0]=s/n; const a0=Math.max(0,x0-r), a1=Math.min(W-1,x0+r+1); s+=src[y*W+a1]-src[y*W+a0]; } }
+    else for(let x0=0;x0<W;x0++){ let s=0; for(let k=-r;k<=r;k++) s+=src[Math.min(H-1,Math.max(0,k))*W+x0];
+      for(let y=0;y<H;y++){ out[y*W+x0]=s/n; const a0=Math.max(0,y-r), a1=Math.min(H-1,y+r+1); s+=src[a1*W+x0]-src[a0*W+x0]; } }
+    return out; };
+  for(let p=0;p<3;p++){ a=box(a,true); a=box(a,false); }
+  for(let i=0;i<a.length;i++){ d[i*4]=d[i*4+1]=d[i*4+2]=0; d[i*4+3]=a[i]; }
+  x.putImageData(im,0,0); return {c,pad};
+}
+
+/* ---------- adopt the HTML pieces: each becomes a GL item and leaves the page ---------- */
+const PHONE_SRC={front:'front',back:'back',third:'third',fourth:'back',fifth:'front'};
+function glAdopt(){
+  if(!GLON) return;
+  for(const T of GLX.tex.values()) GLX.gl.deleteTexture(T.t); GLX.tex.clear();
+  const dpr=GL_DPR(), res=Math.min(3,Math.max(1,scale*dpr*1.15));
+  for(const e of els){
+    const el=e.el, isH=e.sec===hero; let k=null;
+    if(el.classList.contains('phone')) k='phone';
+    else if(isH){ if(e.kind==='sh') k='sh'; else if(el.classList.contains('glyph')) k='glyph'; else if(el.classList.contains('line')) k='line'; else if(el.classList.contains('gfx')) k='gfx'; }
+    else if(/^(plants|sakura|tomato|paws)$/.test(e.n)) k='sprite';
+    else if(el.classList.contains('head')) k='head';
+    else if(el.classList.contains('btn')) k='btn';
+    if(!k) continue;
+    e.gl=k;
+    e.L=[...el.querySelectorAll(':scope>.in,:scope>.cin')].map(inn=>{ const mv=inn.firstElementChild;
+      return {inn,mv,ink:inks.find(i=>i.mv===mv)||null,img:inn.querySelector('img:not(.vf):not(.still)'),vf:inn.querySelector('img.vf'),cv:inn.querySelector('canvas'),k:inn.dataset.k}; });
+    if(k==='glyph'){ const svg=el.querySelector('.in svg'); if(svg){ e.svg=svg; e.res=res; e.gc=rasterGlyph(svg,e.w,e.h,res); e.gk='#723B7D1'; } }
+    if(k==='line'){ const font=parseFloat(el.style.fontSize)||18;
+      e.spans=[...el.querySelectorAll('span')].map(s=>({s,x:s.offsetLeft,y:s.offsetTop,w:s.offsetWidth,h:s.offsetHeight,text:s.textContent}));
+      e.font=font; e.res=res; e.txt=null; e.fontOk=!!GLX.fontsOk; }
+    if(k==='phone'){ e.still=el.querySelector('img.still'); e.src=PHONE_SRC[e.n]; }
+    if(k==='gfx'){ const d=new Image(); d.src=`img/${e.n}-depth.png`; e.depth=d; e.mesh=null; }
+    if(k==='head'||k==='btn'){ e.glk=true; el.classList.add('glk'); e.res=res; e.txt=null; e.bt=null; e.fontOk=!!GLX.fontsOk; e.hvt=e.hvt||0; continue; }
+    el.remove();
+  }
+  // the old flat paper and HTML marquee look are replaced by the canvas
+  glVideos();
+}
+// relief: the photo as a curved surface (same hand-made depth maps); built once the depth map has loaded
+function glMesh(e){
+  const t=GT(), mk=t?t.relief+'_'+t.reliefShade:'';
+  if(e.mesh&&e.mesh.k!==mk){ GLX.gl.deleteBuffer(e.mesh.buf); e.mesh=null; }
+  if(e.mesh!==null||!e.depth.complete||!e.depth.naturalWidth) return e.mesh;
+  const bw=e.w, bh=e.h, GX=96, GY=Math.max(16,Math.round(GX*bh/bw));
+  const c2=document.createElement('canvas'); c2.width=GX+1; c2.height=GY+1; const x2=c2.getContext('2d',{willReadFrequently:true});
+  x2.drawImage(e.depth,0,0,GX+1,GY+1); const dd=x2.getImageData(0,0,GX+1,GY+1).data;
+  const Hf=(i,j)=>dd[(Math.min(GY,Math.max(0,j))*(GX+1)+Math.min(GX,Math.max(0,i)))*4]/255;
+  const relief=(t?t.relief:RELIEF_AMT)*Math.min(bw,bh), shd=t?t.reliefShade:.022, v=[];
+  const V=(i,j)=>{ const h=Hf(i,j), hx=(Hf(i+1,j)-Hf(i-1,j))*GX/2, hy=(Hf(i,j+1)-Hf(i,j-1))*GY/2; return [i/GX,j/GY,h*relief,i/GX,j/GY,1,clamp(1+shd*(hx+hy*1.1),1-.16*shd/.022,1+.1*shd/.022)]; };
+  for(let j=0;j<GY;j++) for(let i=0;i<GX;i++){ const a=V(i,j), b=V(i+1,j), c=V(i,j+1), d=V(i+1,j+1); v.push(...a,...b,...c,...b,...d,...c); }
+  const {gl}=GLX, buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW); GLX.cur.buf=null;
+  e.mesh={buf,n:v.length/7,relief:Math.max(1,relief),k:mk}; return e.mesh;
+}
+
+/* ---------- phone screens: one stacked-alpha video per screen recording, shared by the phones that use it ---------- */
+function glVideos(){
+  if(Object.keys(GLX.vids).length) return;
+  let box=document.getElementById('glvids'); if(!box){ box=document.createElement('div'); box.id='glvids'; document.body.appendChild(box); }
+  for(const s of ['front','back','third']){
+    const v=document.createElement('video'); v.muted=true; v.loop=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted','');
+    v.preload='auto'; v.src=`media/${s}-stack.mp4`; box.appendChild(v);
+    const S=GLX.vids[s]={v,T:null,lt:-1,fresh:false,ok:true};
+    v.addEventListener('error',()=>{S.ok=false;});
+    if(v.requestVideoFrameCallback){ const f=()=>{ S.fresh=true; v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); S.rvfc=true; }
+  }
+  const io2=new IntersectionObserver(es=>{ VIS_ON=es[0].isIntersecting; glVidGate(); },{threshold:0}); io2.observe(work);
+  const kick=()=>glVidGate(true); addEventListener('touchend',kick,{passive:true}); addEventListener('click',kick);
+}
+// which recordings should be decoding right now: on phones only the ones on (or peeking onto) the screen
+function glVidGate(force){
+  if(!GLON||reduce) return;
+  for(const s in GLX.vids){ const S=GLX.vids[s]; if(!S.ok) continue;
+    const t=GT(); let near=(!t||t.videos!==false)&&VIS_ON&&(!lay.work.steps||Object.keys(PHONE_SRC).some(n=>PHONE_SRC[n]===s&&MOB_I[n]-MS>-1.02&&MOB_I[n]-MS<2.02));
+    if(near&&(S.v.paused||force)) S.v.play().catch(()=>{}); else if(!near&&!S.v.paused) S.v.pause(); }
+}
+function glVidTex(s){
+  const S=GLX.vids[s]; if(!S||!S.ok) return null; { const t=GT(); if(t&&t.videos===false) return null; } const v=S.v; if(v.readyState<2||!v.videoWidth) return S.T&&S.T.ready?S.T:null;
+  const {gl}=GLX;
+  if(!S.T){ const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    S.T={t,w:v.videoWidth,h:v.videoHeight,ready:false}; S.fresh=true; }
+  const fresh=S.rvfc?S.fresh:v.currentTime!==S.lt;
+  if(fresh){ S.fresh=false; S.lt=v.currentTime; gl.bindTexture(gl.TEXTURE_2D,S.T.t);
+    try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v); S.T.ready=true; }catch(_){ } }
+  return S.T.ready?S.T:null;
+}
+
+/* ---------- matrices: exactly what the CSS used to do ---------- */
+const DM=a=>new DOMMatrix(a);
+function elMatrix(e){
+  const m=new DOMMatrix(), G=e.G;
+  if(G){ const [tx,ty,ox2,oy2,ax,ay,Zp,k,shx,shy,rot,sc]=G;
+    m.translateSelf(tx+ox2,ty+oy2).rotateAxisAngleSelf(1,0,0,ax).rotateAxisAngleSelf(0,1,0,ay).translateSelf(0,0,Zp).scaleSelf(k,k,1);
+    if(shx||shy) m.translateSelf(shx,shy);
+    m.translateSelf(-ox2+e.w/2,-oy2+e.h/2).rotateAxisAngleSelf(0,0,1,rot); if(sc!==1) m.scaleSelf(sc,sc,1); m.translateSelf(-e.w/2,-e.h/2); }
+  else if(e.G2){ const [tx,ty,rot,sc]=e.G2; m.translateSelf(tx+e.w/2,ty+e.h/2).rotateAxisAngleSelf(0,0,1,rot); if(sc!==1) m.scaleSelf(sc,sc,1); m.translateSelf(-e.w/2,-e.h/2); }
+  return m;
+}
+// the gsap intro (on .in) and the ink drift (on .mv) both turn about the middle of the piece
+function innerMatrix(L,e){
+  const m=new DOMMatrix(), cx=e.w/2, cy=e.h/2; let any=false;
+  const g=L.inn._gsap;
+  if(g&&window.gsap){ const gp=gsap.getProperty, x=+gp(L.inn,'x')||0, y=+gp(L.inn,'y')||0, r=+gp(L.inn,'rotation')||0, sx=+gp(L.inn,'scaleX'), sy=+gp(L.inn,'scaleY');
+    const SX=isNaN(sx)?1:sx, SY=isNaN(sy)?1:sy;
+    if(x||y||r||SX!==1||SY!==1){ m.translateSelf(cx+x,cy+y).rotateAxisAngleSelf(0,0,1,r).scaleSelf(SX,SY,1).translateSelf(-cx,-cy); any=true; } }
+  const it=L.ink; if(it&&!reduce){ m.translateSelf(cx+it.x,cy+it.y).rotateAxisAngleSelf(0,0,1,it.r).scaleSelf(it.s,it.s,1).translateSelf(-cx,-cy); any=true; }
+  return any?m:null;
+}
+const layerOp=L=>{ if(L.inn.style.display==='none'||glHidden(L.inn)) return 0; const o=L.inn.style.opacity; let v=o===''?1:+o;
+  const t=GT(); if(t){ if(L.k==='orange') v*=t.oOp??1; if(L.k==='purple') v*=t.pOp??1; } return v; };
+const layerCM=L=>{ const t=GT(); if(!t) return ID3; const h=L.k==='orange'?t.oHue:L.k==='purple'?t.pHue:0, s=L.k==='orange'?t.oSat:L.k==='purple'?t.pSat:1;
+  if(!h&&(s===1||s===undefined)) return ID3; const key=h+'_'+s; if(L._cmk!==key){ L._cmk=key; L._cm=cssColorMatrix(h||0,s??1); } return L._cm; };
+
+/* ---------- drawing ---------- */
+function glSet(m,T,mode=0,op=1,blend='mul',color=null,clip=null,z=0,disc=0){
+  const {gl,U}=GLX;
+  gl.uniformMatrix4fv(U.uM,false,m.toFloat32Array()); gl.uniform1f(U.uZ,z);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,(T||GLX.white).t);
+  gl.uniform1i(U.uMode,mode); gl.uniform1f(U.uO,op); gl.uniform1f(U.uDisc,disc);
+  if(color) gl.uniform4f(U.uC,color[0],color[1],color[2],color[3]);
+  if(clip) gl.uniform4f(U.uClip,clip[0],clip[1],clip[2],clip[3]); else gl.uniform4f(U.uClip,-1,-1,2,2);
+  glBlend(blend);
+}
+// a textured rectangle (x,y,w,h in the piece's own px)
+function glRect(base,x,y,w,h,T,mode=0,op=1,blend='mul',color=null,clip=null,disc=0){
+  if(op<=.002) return; const m=DM(base).translateSelf(x,y).scaleSelf(w,h,1);
+  glSet(m,T,mode,op,blend,color,clip,0,disc); glBind(GLX.quad); GLX.gl.drawArrays(GLX.gl.TRIANGLE_STRIP,0,4);
+}
+function glSprites(base,fx,boxX,boxW,boxH,op){
+  const {gl}=GLX, c=fx.canvas; if(!c.width||!c.height||!fx.q.length) return;
+  const kx=boxW/c.width, ky=boxH/c.height, A=GLX.arr; let n=0, cur=null;
+  const flush=()=>{ if(!n) return; glSet(base,cur,0,op,'norm'); gl.bindBuffer(gl.ARRAY_BUFFER,GLX.dyn); GLX.cur.buf=null; gl.bufferData(gl.ARRAY_BUFFER,A.subarray(0,n*7),gl.DYNAMIC_DRAW); glBind(GLX.dyn); GLX.cur.buf=GLX.dyn; gl.drawArrays(gl.TRIANGLES,0,n); n=0; };
+  for(const q of fx.q){ const T=imgTex(q.im); if(!T) continue; if(T!==cur){ flush(); cur=T; } if(n+6>A.length/7) flush();
+    const [a,b,cc,d,e2,f]=q.m, P=(x,y)=>[boxX+(a*x+cc*y+e2)*kx,(b*x+d*y+f)*ky];
+    const u0=q.sx/T.w, v0=q.sy/T.h, u1=(q.sx+q.sw)/T.w, v1=(q.sy+q.sh)/T.h;
+    const p0=P(q.dx,q.dy), p1=P(q.dx+q.dw,q.dy), p2=P(q.dx,q.dy+q.dh), p3=P(q.dx+q.dw,q.dy+q.dh);
+    for(const [p,u,v] of [[p0,u0,v0],[p1,u1,v0],[p2,u0,v1],[p1,u1,v0],[p3,u1,v1],[p2,u0,v1]]){ const o=n*7; A[o]=p[0]; A[o+1]=p[1]; A[o+2]=0; A[o+3]=u; A[o+4]=v; A[o+5]=q.al; A[o+6]=1; n++; } }
+  flush();
+}
+// screen-space box of a piece (for scissoring the offscreen passes); null = unknown/behind the camera
+function glScreenBox(m,x0,y0,x1,y1){
+  let a=1e9,b=1e9,c=-1e9,d=-1e9;
+  for(const [x,y] of [[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){ const p=m.transformPoint(new DOMPoint(x,y,0,1)); if(p.w<=0) return null;
+    const X=(p.x/p.w*.5+.5)*GLX.W, Y=(p.y/p.w*.5+.5)*GLX.H; a=Math.min(a,X); b=Math.min(b,Y); c=Math.max(c,X); d=Math.max(d,Y); }
+  return [Math.max(0,Math.floor(a)-2),Math.max(0,Math.floor(b)-2),Math.min(GLX.W,Math.ceil(c)+2),Math.min(GLX.H,Math.ceil(d)+2)];
+}
+function glFbo(){ const {gl}=GLX; let F=GLX.fbo;
+  if(F&&F.w===GLX.W&&F.h===GLX.H) return F;
+  if(F){ gl.deleteFramebuffer(F.f); gl.deleteTexture(F.t); }
+  const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,GLX.W,GLX.H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  const f=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,f); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); GLX.fbo={f,t,w:GLX.W,h:GLX.H}; return GLX.fbo; }
+const FULL=DM([2,0,0,0, 0,2,0,0, 0,0,0,0, -1,-1,0,1]);
+// one ink of a plant strip: sprites overlap like on the 2D canvas (normal), then the whole layer prints (multiply)
+function glInkLayer(m,fx,boxX,boxW,boxH,op,clipBox){
+  const {gl}=GLX; const sb=glScreenBox(m,boxX,0,boxX+boxW,boxH); if(sb&&(sb[2]<=sb[0]||sb[3]<=sb[1])) return;
+  const F=glFbo(); const R=sb?[Math.max(sb[0],clipBox[0]),Math.max(sb[1],clipBox[1]),Math.min(sb[2],clipBox[2]),Math.min(sb[3],clipBox[3])]:clipBox;
+  if(R[2]<=R[0]||R[3]<=R[1]) return;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,F.f); gl.scissor(R[0],R[1],R[2]-R[0],R[3]-R[1]); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+  glSprites(m,fx,boxX,boxW,boxH,1);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  glSet(FULL,{t:F.t},0,op,'mul'); glBind(GLX.quad); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.scissor(clipBox[0],clipBox[1],clipBox[2]-clipBox[0],clipBox[3]-clipBox[1]);
+}
+
+function glDrawItem(e,base,clipBox){
+  const {gl}=GLX; if(e.el.style.display==='none'||glHidden(e.el)) return;
+  const pre=document.body.classList.contains('pre');
+  const B=DM(base).multiplySelf(DM([1,0,0,0,0,1,0,0,0,0,1,0,e.x,e.y,0,1])).multiplySelf(elMatrix(e));
+  const inner=L=>{ const m=innerMatrix(L,e); return m?DM(B).multiplySelf(m):B; };
+  switch(e.gl){
+    case 'gfx': for(const L of e.L){ if(!L.img) continue; const op=pre?0:layerOp(L); if(op<=.002) continue; const T=imgTex(L.img); if(!T) continue; const M=inner(L), tt=GT(), mesh=(!tt||tt.reliefOn!==false)?glMesh(e):null; glCM(layerCM(L));
+        if(mesh){ gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
+          glSet(DM(M).scaleSelf(e.w,e.h,1),T,0,op,'mul',null,null,.45/mesh.relief); glBind(mesh.buf); gl.drawArrays(gl.TRIANGLES,0,mesh.n); gl.disable(gl.DEPTH_TEST); }
+        else glRect(M,0,0,e.w,e.h,T,0,op,'mul'); }
+      glCM(ID3); break;
+    case 'glyph': { const L=e.L.find(l=>l.k==='glyph'); if(!L||!e.gc) break; const op=pre?0:layerOp(L); if(op<=.002) break;
+      { const t=GT(), col=t?t.letterColor:'#723B7D', gr=t?t.letterGrain!==false:true, key=col+(gr?1:0);
+        if(e.svg&&e.gk!==key){ e.gk=key; e.gc=rasterGlyph(e.svg,e.w,e.h,e.res,col,gr); if(e.gt){ gl.deleteTexture(e.gt.t); e.gt=null; } } }
+      if(!e.gt) e.gt=canvasTex(e.gc); const T=e.gt; const M=inner(L), t=GT();
+      const r=Math.PI/180, ET=t?t.edgeT:EDGE_T, ex=-ET*Math.sin((e.ay||0)*r)*slabOn, ey=ET*Math.sin((e.ax||0)*r)*slabOn, len=Math.hypot(ex,ey);
+      const edges=len>.05&&glShow('edges');
+      if(edges){ if(++GLX.stRef>254){ gl.clear(gl.STENCIL_BUFFER_BIT); GLX.stRef=1; } gl.enable(gl.STENCIL_TEST); gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE); gl.stencilFunc(gl.ALWAYS,GLX.stRef,255); }
+      glRect(M,0,0,e.w,e.h,T,0,op,'mul',null,null,edges?1:0);
+      if(edges){ let lit, EL=EDGE_LIT, ED=EDGE_DARK;
+        if(t){ const la=t.lightAng*r; lit=clamp(.5-.5*t.lightK*(ex*Math.cos(la)+ey*Math.sin(la))/len); EL=hexRgb(t.edgeLit); ED=hexRgb(t.edgeDark); } else lit=clamp(.5-.5*(ex+ey*1.2)/len/1.1);
+        gl.stencilFunc(gl.NOTEQUAL,GLX.stRef,255);
+        for(let i=1;i<=EDGE_N;i++){ const f=i/EDGE_N, g=lit*(1-.35*f), col=ED.map((d,j)=>(d+(EL[j]-d)*g)/255);
+          glRect(B,ex*f,ey*f,e.w,e.h,T,2,op,'mul',[col[0],col[1],col[2],1],null,1); }
+        gl.disable(gl.STENCIL_TEST); }
+      break; }
+    case 'line': { { const t=GT(), key=t?t.orange+'_'+t.lineScale:''; if(e.txt&&e.tk!==key){ e.txt.forEach(s=>gl.deleteTexture(s.T.t)); e.txt=null; } e.tk=key; }
+      if(!e.txt){ if(!e.fontOk) break; const t=GT(), ls=t?t.lineScale||1:1; e.ls=ls; e.txt=e.spans.map(s=>{ const s2={...s,w:s.w*ls,h:s.h*ls}; const r=rasterText(s2,e.font*ls,e.res,t?t.orange:'#F9571C'); return {...s2,x:s.x*ls,y:s.y*ls,tw:s2.tw,T:canvasTex(r.c),pad:r.pad}; }); }
+      for(const s of e.txt){ const op=pre?0:(s.s.style.opacity===''?1:+s.s.style.opacity); if(op<=.002) continue;
+        let x=0; let cr=0; if(s.s._gsap&&window.gsap) x=+gsap.getProperty(s.s,'x')||0;
+        const cp=s.s.style.clipPath; if(cp){ const m=cp.match(/inset\(([^)]*)\)/); if(m){ const v=m[1].trim().split(/\s+/); cr=parseFloat(v[1]||v[0])||0; } }
+        const W=s.tw+2*s.pad, H=s.h+2*s.pad, clipU=cr>0?(s.pad+s.tw*(1-cr/100))/W:2;
+        glRect(B,s.x-s.pad+x,s.y-s.pad,W,H,s.T,0,op,'mul',null,cr>0?[-1,-1,clipU,2]:null); }
+      break; }
+    case 'head': { { const t=GT(), key=t?t.purple+'_'+t.headScale:''; if(e.txt&&e.tk!==key) e.txt=null; e.tk=key; }
+      if(!e.txt){ if(!e.fontOk) break; e.txt=rasterHead(e); }
+      for(const s of e.txt){ const op=pre?0:1; if(op<=.002) continue;
+        let cr=0, x=0; const cp=s.s.style.clipPath; if(cp){ const m=cp.match(/inset\(([^)]*)\)/); if(m){ const v=m[1].trim().split(/\s+/); cr=parseFloat(v[1]||v[0])||0; } }
+        if(cr>=99.9) continue; const tm=s.s.style.transform.match(/translateX\(([-\d.]+)px\)/); if(tm) x=+tm[1];
+        const W=s.tw+2*s.pad, H=s.h+2*s.pad, clipU=cr>0?(s.pad+s.tw*(1-cr/100))/W:2;
+        glRect(B,s.x-s.pad+x,s.y-s.pad,W,H,s.T,0,op,'mul',null,cr>0?[-1,-1,clipU,2]:null); }
+      break; }
+    case 'btn': { if(!e.fontOk) break; const st=e.el.style, op=pre?0:(st.visibility==='hidden'?0:(st.opacity===''?1:+st.opacity)); if(op<=.002) break;
+      // hover wipe, timed like the CSS (.55s, cubic-bezier(.7,0,.2,1) ~ a strong ease in-out)
+      const now=performance.now(), dt=Math.min(.1,(now-(e.hvT||now))/1000); e.hvT=now;
+      const on=e.el.matches(':hover')||e.el.matches(':focus-visible'); if(on&&e.hvt===0) e.dir=1; if(!on&&e.hvt===1) e.dir=-1;
+      e.hvt=clamp(e.hvt+(on?1:-1)*dt/.55); const hE=e.hvt<.5?4*e.hvt**3:1-(-2*e.hvt+2)**3/2;
+      { const t=GT(), key=t?t.purple+'_'+t.btnRadius:''; if(e.bk!==key){ e.bk=key; e.hvE=-1; } }
+      if(!e.bt||Math.abs(hE-(e.hvE??-1))>.001){ e.hvE=hE; if(e.bt) gl.deleteTexture(e.bt.T.t); const r=rasterBtn(e); e.bc._T=null; e.bt={T:glTexFrom(r.c,r.c.width,r.c.height,false),...r}; }
+      let y=0; const tm=(st.translate||'').split(/\s+/); if(tm[1]) y=parseFloat(tm[1])||0;
+      const b=e.bt; glRect(B,-b.pad,-b.pad+y,b.w+2*b.pad,b.h+2*b.pad,b.T,0,op,'norm'); break; }
+    case 'sh': { const m=e.main; if(!m||(e.op||0)<=.002||!glShow('shadows')) break; { const t=GT(), sg=t?t.shBlur:34; if(e.blur&&e.blur.sg!==sg){ gl.deleteTexture(e.blur.T.t); e.blur=null; } e.sg=sg; }
+      if(!e.blur){ let ok=false, draw=null;
+        if(m.gl==='gfx'){ const ims=m.L.map(l=>l.img).filter(Boolean); ok=ims.every(i=>i.complete&&i.naturalWidth); draw=x=>ims.forEach(i=>x.drawImage(i,0,0,m.w,m.h)); }
+        else if(m.gl==='glyph'){ ok=!!m.gc; draw=x=>x.drawImage(m.gc,0,0,m.w,m.h); }
+        else if(m.gl==='line'){ ok=!!m.txt; if(ok){ const cs=m.spans.map(s=>rasterText(s,m.font,1)); draw=x=>cs.forEach((r,i)=>{ const s=m.spans[i]; x.drawImage(r.c,s.x-r.pad,s.y-r.pad); }); } }
+        if(!ok) break; const r=blurAlpha(draw,m.w,m.h,e.sg); e.blur={T:canvasTex(r.c,false),pad:r.pad,sg:e.sg}; }
+      if(pre) break;
+      glRect(B,-e.blur.pad,-e.blur.pad,e.w+2*e.blur.pad,e.h+2*e.blur.pad,e.blur.T,0,e.op,'mul');
+      break; }
+    case 'sprite': for(const L of e.L){ const op=pre?0:layerOp(L); if(op<=.002) continue; const M=inner(L);
+        if(L.vf&&!e.el.classList.contains('vine-on')){ const T=imgTex(L.vf); if(T) glRect(M,0,0,e.w,e.h,T,0,op,'mul'); continue; }
+        const c=L.cv; if(!c||!c._fx) continue; const ext=c.classList.contains('vc')||c.classList.contains('scv');
+        glCM(layerCM(L)); glInkLayer(M,c._fx,ext?-.4*e.w:0,ext?1.8*e.w:e.w,e.h,op,clipBox); glCM(ID3); }
+      break;
+    case 'phone': { const VT=glVidTex(e.src), c=STK[e.src];
+      if(VT&&c) glRect(B,c[0]/2000*e.w,c[1]/1333*e.h,c[2]/2000*e.w,c[3]/1333*e.h,VT,1,1,'norm');
+      else { const T=imgTex(e.still); if(T) glRect(B,0,0,e.w,e.h,T,0,1,'norm'); }
+      break; }
+  }
+}
+
+// logo marquee on the bottom edge of the phones stage (drawn in screen px)
+function glMarquee(C,stTop,stH){
+  if(!glShow('marquee')) return; const tt=GT(), mqs=tt?tt.mqScale||1:1, mqo=tt?tt.mqOp:.48;
+  const s=scale*mqs, bw=lay.bw, Wk=lay.work, mh=Wk.cell[1]*s, y0=stTop+stH-bw-mh, x0=bw, x1=GLX.cw-bw;
+  const R=(x,y,w,h,T,mode,op,col)=>glRect(C,x,y,w,h,T,mode,op,'norm',col);
+  R(x0,y0,x1-x0,mh,null,4,1,[249/255,246/255,241/255,.88]);
+  R(x0,y0,x1-x0,1,null,4,1,[200/255,200/255,200/255,1]);
+  const {gl}=GLX, dpr=GLX.dpr; gl.scissor(Math.floor(x0*dpr),Math.floor(GLX.H-(y0+mh)*dpr),Math.ceil((x1-x0)*dpr),Math.ceil(mh*dpr));
+  const cw=Wk.cell[0]*s; let x=x0+M.x;
+  for(let i=0;i<LOGOS.length*3;i++,x+=cw){ if(x>x1) break; if(x+cw<x0) continue;
+    const [n,lw,lh]=LOGOS[i%LOGOS.length];
+    R(x+cw-s,y0,s,mh,null,4,1,[200/255,200/255,200/255,1]);
+    const im=GLX.logos&&GLX.logos[n]; const T=imgTex(im); if(T){ const w=lw*Wk.logo*s, h=lh*Wk.logo*s; R(x+(cw-w)/2,y0+(mh-h)/2,w,h,T,0,mqo); } }
+}
+
+let GLPAPER=null;
+function glRender(){
+  if(!GLON||GLX.lost) return;
+  const {gl,cv}=GLX, dpr=GL_DPR(), cw=cv.clientWidth, ch=cv.clientHeight;
+  const W=Math.round(cw*dpr), H=Math.round(ch*dpr);
+  if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+  GLX.W=W; GLX.H=H; GLX.cw=cw; GLX.ch=ch; GLX.dpr=dpr;
+  gl.viewport(0,0,W,H); gl.disable(gl.SCISSOR_TEST); gl.enable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST);
+  gl.clearColor(252/255,249/255,243/255,1); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT|gl.STENCIL_BUFFER_BIT); GLX.stRef=0;
+  const C=DM([2/cw,0,0,0, 0,-2/ch,0,0, 0,0,0,0, -1,1,0,1]);
+  // paper: cream with the paper texture multiplied in at 12%, 700px tiles centred like the old CSS
+  if(!GLPAPER){ GLPAPER=new Image(); GLPAPER.src='img/paper.jpg'; }
+  const PT=imgTex(GLPAPER);
+  if(PT){ const m=DM(C).scaleSelf(cw,ch,1), k=GT()?GT().grainSize:700; const ux=cw/k, uy=ch/k;
+    // map the unit quad's texture coords to tiles: uv = (screen - centre)/700 + .5
+    const tt=GT(), pc=tt?hexRgb(tt.paper).map(v=>v/255):[252/255,249/255,243/255], gr=tt?(glShow('paperTex')?tt.grain:0):.12;
+    glSet(m,PT,3,1,'norm',[pc[0],pc[1],pc[2],gr]);
+    const {U}=GLX; gl.uniformMatrix4fv(U.uM,false,m.toFloat32Array());
+    gl.bindBuffer(gl.ARRAY_BUFFER,GLX.dyn); GLX.cur.buf=null;
+    const ox2=.5-ux/2, oy2=.5-uy/2;
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,0,ox2,oy2,1,1, 1,0,0,ox2+ux,oy2,1,1, 0,1,0,ox2,oy2+uy,1,1, 1,1,0,ox2+ux,oy2+uy,1,1]),gl.DYNAMIC_DRAW);
+    glBind(GLX.dyn); GLX.cur.buf=GLX.dyn; gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
+  const sY=scrollY, P=ORBIT.persp, persp=DM([1,0,0,0, 0,1,0,0, 0,0,1,-1/P, 0,0,0,1]);
+  const secBase=top=>DM(C).translateSelf(ox,top+oy).scaleSelf(scale,scale,1).translateSelf(lay.W/2,lay.H/2).multiplySelf(persp).translateSelf(-lay.W/2,-lay.H/2);
+  gl.enable(gl.SCISSOR_TEST);
+  // hero
+  const hTop=GLS.ht-sY;
+  if(hTop<ch&&hTop+GLS.hh>-ch*.3){ const base=secBase(hTop), full=[0,0,W,H]; gl.scissor(0,0,W,H);
+    for(const e of els) if(e.gl&&e.sec===hero&&!e.off) glDrawItem(e,base,full); }
+  // phones stage (sticky): clipped to the stage, the marquee under the phones
+  const stTop=Math.min(Math.max(GLS.wt-sY,0),GLS.wt+GLS.wh-GLS.sh-sY);
+  if(stTop<ch&&stTop+GLS.sh>0){ const y0=Math.max(0,Math.floor(H-(stTop+GLS.sh)*dpr)), y1=Math.min(H,Math.ceil(H-stTop*dpr)), clip=[0,y0,W,y1];
+    gl.scissor(0,y0,W,y1-y0);
+    glMarquee(C,stTop,GLS.sh); gl.scissor(0,y0,W,y1-y0);
+    const base=secBase(stTop);
+    for(const e of els) if(e.gl&&e.sec===work&&!e.off) glDrawItem(e,base,clip); }
+  gl.disable(gl.SCISSOR_TEST);
+}
+const GLS={ht:0,hh:0,wt:0,wh:0,sh:0};
+if(GLON){
+  GLX.logos={}; for(const [n] of LOGOS){ const im=new Image(); im.src=`img/logos/${n}.png`; GLX.logos[n]=im; }
+  const fontsOk=()=>{ for(const e of els) if(e.gl==='line'||e.gl==='head'||e.gl==='btn'){ e.fontOk=true; if(e.gl==='btn') e.bt&&(e.bt=null); } };
+  (document.fonts&&document.fonts.load?Promise.all([document.fonts.load('800 28px Montserrat'),document.fonts.ready]):Promise.resolve()).then(()=>{ GLX.fontsOk=true; fontsOk(); }).catch(()=>{ GLX.fontsOk=true; fontsOk(); });
+  GLX.fontsHook=fontsOk;
+}
+
+build();
+const tBoot=performance.now(), sl=ms=>new Promise(r=>setTimeout(r,ms));
+const start=()=>{intro(); if(!raf) raf=requestAnimationFrame(loop);};
+// entry screen: visitors pick audio or not once per visit (a refresh doesn't ask again)
+function askEntry(ld){
+  return new Promise(res=>{ ld.classList.add('ask');
+    ld.querySelectorAll('.ch button').forEach(b=>b.addEventListener('click',()=>{ const on=b.dataset.a==='1';
+      try{ sessionStorage.setItem('riso-entered','1'); }catch(_){}
+      setMusic(on); res(); },{once:true})); });
+}
+async function boot(){
+  const navLogo=nav.querySelector('.logo img'); const ld=document.getElementById('ld');
+  history.scrollRestoration='manual'; scrollTo(0,0); sy=0;
+  let asked=false; try{ asked=sessionStorage.getItem('riso-entered')==='1'; }catch(_){}
+  if(asked) resumeMusic();
+  const ready=Promise.race([Promise.all([document.fonts?document.fonts.ready:0,...[...cvH.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0)]),sl(5000)]).catch(()=>{});
+  if(reduce){ if(!asked) await askEntry(ld); ld.remove(); start(); return;}
+  navLogo.style.opacity=0;
+  if(!asked){ await sl(400); await askEntry(ld); }
+  await ready;
+  await sl(Math.max(0,(asked?1500:0)-(performance.now()-tBoot)));
+  const lg=ld.querySelector('.lg'), r=navLogo.getBoundingClientRect(), b=lg.getBoundingClientRect();
+  lg.style.transform=`translate(${r.left+r.width/2-(b.left+b.width/2)}px,${r.top+r.height/2-(b.top+b.height/2)}px) scale(${r.width/b.width})`;
+  ld.style.setProperty('--bw',lay.bw+'px'); ld.getBoundingClientRect(); ld.classList.add('go');
+  let shown=0;
+  await new Promise(res=>{const f=()=>{ if(!shown&&parseFloat(getComputedStyle(ld.querySelector('.hole')).left)<=Math.max(16,lay.bw+4)){shown=1;start();} shown?res():requestAnimationFrame(f);}; f();});
+  await sl(450); navLogo.style.opacity=1; ld.remove();
+}
+
+
+boot();
+}
+</script>
+</body>
+</html>

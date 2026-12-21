@@ -4,28 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Accelerated Checkout · riso case study (scenes 1–18)</title>
+<title>Accelerated Checkout · riso case study (scenes 1–25)</title>
 <meta name="claude:search" content="Mobile riso case study page for Accelerated Checkout drawn on one WebGL canvas: a halftone hand showing three, a phone where Apple Pay slides into the checkout, the hand turning into a thumbs up with Done!, then a 3D 'but'. Scroll scrubs each scene and settles on it.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light}
 html,body{margin:0;background:#efe6d8;overflow-x:clip}
 body{-webkit-tap-highlight-color:transparent}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 #track{position:relative;width:1px;pointer-events:none}
-#snd,#back{position:fixed;z-index:2;font:600 12px/1 Montserrat,system-ui,sans-serif;color:#723b7d;background:none;border:0;padding:14px 10px;min-height:44px;cursor:pointer;letter-spacing:.02em}
-#back[hidden]{display:none}
-#snd:focus-visible,#back:focus-visible{outline:2px solid #f9571c;outline-offset:-4px;border-radius:4px}
+#snd-old{position:fixed;z-index:2;font:600 12px/1 Montserrat,system-ui,sans-serif;color:#723b7d;background:none;border:0;padding:14px 10px;min-height:44px;cursor:pointer;letter-spacing:.02em}
+/* opened inside the riso home page: its paper, nav, logo and music bars show instead of this page's own */
+html.emb,html.emb body{background:transparent}
+html.emb #snd{display:none}
+#snd:focus-visible{outline:2px solid #f9571c;outline-offset:-4px;border-radius:4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #fail{position:fixed;inset:0;display:none;place-items:center;padding:32px;font:600 16px/1.5 Montserrat,system-ui,sans-serif;color:#723b7d;text-align:center;background:#fff9ef}
+/* the riso home page's frame and nav (same rules and layout values), so the case study reads as the same site */
+:root{--p:#723B7D;--bw:12px}
+#frame{position:fixed;inset:0;border:var(--bw) solid var(--p);pointer-events:none;z-index:40;transition:border-color .5s}
+#nav{position:fixed;left:0;right:0;top:0;z-index:30;pointer-events:none;font-family:Montserrat,system-ui,sans-serif;color:var(--p);-webkit-font-smoothing:antialiased}
+#nav a{pointer-events:auto}
+#nav .logo{position:absolute;display:block}
+#nav .logo img{display:block;width:100%;height:100%}
+#nav ul{position:absolute;display:flex;list-style:none;padding:0;margin:0;align-items:center}
+#nav ul a{position:relative;display:inline-flex;align-items:center;gap:4px;color:var(--p);text-decoration:none;font-weight:500;padding:14px 0;transition:color .5s}
+#nav ul a.on{font-weight:700}
+#nav ul a::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+#nav ul a:hover::after,#nav ul a:focus-visible::after{transform:scaleX(1);transform-origin:left}
+#nav a:focus-visible{outline:none}
+#nav .snd{pointer-events:auto;position:relative;display:inline-flex;align-items:flex-end;gap:.16em;height:1em;padding:14px 2px;box-sizing:content-box;background:none;border:0;color:var(--p);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .5s}
+#nav .snd i{display:block;width:.14em;height:1em;background:currentColor;border-radius:1px;transform:scaleY(.22);transform-origin:50% 100%;transition:transform .5s ease}
+#nav .snd:hover i{transform:scaleY(.4)}
+#nav.music .snd i{animation:eq 1.1s ease-in-out infinite}
+#nav.music .snd i:nth-child(2){animation-duration:.8s;animation-delay:-.3s}
+#nav.music .snd i:nth-child(3){animation-duration:1.3s;animation-delay:-.6s}
+#nav.music .snd i:nth-child(4){animation-duration:.95s;animation-delay:-.2s}
+@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){#nav.music .snd i{animation:none;transform:scaleY(.7)}}
+#nav .snd:focus-visible{outline:1.5px solid currentColor;outline-offset:2px}
+/* on the purple ground (from the tap on the 2) the nav turns lavender */
+#nav.dark ul a,#nav.dark .snd{color:#e6d6ec}
+html.emb #frame,html.emb #nav{display:none}
 </style>
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="track"></div>
-<button id="back" type="button" hidden>← back</button>
-<button id="snd" type="button" aria-pressed="false">sound off</button>
+<div id="frame" aria-hidden="true"></div>
+<nav id="nav" aria-label="Main"><a class="logo" href="../"><img src="img/logo-patch.webp" alt="Smashley home"></a><ul><li><a class="on" href="../">Portfolio</a></li><li><a href="#">About</a></li><li><a href="#">Resume <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M4 2h4v4" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></a></li><li><button class="snd" type="button" aria-label="Background music" aria-pressed="false" title="Background music"><i></i><i></i><i></i><i></i></button></li></ul></nav>
 <main class="sr">
   <h1>Accelerated Checkout</h1>
   <p>3 months. Leadership gave us 3 months to add Apple Pay.</p>
@@ -36,7 +64,10 @@ body{-webkit-tap-highlight-color:transparent}
   <p>Placing an order took 5 to 10 minutes on average.</p>
   <p>Which led to selected pickup times expiring, forcing them to start all over again.</p>
   <p>And retail teams reported lost revenue from pay-in-store orders that were never picked up.</p>
-  <p>I advocated for two additional initiatives.</p>
+  <p>So I advocated for two additional initiatives.</p>
+  <p>Single page checkout: combine the old three screens into one.</p>
+  <p>Smarter defaults instead of asking every time, for a one-tap checkout.</p>
+  <p>I introduced an 'earliest available' option to eliminate pickup time expiration, and 15-minute pickup grace periods for realistic pickup expectations.</p>
   <p>Express purchasing: 86% of Publix sub orders contained only one sub.</p>
   <p>So why not let customers purchase directly from the product page? The Apple Pay button appears next to Add to order.</p>
   <p>Approved!</p>
@@ -51,29 +82,37 @@ const gl=cv.getContext('webgl',{alpha:false,antialias:true,premultipliedAlpha:tr
 if(!gl){document.getElementById('fail').style.display='grid';return;}
 
 /* ---------- design units: the Figma mobile frame is 393 wide, 671 tall ---------- */
-const W=393, BORDER=6, NSCENE=19;
+const W=393, BORDER=6, NSCENE=25;
 const R={
   hand3:[-28,-1,570,1291.3], handT:[-98,96,492,1114.6], handT2:[-38,-130,570,1291.3],
-  t3:[56.41,214.8,81.06,97.38], tmo:[115,239,215,136],
-  tlead:[24.77,135.11,137.79,47.74], tadd:[241.78,394.19,127.24,46.66],
-  tdone:[243.99,430.2,71.17,16.99], twhat:[28.02,488.19,195.22,70.66],
+  t3:[56.4,228.2,85.8,103.1], tm:[123.9,300.4,130.9,78.6], to:[245.9,300.4,85.1,79.8],
+  tlead:[25,128.8,178,63.6], tadd:[204.7,410.3,164.5,62.2],
+  tdone:[260.1,430.6,92.3,22.7], twhat:[28,488.3,250.7,94.2],
   but:[57,154,280,363],
-  arrow1:[299.21,431.05,56.08,80.81], arrow2:[314.21,323.73,56.08,80.81],
+  arrow1:[292.2,478,56.08,80.81], arrow2:[314.21,323.73,56.08,80.81],
   scr1:[103,508,187,406], scr2:[84,99,232,502], scr3:[84,-170,232,502],
   strip:[67,322,266,38], logo:[15,25,42,38],
   // scenes 5-7 (Figma render bounds)
-  hPoint:[-140,-180,570,1291.3], changed:[90,121,267.56,96.78], tproj:[274.19,244.19,95.09,46.66],
+  hPoint:[-150,-181,570,1291.3], changed:[90,121,267.56,96.78], tproj:[247.7,570.3,120.3,62.2],
+  // storyboard v3 (2026-12-21): hand frame, 0 -> 30%, lying-flat phones, abandonment, 5-10 min, Lo st, 2 initiatives
+  hP5:[-183,64,530,1201], hTop:[56,54,763,348], hTap:[-8,114,358,666],
+  z0:[125.4,230.1,144,173.8], d3:[24.1,133.8,133.7,171], d0:[166.1,131.1,144,173.7], pct30:[262.2,249,118.5,103.1], tback:[24,463,318.7,85.3],
+  tfol2:[24.3,247,137.7,62.5], tavg2:[25,104.2,234,55], v32:[139.5,155.4,43.6,61.9], t510:[50.2,451.4,313.7,117.1], tmin2:[247.9,571.6,116.5,50.4],
+  tso:[24.9,149.2,240.9,55], two:[127.5,244.1,134.6,170.9], tinit2:[205.3,450.8,162.6,69.4], v31:[186.8,400.3,35.7,25.1],
   p3:[89.41,230.8,81.06,97.38], p0:[155.36,245.62,86.22,99.55], ppct:[216.02,232.84,84.96,69.12],
   tcust:[75.26,355,233.95,90.19], tfol:[76.14,415.11,239.8,43.08],
   // scenes 9-13
   tplace:[71.8,147.1,131.4,43.1], odo:[37.1,209.6,311.6,99.6], tmin:[68,296,166,80], tavg:[71.8,385.9,143.8,18],
-  texp:[51.9,107.1,291.2,47.7], tforce:[61.5,107.1,271.3,47.7], scrE:[96.5,170,200,434],
-  arrowE:[314.2,335,56.08,80.81], arrowP:[314.2,378.6,56.08,80.81],
-  tretail:[99.5,115.1,192.5,47.5], trev:[88.2,489.8,204.9,26.6], hWag:[13,42,365,827],
-  tpis:[54.3,83.1,285.6,71.5],
+  texp:[56.4,94.1,281.1,47.7], tforce:[66,94.1,260.3,47.7], scrE:[96.5,170,200,434],
+  arrowE:[321.7,333.4,56.08,80.81], arrowP:[323.7,376.3,56.08,80.81],
+  tretail:[71.3,98.8,248.3,63.4], trev:[65.8,536.1,251.1,35.5], hWag:[13,42,365,827],
+  tpis:[34.1,94.1,324.1,47.5],
+  // storyboard v4 (2026-12-21): single page checkout, the new checkout's features (text on the purple ground)
+  nsingle:[25.8,215.6,198.8,63.3], npage:[68.6,295.1,158.1,47.9], ncheck:[66,342.5,195.3,112], ncomb:[62.2,94.1,269.1,43.1], nsmart:[44.3,94.1,297,47.7],
+  nearl:[27.3,82.1,339.3,72], ngrace:[44.3,82.1,305.2,71.5], ntap:[50.1,107,293.3,22.7], HOLD:[-360,125,800,700],
   // scenes 14-18
   t2init:[66.2,108,261.8,42.2], tpurch:[127.4,519.1,139.4,23.7], tsub:[47,468.1,299,47.7], twhy:[37.8,84.2,318.4,70.7], tappr:[120.5,326.8,154.1,17.6],
-  sand:[0,220,393,230], d8:[59.8,254,110.5,128.8], d6:[148.4,290,109.1,128.8], dpct:[251,311.8,85,69.1],
+  sand:[0,220,393,230], d8:[19.8,104.2,100,98.5], n86of:[201,178,33,24.3], n86sub:[22.6,222.3,171,56.3], n86one:[232.2,562.3,138,56.3], sand2:[0,296,449,263], nboth:[24.9,586.2,235.3,46.7], d6:[97.8,104.2,100,98.5], dpct:[192.2,112.2,49.6,40.3],
   bkL:[28,205,150,325], bkR:[214,205,150,325], bkLp:[28,605,150,325], bkRp:[214,635,150,325],
   scrW:[88,174,210,455], scrA:[28,598,152,330], arrowW:[288,592,56.08,80.81]
 };
@@ -91,31 +130,35 @@ const ROW_Y=383, ROW_H=61;
 const VS=`attribute vec2 p;uniform vec4 uRect;uniform vec2 uView;uniform float uRot;uniform vec4 uSrc;varying vec2 vUv;varying vec2 vL;
 void main(){vec2 c=uRect.xy+uRect.zw*.5;vec2 q=(p-.5)*uRect.zw;float s=sin(uRot),k=cos(uRot);q=vec2(q.x*k-q.y*s,q.x*s+q.y*k);vec2 w=c+q;
 vUv=uSrc.xy+p*uSrc.zw;vL=p*uRect.zw;vec2 n=w/uView;gl_Position=vec4(n.x*2.-1.,1.-n.y*2.,0.,1.);}`;
-const FS=`precision highp float;uniform sampler2D uTex;uniform int uMode;uniform float uA;uniform vec3 uCol;uniform float uClip;uniform float uRad;uniform vec4 uRect;uniform vec4 uSh;varying vec2 vUv;varying vec2 vL;
+const FS=`precision highp float;uniform sampler2D uTex;uniform sampler2D uTex2;uniform int uMode;uniform float uA;uniform vec3 uCol;uniform float uClip;uniform float uRad;uniform vec4 uRect;uniform vec4 uSh;varying vec2 vUv;varying vec2 vL;
 float rbox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 void main(){
- if(vL.x>uClip*uRect.z)discard;
+ if(uClip>=0.){if(vL.x>uClip*uRect.z)discard;}else if(vL.x<(1.+uClip)*uRect.z)discard;
  float m=1.;
  if(uRad>0.){float d=rbox(vL-uRect.zw*.5,uRect.zw*.5,uRad);m=clamp(.5-d*uSh.w,0.,1.);}
  vec4 c;
  if(uMode==0){c=texture2D(uTex,vUv);}
  else if(uMode==1){float a=texture2D(uTex,vUv).r;c=vec4(uCol*a,a);}
  else if(uMode==2){float d=rbox(vL-uRect.zw*.5,uSh.xy,uSh.z);float a=1.-smoothstep(-uSh.z,uSh.z*1.6,d);c=vec4(0.,0.,0.,a);}
+ else if(uMode==30){vec3 t=texture2D(uTex,vUv).rgb;c=vec4(vec3(.988,.976,.953)*mix(vec3(1.),t,.12),1.);}   // the riso home page's paper
  else if(uMode==3){vec3 t=texture2D(uTex,vUv).rgb;vec3 col=vec3(1.,.976,.937)*mix(vec3(1.),t,.24);c=vec4(col,1.);}
+ else if(uMode==5){vec3 t=texture2D(uTex,vUv).rgb;float a=clamp((1.-dot(t,uSh.xyz))/uSh.w,0.,1.);c=vec4(uCol*a,a);}   // purple-on-white ink recoloured
+ else if(uMode==6){vec3 t=texture2D(uTex,vUv).rgb;c=vec4(uCol*mix(vec3(1.),t,uSh.x),1.);}   // the purple ground with paper texture
+ else if(uMode==7){vec3 t=texture2D(uTex,vUv).rgb;float d=texture2D(uTex2,vL/uRect.zw).r*637.5;float m2=clamp((uSh.y-d)*uSh.z+.5,0.,1.);c=vec4(uCol*mix(vec3(1.),t,uSh.x),1.)*m2;}   // the 2's purple outline growing out until the page is purple
  else {c=vec4(uCol,1.);}
  gl_FragColor=c*uA*m;}`;
 function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o;}
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw gl.getProgramInfoLog(pr);gl.useProgram(pr);
 const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
 const ap=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
-const U={};['uRect','uView','uRot','uSrc','uTex','uMode','uA','uCol','uClip','uRad','uSh'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+const U={};['uRect','uView','uRot','uSrc','uTex','uTex2','uMode','uA','uCol','uClip','uRad','uSh'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
 gl.enable(gl.BLEND);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
 function tex(src,repeat){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
   const wr=repeat?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wr);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wr);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   if(src)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);return t;}
 function upload(t,src,fmt){gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,fmt||gl.RGBA,fmt||gl.RGBA,gl.UNSIGNED_BYTE,src);}
-const NORMAL=()=>gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA), MULT=()=>gl.blendFunc(gl.DST_COLOR,gl.ONE_MINUS_SRC_ALPHA);
+const NORMAL=()=>gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA), MULT=()=>gl.blendFunc(gl.DST_COLOR,gl.ONE_MINUS_SRC_ALPHA), SCREEN=()=>gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);
 let pxPerU=1;
 function quad(t,rect,o={}){
   gl.uniform4f(U.uRect,rect[0],rect[1],rect[2],rect[3]);
@@ -125,6 +168,7 @@ function quad(t,rect,o={}){
   const c=o.col||[0,0,0];gl.uniform3f(U.uCol,c[0],c[1],c[2]);
   gl.uniform1f(U.uClip,o.clip===undefined?1:o.clip);gl.uniform1f(U.uRad,o.rad||0);
   const q=o.sh||[0,0,0,0];gl.uniform4f(U.uSh,q[0],q[1],q[2],o.rad?pxPerU:q[3]);
+  if(o.tex2){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,o.tex2);gl.uniform1i(U.uTex2,1);}
   if(t){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(U.uTex,0);}
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
@@ -260,13 +304,33 @@ function camStep(now){ const t=now/1000, idle=now-PT.last; let ax=PT.x, ay=PT.y;
 
 /* ---------- assets ---------- */
 const load=src=>new Promise((res,rej)=>{const i=new Image();i.decoding='async';i.onload=()=>res(i);i.onerror=()=>rej(src);i.src=src;});
-const NAMES=['paper.jpg','phone.webp','og1.webp','og2.webp','t3.webp','tmo.webp','tlead.webp','tadd.webp','tdone.webp','twhat.webp','logo.webp',
-  'tproj.webp','tcust.webp','tfol.webp','p3.webp','p0.webp','ppct.webp','dots_o.webp','dots_p.webp','scr_confirm.webp','scr_sched.webp',
-  'tplace.webp','tmin.webp','tavg.webp','texp.webp','tforce.webp','tretail.webp','trev.webp','tpis.webp',
+const NAMES=['paper.jpg','phone.webp','og1.webp','og2.webp','t3.webp','tlead.webp','tadd.webp','tdone.webp','twhat.webp','logo.webp',
+  'tproj.webp','scr_sched.webp',
+  'texp.webp','tforce.webp','tretail.webp','trev.webp','tpis.webp',
   'scr_sched240.webp','scr_pis.webp','scr_checkout.webp','alert.webp',
-  'phone_back.webp','t2init.webp','tpurch.webp','tsub.webp','twhy.webp','tappr.webp','sand.webp','xe.webp','xx.webp','xp.webp','xr.webp','xs.webp','scr_pdp.webp','scr_pdpnew.webp'];
+  'tpurch.webp','tsub.webp','twhy.webp','tappr.webp','sand.webp','xe.webp','xx.webp','xp.webp','xr.webp','xs.webp','scr_pdp.webp','scr_pdpnew.webp',
+  'tm.webp','to.webp','tback.webp','tfol.webp','tavg2.webp','tmin2.webp','t510.webp','tso.webp','tinit2.webp','two.webp','pct.webp',
+  'cc.webp','ch.webp','ca.webp','cn.webp','cg.webp','ce.webp','cd.webp','lL.webp','lo.webp','ls.webp','lt.webp',
+  'arr1.webp','arr2.webp','arr3.webp','flat0.webp','flat1.webp','flat2.webp','o2l.webp','o2r.webp',
+  'ab0.webp','ab1.webp','ab2.webp','ab3.webp','ab4.webp','ab5.webp','ab6.webp','ab7.webp','ab8.webp','ab9.webp','ab10.webp',
+  'scr_confirm.webp','ck_base.webp','ck_30.webp','ck_ear.webp','ck_grace.webp','ck_3045.webp','hold.webp',
+  'nsingle.webp','sdf2.png','n86of.webp','n86sub.webp','n86one.webp','nboth.webp','sand2.webp','npage.webp','ncheck.webp','ncomb.webp','nsmart.webp','nearl.webp','ngrace.webp','ntapl.webp','ntapw.webp',
+  'ar_sm.webp','ar_tap.webp','ar_e1.webp','ar_e3.webp','ar_gr.webp'];
 // "express": each letter flat, overprinted, on its Figma spot
 const XL=[['xe',61.9,181.2,83.1,77.1],['xx',118.9,212.6,90.2,74.4],['xp',119.2,294.2,85.5,102.1],['xr',191.3,272.2,53.3,75.8],['xe',226.9,245.2,83.1,77.1],['xs',260.2,310.2,72.2,77.1],['xs',205.2,356.2,72.2,77.1]];
+// "chan / ged": flat letters on their Figma spots, printed one at a time
+const CHL=[['cc',67.1,375.4,77.9,79.8],['ch',134.6,347.2,79.2,106.8],['ca',205.4,375.4,73.6,79.8],['cn',275.6,375.4,79.2,78.6],['cg',137.7,472.4,85.7,107.7],['ce',214.7,472.4,81.6,79.8],['cd',282,444.2,84.4,108]];
+// "abandonment": each letter's resting spot in her pile (render bounds, already turned); they land bottom row first
+const ABL=[['ab0',131.4,436.5,78.3,85.3],['ab1',195.4,406.7,95.0,109.7],['ab2',66.4,485.9,86.0,98.0],['ab3',138.5,517.0,94.7,88.3],['ab4',305.2,487.3,86.0,81.0],['ab5',220.0,484.9,99.3,110.0],['ab6',328.1,561.5,63.0,103.3],['ab7',243.2,588.0,99.3,91.7],['ab8',172.4,589.8,83.3,83.3],['ab9',45.4,589.0,133.3,84.3],['ab10',-1.3,531.3,108.3,98.0]];
+const ABO=ABL.map((l,i)=>i).sort((a,b)=>(ABL[b][2]+ABL[b][4])-(ABL[a][2]+ABL[a][4]));
+// "Lo / st": flat, each letter its own layer
+const LSL=[['lL',86.5,185,123.1,168],['lo',184,225,141.8,133],['ls',80,358,116.9,133],['lt',204.8,331.3,98.6,159.6]];
+// lying-flat phones (her phones-lying-flat image, split per phone), the hop arrows and where each lands
+const FLAT=[[-38.15,276.76,276.4,120.42],[44.0,318.71,277.75,129.69],[124.02,364.32,288.96,119.84]];
+const HOPS=[{r:[29.9,284.5,109.5,109.3],tip:[114.4,373.2]},{r:[111.5,328.5,119.8,129.9],tip:[206.7,438.1]},{r:[194.3,291.6,123.4,128.8],tip:[218,350]}];
+// the orange 2s that ripple out from the tapped 2 (her slices, 56% orange), centre pair first
+// each is a window (Figma: 48 wide, 200 tall) onto a Montserrat Bold 200 "2": left windows show its left side, right windows its right side
+const TWOS=[['o2l',76,48,0],['o2r',270,48,0],['o2l',20,48,1],['o2r',326,48,1],['o2l',0,12,2],['o2r',382,11,2]];
 const IMG={}, T={};
 const HAND={}; // frame -> {o,p} images
 const pad=n=>String(n).padStart(2,'0');
@@ -279,6 +343,17 @@ function setHandFrame(n){ while(n>1&&!HAND[n])n--; if(n===curFrame||!HAND[n])ret
 const WAG={}; const tWO=tex(null), tWP=tex(null); let curWag=0;
 const wagFrame=n=>Promise.all([load(`img/hand/w${pad(n)}-o.webp`),load(`img/hand/w${pad(n)}-p.webp`)]).then(([o,p])=>{WAG[n]={o,p};});
 function setWag(n){ if(n===curWag||!WAG[n])return; curWag=n; upload(tWO,WAG[n].o,gl.LUMINANCE); upload(tWP,WAG[n].p,gl.LUMINANCE); }
+
+// her other riso hands: the top hand (hand frame), the pointing hand (taps the 2), and the finger-tap loop (8 fps)
+const tTopO=tex(null), tTopP=tex(null), tPtO=tex(null), tPtP=tex(null), tPtM=tex(null), tPtS=tex(null), tThS=tex(null);
+// a hand that sits ON TOP of the type first lays down paper in its own shape (its -m mask), then prints
+const PAPER=[249/255,242/255,232/255];
+const TAPH={}; const tTO=tex(null), tTP=tex(null), tTM=tex(null); let curTap=0;
+const tapFrame=n=>Promise.all(['o','p','m'].map(k=>load(`img/hand/t${pad(n)}-${k}.webp`))).then(([o,p,m])=>{TAPH[n]={o,p,m};});
+function setTap(n){ if(n===curTap||!TAPH[n])return; curTap=n; upload(tTO,TAPH[n].o,gl.LUMINANCE); upload(tTP,TAPH[n].p,gl.LUMINANCE); upload(tTM,TAPH[n].m,gl.LUMINANCE); }
+// a water ripple: two thin rings, drawn flat (squashed) on the lying screens
+const RIP={c:document.createElement('canvas'),t:tex(null)};
+(function(){ RIP.c.width=256; RIP.c.height=256; const x=RIP.c.getContext('2d'); x.strokeStyle='#fff'; x.lineWidth=7; x.beginPath(); x.arc(128,128,118,0,7); x.stroke(); upload(RIP.t,RIP.c); })();
 
 /* taps, drawn like the cursor taps in the riso home page's case study videos: a soft grey dot with a white rim, and a ring that spreads */
 const TAPD={c:document.createElement('canvas'),t:tex(null)}, TAPR={c:document.createElement('canvas'),t:tex(null)};
@@ -318,10 +393,10 @@ function drawFlow(st){ const key=JSON.stringify(st); if(key===flKey)return; flKe
 const AR3=arrowTex(true), AR4=arrowTex(true), AR5=arrowTex(true);
 
 /* 86%: each digit rolls on its own spot (Montserrat Black 176), the 8 and 6 overprint each other like the Figma frame */
-function rollTex(r,size){ const c=document.createElement('canvas'); c.width=Math.round(r[2]*3); c.height=Math.round(r[3]*3); return {c,x:c.getContext('2d'),t:tex(null),key:'',size,r}; }
-const RD8=rollTex(R.d8,176), RD6=rollTex(R.d6,176), RPC=rollTex(R.dpct,96), R3=rollTex(R.p3,136), R0=rollTex(R.p0,136), R3P=rollTex(R.ppct,96);
+function rollTex(r,size,wt,fill){ const c=document.createElement('canvas'); c.width=Math.round(r[2]*3); c.height=Math.round(r[3]*3); return {c,x:c.getContext('2d'),t:tex(null),key:'',size,r,wt:wt||900,fill:fill||'#723b7d'}; }
+const RD8=rollTex(R.d8,136,700,'#ffffff'), RD6=rollTex(R.d6,136,700,'#ffffff'), RPC=rollTex(R.dpct,56,900,'#ffffff'), R3=rollTex(R.d3,240,700), R0=rollTex(R.d0,240,700);
 function drawRoll(A,pos,glyph){ const key=glyph?'g':pos.toFixed(3); if(key===A.key)return; A.key=key; const x=A.x, Wc=A.c.width, Hc=A.c.height;
-  x.clearRect(0,0,Wc,Hc); x.font=`900 ${A.size*3}px Montserrat`; x.textAlign='center'; x.textBaseline='alphabetic'; x.fillStyle='#723b7d';
+  x.clearRect(0,0,Wc,Hc); x.font=`${A.wt} ${A.size*3}px Montserrat`; x.textAlign='center'; x.textBaseline='alphabetic'; x.fillStyle=A.fill;
   const ref=x.measureText(glyph||'8'), asc=ref.actualBoundingBoxAscent, h=asc+Math.max(0,ref.actualBoundingBoxDescent), k=Hc/h; x.save(); x.scale(1,k);
   if(glyph){ x.fillText(glyph,Wc/2,asc); }
   else { const n=Math.floor(pos), f=ease(clamp((pos-n-.15)/.7)), step=h*1.3; x.fillText(String(((n%10)+10)%10),Wc/2,asc-f*step); if(f>0) x.fillText(String((n+1)%10),Wc/2,asc+(1-f)*step); }
@@ -389,25 +464,40 @@ function drawArrow(A,p){
 }
 
 /* ---------- sound: a small happy ding, made in code ---------- */
-let AC=null, soundOn=false; const snd=document.getElementById('snd');
+let AC=null, soundOn=false; const nav=document.getElementById('nav'), snd=nav.querySelector('.snd');
 function ding(){ if(!soundOn||!AC)return; const t0=AC.currentTime+.01;
   [[1046.5,0],[1568,.085]].forEach(([f,d])=>{ [[1,.16],[2.76,.035],[5.4,.012]].forEach(([m,g])=>{
     const o=AC.createOscillator(), v=AC.createGain(); o.type='sine'; o.frequency.value=f*m;
     v.gain.setValueAtTime(0,t0+d); v.gain.linearRampToValueAtTime(g,t0+d+.006); v.gain.exponentialRampToValueAtTime(.0001,t0+d+(m>1?.35:1.1));
     o.connect(v).connect(AC.destination); o.start(t0+d); o.stop(t0+d+1.2); }); }); }
-snd.addEventListener('click',()=>{ soundOn=!soundOn; snd.textContent=soundOn?'sound on':'sound off'; snd.setAttribute('aria-pressed',soundOn);
-  if(soundOn){ try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(_){}
-    AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume(); } });
-
-/* ---------- back: only when the riso home page opened this page over itself ---------- */
-const bk=document.getElementById('back');
-if(location.hash==='#from-riso'&&parent!==window){ bk.hidden=false;
+// the home page's music: the same file and the same saved choice (riso-music), so the preference carries over between the pages
+const MUS={el:null,fade:null};
+function musEl(){ if(MUS.el) return MUS.el; const a=new Audio(); a.loop=true; a.preload='auto'; a.playsInline=true; a.setAttribute('playsinline','');
+  a.src='../media/bg-music-loop.mp4'; a.addEventListener('error',function f(){ a.removeEventListener('error',f); a.src='media/bg-music-loop.mp4'; a.load(); if(soundOn) a.play().catch(()=>{}); });
+  return MUS.el=a; }
+function musFade(to,ms,done){ const a=MUS.el; clearInterval(MUS.fade); const from=a.volume, t0=performance.now();
+  MUS.fade=setInterval(()=>{ const k=Math.min(1,(performance.now()-t0)/ms); try{ a.volume=from+(to-from)*k; }catch(_){} if(k>=1){ clearInterval(MUS.fade); done&&done(); } },40); }
+function setSound(on,save){ soundOn=on; nav.classList.toggle('music',on); snd.setAttribute('aria-pressed',on);
+  if(save){ try{ localStorage.setItem('riso-music',on?'1':'0'); }catch(_){} }
+  if(EMB) return;
+  if(on){ try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(_){}
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume();
+    const a=musEl(); try{ a.volume=0; }catch(_){} a.play().catch(()=>{}); musFade(1,2500); }
+  else if(MUS.el) musFade(0,700,()=>{ if(!soundOn) MUS.el.pause(); }); }
+snd.addEventListener('click',()=>setSound(!soundOn,true));
+/* ---------- inside the riso home page (it opens this page at #from-riso, over its own paper and under its own nav) ----------
+   EMB hides this page's logo, border and sound button; the home page's music bars set the sound through __cs.sound */
+const EMB=location.hash==='#from-riso'&&parent!==window;
+let wantMusic=false; try{ wantMusic=localStorage.getItem('riso-music')==='1'; }catch(_){}
+if(!EMB&&wantMusic){ nav.classList.add('music'); snd.setAttribute('aria-pressed','true');
+  const go=e=>{ if(e.target.closest&&e.target.closest('.snd')) return; removeEventListener('click',go,true); removeEventListener('touchend',go,true); if(nav.classList.contains('music')) setSound(true,false); };
+  addEventListener('click',go,true); addEventListener('touchend',go,true); }
+if(EMB){ document.documentElement.classList.add('emb');
   document.documentElement.style.overscrollBehavior='none';   // reaching either end never scrolls the home page underneath
-  const back=()=>parent.postMessage('riso-back','*');
-  bk.addEventListener('click',back); addEventListener('keydown',e=>{ if(e.key==='Escape') back(); }); }
+  addEventListener('keydown',e=>{ if(e.key==='Escape') parent.postMessage('riso-back','*'); }); }
 
 /* ---------- layout ---------- */
-let VW=innerWidth, VH=innerHeight, dpr=1, S=1, OX=0, FH=671, SEG=500;
+let MOBNAV=true, VW=innerWidth, VH=innerHeight, dpr=1, S=1, OX=0, FH=671, SEG=500;
 const track=document.getElementById('track');
 function fit(){
   VW=innerWidth; VH=innerHeight; dpr=Math.min(devicePixelRatio||1,3);
@@ -415,8 +505,14 @@ function fit(){
   if(VW<600){ S=VW/W; OX=0; FH=VH/S; } else { FH=760; S=VH/FH; OX=(VW-W*S)/2; }
   pxPerU=S*dpr; SEG=Math.round(VH*.75); shadowSize();
   track.style.height=(VH+SEG*NSCENE)+'px';
-  bk.style.left=(OX+59*S)+'px'; bk.style.top=(BORDER*S+14*S)+'px';
-  snd.style.right=(VW-OX-W*S+BORDER*S+4)+'px'; snd.style.top=(BORDER*S+14*S)+'px';
+  // on wide screens the scenes melt into the home page's paper at the sides instead of ending on a border
+  if(EMB){ const m=OX?`linear-gradient(90deg,transparent ${OX+BORDER*S+1}px,#000 ${OX+30*S}px,#000 ${VW-OX-30*S}px,transparent ${VW-OX-BORDER*S-1}px)`:'none'; cv.style.webkitMaskImage=m; cv.style.maskImage=m; }
+  const mob=VW<700||VW/VH<.8; MOBNAV=mob; frame.dark=undefined; const L=mob?{W:393,H:671,bw:6,logo:[16,20,40],nav:{right:369,y:20,h:40,gap:16,f:14}}:{W:1495,H:984,bw:12,logo:[203.5,40,64],nav:{right:1271.5,y:40,h:64,gap:40,f:14}};
+  let hs=Math.min(VW/L.W,VH/L.H); if(mob) hs=Math.min(VW/L.W,VH/L.H*1.06); const hx=(VW-L.W*hs)/2, N=L.nav;
+  document.documentElement.style.setProperty('--bw',L.bw+'px');
+  const lg=nav.querySelector('.logo'), ul=nav.querySelector('ul'), [lx,ly,ls]=L.logo;
+  Object.assign(lg.style,{left:hx+lx*hs+'px',top:ly*hs+'px',width:ls*hs+'px',height:ls*hs+'px'});
+  Object.assign(ul.style,{right:(VW-(hx+N.right*hs))+'px',top:(N.y+N.h/2)*hs+'px',transform:'translateY(-50%)',gap:N.gap*hs+'px',fontSize:Math.max(13,N.f*Math.min(1,hs*1.05))+'px'});
 }
 fit();
 let lastW=VW; addEventListener('resize',()=>{ if(matchMedia('(pointer:coarse)').matches&&innerWidth===lastW){ VH=innerHeight; return; } lastW=innerWidth; fit(); });
@@ -451,6 +547,7 @@ let dingArmed=true;
 const orangeFly={dx:(Math.random()<.5?-1:1)*(58+Math.random()*24), dy:-(34+Math.random()*24), r:(Math.random()*2-1)*.07};
 
 /* ---------- frame ---------- */
+const TIP=[178,345];   // the pointing finger's tip on the 2, where the purple floods out from
 const OR=[249/255,87/255,28/255], PU=[117/255,7/255,118/255], BRD=[114/255,59/255,125/255];
 function frame(now){
   settle(now);
@@ -466,38 +563,55 @@ function frame(now){
   const toThumb=ease(seg(s,2.1,2.9)), doneP=seg(s,2.7,2.97);
   const up4=ease(seg(s,3,3.6)), hand4=ease(seg(s,3.05,3.9)), but4=out3(seg(s,3.2,3.85)), what4=seg(s,3.72,3.98);
   if(doneP>=1&&dingArmed){dingArmed=false;ding();} if(s<2.6)dingArmed=true;
-  // scene 5: "but" leaves, the hand points, "changed" lands on the finger, "the project." prints
-  const out5=ease(seg(s,4,4.45)), toPoint=ease(seg(s,4.05,4.6)), ptT=seg(s,4.1,4.6), projP=seg(s,4.8,4.98);
-  const chIn=i=>out3(seg(s,4.42+i*.05,4.62+i*.05));
-  // scene 6: the page travels right, following the finger; dots pop in, 30% of them turn purple
-  const pan=ease(seg(s,5,5.45)), panX=-pan*W*1.25, inX=(1-pan)*W*1.1;
-  const pctP=seg(s,5.46,5.7);
-  // scene 7: the line under 30%, then the three old screens slide up one by one with arrows between them
-  const custP=seg(s,6,6.3), phIn=i=>out3(seg(s,6.12+i*.26,6.32+i*.26)), hopP=i=>seg(s,6.32+i*.26,6.44+i*.26), backP=seg(s,6.84,6.98);
-  // scene 8: 30%, phones and arrows leave left, a quarter of the purple dots fall, "followed by" prints
-  const out7=ease(seg(s,7,7.45)), out7X=-out7*W*1.15, folP=seg(s,7.6,7.95);
-  // scene 9: everything leaves up, "Placing an order took" prints, 5~ stamps, the 10 rolls up from 6, "min" and "on average"
-  const out8=ease(seg(s,8,8.4)), placeP=seg(s,8.12,8.4), odoStamp=ease(seg(s,8.3,8.48)), odoV=s<8.5?0:6+4*ease(seg(s,8.5,8.85)), minP=ease(seg(s,8.82,8.92)), avgP=seg(s,8.88,8.99);
+  // scene 5: "but" leaves, the hand points, "chan / ged" prints one letter at a time, "the project."
+  const out5=ease(seg(s,4,4.45)), toPoint=ease(seg(s,4.05,4.6)), ptT=seg(s,4.1,4.6), projP=seg(s,4.84,4.99);
+  const chIn=i=>out3(seg(s,4.45+i*.055,4.56+i*.055));
+  // scene 6: the hand frame: the pointing hand settles low left, her top hand comes in from the top right, a 0 sits in the frame
+  const out5b=ease(seg(s,5,5.3)), toFrame=ease(seg(s,5.05,5.5)), topIn=out3(seg(s,5.15,5.6)), zeroP=out3(seg(s,5.45,5.65));
+  // scene 7: the hands leave to their corners, the 0 counts up to 30 and moves over, %, the lying-flat phones appear one by one as the arrows skip across them
+  const leave6=ease(seg(s,6,6.48)), moveZ=ease(seg(s,6.02,6.36)), cnt30=30*ease(seg(s,6.04,6.42)), pct30P=out3(seg(s,6.2,6.36));
+  const flatIn=i=>out3(seg(s,6.26+i*.12,6.42+i*.12)), hopP=i=>seg(s,6.34+i*.12,6.46+i*.12), backP=seg(s,6.38,6.58);
+  // scene 8: all of it leaves up; "followed by high"; the letters of "abandonment" fall in heavy and land in the pile
+  const out7=ease(seg(s,7,7.35)), folP=seg(s,7.1,7.35), abIn=k=>seg(s,7.3+k*.05,7.44+k*.05);
+  // scene 9: they leave up; "On average, checkout took"; the tapping hand rises in on top of it; "5-10" and "min" stamp on top of the hand
+  const out8=ease(seg(s,8,8.35)), avgP=seg(s,8.08,8.33), tapIn=out3(seg(s,8.2,8.55)), t510P=out3(seg(s,8.55,8.68)), minP=out3(seg(s,8.66,8.78));
   const out9=ease(seg(s,9,9.35));
   // scene 10-11: the old schedule screen; the time row lifts out; go to checkout, scroll, Apple Pay, Sorry; got it, back to a later time
   const expP=seg(s,9.08,9.38), phE=out3(seg(s,9.12,9.55)), stripE=ease(seg(s,9.65,9.9))*(1-ease(seg(s,10,10.15))), arE=seg(s,9.75,9.98), arEf=1-seg(s,10,10.12);
   const tapGo=seg(s,10.15,10.32), slideIn=ease(seg(s,10.3,10.5)), scrollC=ease(seg(s,10.5,10.7)), tapPay=seg(s,10.7,10.87), alertIn=seg(s,10.85,10.98);
   const expOut=seg(s,11,11.15), forceP=seg(s,11.1,11.3), tapGot=seg(s,11.3,11.47), alertOut=seg(s,11.42,11.55), slideBack=ease(seg(s,11.55,11.8));
   const out11=ease(seg(s,12,12.35));
-  // scene 12: the "no no no" hand, "And retail teams reported" LOST (3D, tilting) revenue
+  // scene 12: the "no no no" hand, "And retail teams reported" Lo st (flat, a layer per letter) revenue
   const wagA=ease(seg(s,12.04,12.38)), retP=seg(s,12.15,12.42), lostIn=i=>out3(seg(s,12.45+i*.09,12.63+i*.09)), revP=seg(s,12.8,12.98), out12=ease(seg(s,13,13.35));
   // scene 13: "...from pay-in-store orders that were never picked up." with the pay-in-store row lifted out
   const pisP=seg(s,13.08,13.38), phP=out3(seg(s,13.12,13.55)), stripP=ease(seg(s,13.65,13.9)), arP=seg(s,13.75,13.98);
-  // scene 14: "I advocated for two additional initiatives." two phone backs rise
-  const out13=ease(seg(s,14,14.35)), initP=seg(s,14.1,14.38), bkIn=i=>out3(seg(s,14.12+i*.16,14.45+i*.16));
-  // scene 15: the backs sink to peek (left higher), "express" falls in letter by letter, "Purchasing"
-  const out14=ease(seg(s,15,15.3)), sink=ease(seg(s,15,15.4)), xIn=i=>out3(seg(s,15.1+i*.07,15.27+i*.07)), purP=seg(s,15.6,15.85);
-  // scene 16: the riso sub, 86 counts up, %, "of Publix sub orders contained only one sub."
-  const out15=ease(seg(s,16,16.3)), sandP=ease(seg(s,16.06,16.3)), cntV=86*ease(seg(s,16.25,16.68)), cntA=seg(s,16.22,16.3), pcP=ease(seg(s,16.66,16.78)), subP=seg(s,16.75,16.95);
-  // scene 17: the left phone turns round into the product page; "So why not..."; Apple Pay makes room
-  const out16=ease(seg(s,17,17.3)), flip=ease(seg(s,17.02,17.5)), whyP=seg(s,17.1,17.4), payT=seg(s,17.7,17.92), arW=seg(s,17.85,17.99);
-  // scene 18: APPROVED! with the thumbs up; the product phone settles at the bottom left
-  const out17=ease(seg(s,18,18.3)), toPeek=ease(seg(s,18,18.45)), thumbA=ease(seg(s,18.04,18.36)), apprP=out3(seg(s,18.32,18.5));
+  // scene 14: "So I advocated for" 2 (at 16%); the pointing hand reaches in and taps it, a purple circle floods out FAST from the fingertip
+  // and the page stays purple from here on; the 2 turns white, orange 2s ripple out, the hand sinks back and leaves, "additional initiatives."
+  const out13=ease(seg(s,14,14.35)), soP=seg(s,14.08,14.3), twoP=out3(seg(s,14.18,14.36)), ptIn=out3(seg(s,14.28,14.52)), press=Math.sin(Math.PI*seg(s,14.52,14.62));
+  const flood=seg(s,14.565,14.7), w2=seg(s,14.555,14.57), lav=seg(s,14.6,14.68), twosP=k=>out3(seg(s,14.62+k*.05,14.74+k*.05)), ptOut=ease(seg(s,14.7,14.9)), init2P=seg(s,14.8,14.9), bothP=seg(s,14.88,14.98);
+  // scene 15: Single page check out; the old three screens peek from the bottom on small phones
+  const out14=ease(seg(s,15,15.3)), sglP=seg(s,15.1,15.3), pageP=seg(s,15.2,15.4), chkP=seg(s,15.3,15.5), smIn=i=>out3(seg(s,15.45+i*.08,15.75+i*.08));
+  // scene 16: the words leave up, the three phones rise, "combine the old three screens into one."
+  const out15=ease(seg(s,16,16.3)), smUp=ease(seg(s,16.05,16.45)), combP=seg(s,16.3,16.55);
+  // scene 17: her hand rises holding the phone; the three phones merge into one: the new checkout
+  const holdIn=out3(seg(s,17,17.4)), merge=ease(seg(s,17.08,17.45)), grow=ease(seg(s,17.15,17.55)), newScr=seg(s,17.45,17.62);
+  // scene 18: smarter defaults: each row lifts in turn with the arrow beside it, payment stays up
+  const out17t=ease(seg(s,18,18.2)), smartP=seg(s,18.1,18.35), rowP=i=>ease(seg(s,18.3+i*.15,18.42+i*.15)), arSm=seg(s,18.28,18.4);
+  // scene 19: ..for a one-tap checkout: payment settles, the arrow points at Apple Pay, tap
+  const out18t=ease(seg(s,19,19.2)), tapTP=seg(s,19.1,19.35), arTap=seg(s,19.25,19.4), tapAP=seg(s,19.45,19.7);
+  // scene 20: earliest available: arrow at the time row, the time changes, the Earliest card lifts out
+  // (her ask) once the line has printed, the tap circle presses the Pickup time row and the accordion opens like the real app
+  const out19t=ease(seg(s,20,20.2)), earlP=seg(s,20.1,20.35), to30=seg(s,20.3,20.38), arE1=seg(s,20.34,20.42)*(1-seg(s,20.6,20.68)), tapPT=seg(s,20.42,20.8), ptPress=seg(s,20.44,20.5), ptOpen=ease(seg(s,20.56,20.8)), toEar=ptOpen>=1?1:0, arE3=seg(s,20.8,20.88), earLift=ease(seg(s,20.86,20.99));
+  // scene 21: 15-minute grace periods
+  const out20t=ease(seg(s,21,21.2)), graceP=seg(s,21.1,21.35), toGr=seg(s,21.2,21.35), arGr=seg(s,21.3,21.5), to3045=seg(s,21.55,21.75);
+  // scene 22: the phone and the hand drop away, "express" falls in letter by letter, "Purchasing"
+  const out21=ease(seg(s,22,22.35)), xIn=i=>out3(seg(s,22.1+i*.07,22.27+i*.07)), purP=seg(s,22.6,22.85);
+  // scene 23: the riso sub, 86 counts up, %, "of Publix sub orders contained only one sub."
+  const out22=ease(seg(s,23,23.3)), cntA=seg(s,23.08,23.16), cntV=86*ease(seg(s,23.1,23.62)), pcP=ease(seg(s,23.2,23.3)), ofP=seg(s,23.26,23.36), subP=seg(s,23.32,23.48), sandP=out3(seg(s,23.4,23.62)), oneP=seg(s,23.56,23.7);   // (her ask) the rest comes in while 86 is still counting
+  // scene 24: the product page phone rises; "So why not..."; Apple Pay makes room
+  const out23=ease(seg(s,24,24.3)), wIn=out3(seg(s,24.02,24.4)), whyP=seg(s,24.06,24.3), payT=seg(s,24.62,24.86), arW=seg(s,24.84,24.99);   // (her ask) the Pay button only comes once the line has printed, after a pause
+  // scene 25: APPROVED! with the thumbs up; the product phone settles at the bottom left
+  const out24=ease(seg(s,25,25.3)), toPeek=ease(seg(s,25,25.45)), thumbA=ease(seg(s,25.04,25.36)), apprP=out3(seg(s,25.32,25.5));
 
   // phone screen rect through the scenes
   const BOT=FH-671; // phones that peek from the bottom stay on the bottom edge whatever the screen height
@@ -509,13 +623,13 @@ function frame(now){
   let fr; const tt=seg(s,2.2,2.85);
   if(tt<=0) fr=1; else if(tt>=1) fr=14; else fr=7+Math.min(6,Math.floor(tt*7));
   if(ptT>0) fr=25+Math.min(11,Math.floor(ptT*12));
-  if(s>18) fr=14;
+  if(s>25) fr=14;
   setHandFrame(fr);
-  let hand=s<3?lr(R.hand3,R.handT,toThumb):s<4?lr(R.handT,R.handT2,hand4):mv(lr(R.handT2,R.hPoint,toPoint),panX,0);
+  let hand=s<3?lr(R.hand3,R.handT,toThumb):s<4?lr(R.handT,R.handT2,hand4):s<5?lr(R.handT2,R.hPoint,toPoint):mv(lr(R.hPoint,R.hP5,toFrame),-leave6*320,leave6*380);
 
   drawScreen(ins);
-  drawArrow(AR1,seg(I,2.45,3.25)); drawArrow(AR2,a2*a2f>0?a2:0); drawHop(HOP[0],hopP(0)); drawHop(HOP[1],hopP(1)); drawBack(backP);
-  drawArrow(AR3,arE*arEf>0?arE:0); drawArrow(AR4,arP*(1-out13)>0?arP:0); drawArrow(AR5,arW*(1-out17)>0?arW:0);
+  drawArrow(AR1,seg(I,2.45,3.25)); drawArrow(AR2,a2*a2f>0?a2:0);
+  drawArrow(AR3,arE*arEf>0?arE:0); drawArrow(AR4,arP*(1-out13)>0?arP:0); drawArrow(AR5,arW*(1-out24)>0?arW:0);
 
   // ---- draw
   gl.viewport(0,0,cv.width,cv.height); gl.disable(gl.SCISSOR_TEST);
@@ -525,15 +639,21 @@ function frame(now){
   const ox=OX/S; const P=r=>[r[0]+ox,r[1],r[2],r[3]];
   NORMAL();
   // paper: #fff9ef with the paper texture multiplied at 24%
-  quad(T.paper,P([0,0,W,FH]),{mode:3,src:[0,0,W/300,FH/300]});
+  if(EMB) quad(T.paper,P([0,0,W,FH]),{mode:30,src:[.5+(OX-VW/2)/700,.5-VH/1400,W*S/700,VH/700]});
+  else quad(T.paper,P([0,0,W,FH]),{mode:3,src:[0,0,W/300,FH/300]});
+  // from the tap on the 2 on, the page is purple (Figma: #723b7d with the paper texture multiplied at 64%)
+  if(flood>=1) quad(T.paper,P([0,0,W,FH]),{mode:6,col:BRD,sh:[.64,0,0,0],src:[0,0,W/300,FH/300]});
+  // (her ask) the 2 turns white and its purple outside stroke grows until the whole page is purple
+  else if(flood>0){ const r=1.5+515*Math.pow(flood,1.7);
+    quad(T.paper,P([0,0,W,900]),{mode:7,col:BRD,sh:[.64,r,pxPerU,0],src:[0,0,W/300,900/300],tex2:T['sdf2.png']}); }
 
   // 3D letters: rise / drop in, then turn with the mouse / phone tilt once they have landed
   camStep(now);
-  const tiltOn=Math.max(ease(seg(s,3.6,3.95)),ease(seg(s,4.6,4.95)),ease(seg(s,12.7,13))), amp=(finePointer?1:.6)*tiltOn, yaw=CAM.x*10*amp*D2R, pit=-CAM.y*4*amp*D2R;
+  const tiltOn=ease(seg(s,3.6,3.95)), amp=(finePointer?1:.6)*tiltOn, yaw=CAM.x*10*amp*D2R, pit=-CAM.y*4*amp*D2R;
   const bX=B3.fit[0]+ox, bY=B3.fit[1]+(1-but4)*560-out5*760, butOn=but4>0&&out5<1&&B3.ok;
-  const cX=C3.fit[0]+ox+panX, cY=C3.fit[1], chOn=s>4.4&&pan<1&&C3.ok;
+  const cX=C3.fit[0]+ox, cY=C3.fit[1], chOn=false;
   const chPer=i=>{const p=chIn(i);return {dy:(1-p)*90,a:Math.min(1,p*2.5)};};
-  const lX=L3.fit[0]+ox, lY=L3.fit[1]-out12*520, lostOn=s>12.45&&out12<1&&L3.ok;
+  const lX=L3.fit[0]+ox, lY=L3.fit[1]-out12*520, lostOn=false;
   const lPer=i=>{const p=lostIn(i);return {dy:(1-p)*140,a:Math.min(1,p*2.5)};};
   if(butOn||chOn||lostOn){
     gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER,shFB); gl.viewport(0,0,shW,shH); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -543,25 +663,15 @@ function frame(now){
     [[0,0],[o,0],[-o,0],[0,o],[0,-o]].forEach(([dx,dy])=>quad(shTex,[dx,dy,vw,vh],{mode:1,col:[0,0,0],a:sa,src:[0,1,1,-1]}));
   }
 
-  // watercolor dots: pop in row by row, then the first 30% of the ones in view turn purple; later a quarter of those fall away
-  if(pan>0&&out8<1&&IMG['dots_o.webp']){
-    const cols=7, rows=Math.ceil((FH-DOT.y)/DOT.dy), D=[];
-    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const x=DOT.x+DOT.dx*c, y=DOT.y+DOT.dy*r; D.push({r,c,x,y,inView:x+DOT.d<=W-BORDER&&y+DOT.d<=FH-BORDER}); }
-    const nIn=D.filter(d=>d.inView).length, nP=Math.round(nIn*.3); let j=0;
-    D.forEach((d,i)=>{ const p=out3(seg(s,5.12+i*(.4/D.length),5.2+i*(.4/D.length))); if(p<=0)return;
-      const pj=d.inView&&j<nP?j++:-1, pp=pj>=0?seg(s,5.6+pj*(.32/nP),5.66+pj*(.32/nP)):0;
-      let dx=inX, dy=-out8*(FH+60), rot=0;
-      if(pj>=0&&pj%3!==0&&s>7){ const f=seg(s,7.03+((pj*7)%nP/nP)*.3,7.5+((pj*7)%nP/nP)*.3); dy=f*f*(FH+120); rot=f*f*(pj%2?.9:-.7); dx+=f*(pj%2?18:-14); }
-      const k=.6+.4*p, sz=DOT.sp*k, cx=d.x+DOT.d/2+dx, cy=d.y+DOT.d/2+dy, rect=P([cx-sz/2,cy-sz/2,sz,sz]);
-      const oi=(d.r*10+d.c)%110; quad(T['dots_o.webp'],rect,{src:[(oi%10)/10,Math.floor(oi/10)/11,.1,1/11],a:Math.min(1,p*1.5),rot});
-      if(pp>0){ const qi=pj%30; quad(T['dots_p.webp'],rect,{src:[(qi%10)/10,Math.floor(qi/10)/3,.1,1/3],a:ease(pp),rot}); } });
-  }
-
   // hand: whole group 80%, orange 100%, purple 40% (user's Figma values)
   const pop=reduce?1:ease(seg(I,.15,.4)), fly=reduce?1:elastic(seg(I,.5,2.1),1,.55), flyA=reduce?1:seg(I,.5,.75);
   const hO=mv(hand,(1-fly)*orangeFly.dx,(1-fly)*orangeFly.dy);
-  if(pan<1){ quad(tHO,P(hO),{mode:1,col:OR,a:.8*flyA,rot:(1-fly)*orangeFly.r});
-    quad(tHP,P(sc(hand,1+.05*(1-pop))),{mode:1,col:PU,a:.8*.4*pop}); }
+  const hFade=1-seg(s,6.3,6.48), pA=fr<=6?.24:.32; // purple layer: 24% on the three, 32% on the others (her Figma values)
+  if(hFade>0){ quad(tHO,P(hO),{mode:1,col:OR,a:.8*flyA*hFade,rot:(1-fly)*orangeFly.r});
+    quad(tHP,P(sc(hand,1+.05*(1-pop))),{mode:1,col:PU,a:.8*pA*pop*hFade}); }
+  // her top hand makes the frame with the pointing hand, then leaves to the top right
+  if(topIn>0&&leave6<1){ const hr=mv(R.hTop,(1-topIn)*240+leave6*320,-(1-topIn)*240-leave6*380), a=.8*Math.min(1,topIn*2)*(1-seg(s,6.3,6.48));
+    quad(tTopO,P(hr),{mode:1,col:OR,a}); quad(tTopP,P(hr),{mode:1,col:PU,a:a*.32}); }
 
   // 3D "but" and "changed", overprinted like the hero's "work" so the hand shows through
   if(butOn) printSet(B3,bX,bY,yaw,pit);
@@ -569,10 +679,10 @@ function frame(now){
 
   // the "no no no" hand (its own loop, 8 fps), same layer opacities as the other hand; LOST overprints it
   if(wagA>0&&out12<1){ setWag(1+Math.floor(now/125)%13); const hr=mv(R.hWag,0,(1-wagA)*120-out12*90), ha=wagA*(1-seg(s,13,13.22));
-    quad(tWO,P(hr),{mode:1,col:OR,a:.8*ha}); quad(tWP,P(hr),{mode:1,col:PU,a:.8*.4*ha}); }
+    quad(tWO,P(hr),{mode:1,col:OR,a:.8*ha}); quad(tWP,P(hr),{mode:1,col:PU,a:.8*.32*ha}); }
   if(lostOn) printSet(L3,lX,lY,yaw,pit,lPer);
   // APPROVED!: the thumbs-up hand comes back (still frame 14), same layer opacities
-  if(thumbA>0){ const hr=mv(R.handT2,0,(1-thumbA)*160); quad(tHO,P(hr),{mode:1,col:OR,a:.8*thumbA}); quad(tHP,P(hr),{mode:1,col:PU,a:.8*.4*thumbA}); }
+  if(thumbA>0){ const hr=mv(R.handT2,0,(1-thumbA)*160); quad(tThS,P(hr),{mode:1,col:PAPER,a:thumbA}); quad(tHO,P(hr),{mode:1,col:OR,a:.8*thumbA}); quad(tHP,P(hr),{mode:1,col:PU,a:.8*.32*thumbA}); }
 
   // phone + checkout screen
   const k=scrR[2]/PH.sw, body=[scrR[0]-PH.sx*k,scrR[1]-PH.sy*k,PH.w*k,PH.h*k];
@@ -586,15 +696,16 @@ function frame(now){
   // arrow 2 points at the Apple Pay highlight
   if(AR2.p>0) quad(AR2.t,P(mv(R.arrow2,0,scrR[1]-R.scr2[1])),{a:a2f});
 
-  // the old three-screen flow on small phones, sliding up one by one, with hop arrows between them
-  if(custP>0&&out7<1){
-    for(let i=0;i<3;i++){ const p=phIn(i); if(p<=0)continue; const o=OLD[i];
-      const sr=[OLDX[i]-OLDW/2+out7X,OLDY+(1-p)*(FH-OLDY+60),OLDW,OLDW*852/393], kp=OLDW/PH.sw;
-      quad(T['phone.webp'],P([sr[0]-PH.sx*kp,sr[1]-PH.sy*kp,PH.w*kp,PH.h*kp]));
-      quad(T[o.t],P(sr),{src:[0,0,1,852/o.h],rad:29*OLDW/232}); }
-    for(let i=0;i<2;i++) if(HOP[i].p>0) quad(HOP[i].t,P([(OLDX[i]+OLDX[i+1])/2-22+out7X,OLDY-36,44,32]));
-    if(BACK.p>0) quad(BACK.t,P([196+out7X,OLDY-50,84,42]));
-  }
+  // the lying-flat phones (scene 7): each appears as the arrow before it lands; rings ripple out where each arrow landed
+  if(zeroP>0&&out7<1){ const dy=-out7*520, fa=1-seg(s,7,7.25), v=cnt30, tens=Math.floor(v/10)+clamp(v%10-9); MULT();
+    drawRoll(R0,v%10); quad(R0.t,P(mv(sc(lr(R.z0,R.d0,moveZ),1+.06*(1-zeroP)),0,dy)),{a:zeroP*fa});
+    if(tens>0){ drawRoll(R3,tens); quad(R3.t,P(mv(R.d3,0,dy)),{a:fa*clamp(tens*1.5)}); }
+    if(pct30P>0) quad(T['pct.webp'],P(mv(sc(R.pct30,1+.08*(1-pct30P)),0,dy)),{a:pct30P*fa}); NORMAL(); }
+  if(flatIn(0)>0&&out7<1){ const dy=-out7*520, fa=1-seg(s,7,7.25);
+    for(let i=0;i<3;i++){ const p=flatIn(i); if(p<=0)continue; quad(T['flat'+i+'.webp'],P(mv(sc(FLAT[i],.94+.06*p),0,dy+(1-p)*18)),{a:Math.min(1,p*1.6)*fa}); }
+    MULT(); HOPS.forEach((h,i)=>{ const land=6.45+i*.12, la=seg(s,land,land+.05)*(i<2?1-seg(s,land+.07,land+.12):1)*fa; if(la<=0)return;
+      for(let k=0;k<2;k++){ const q=(now/1900+k*.5+i*.29)%1, r=7+30*q, w=2*r, hh=w*.4; quad(RIP.t,P([h.tip[0]-r,h.tip[1]-hh/2+5+dy,w,hh]),{mode:1,col:BRD,a:.75*(1-q)*la,rot:-.3}); } });
+    NORMAL(); }
 
   // a phone at the old flow: rises in, a row lifts out of it with a shadow (like the Apple Pay row in scene 2)
   const phoneAt=(sr,tq,srcH)=>{ const k=sr[2]/PH.sw; quad(T['phone.webp'],P([sr[0]-PH.sx*k,sr[1]-PH.sy*k,PH.w*k,PH.h*k]));
@@ -614,92 +725,184 @@ function frame(now){
   if(phP>0&&out13<1){ const sr=mv(R.scrE,0,(1-phP)*(FH-R.scrE[1]+60)+out13*(FH-R.scrE[1]+60)); phoneAt(sr,T['scr_pis.webp'],852);
     liftRow(sr,'scr_pis.webp',421,45,stripP*(1-out13));
     if(AR4.p>0) quad(AR4.t,P(mv(R.arrowP,0,sr[1]-R.scrE[1])),{a:1-out13}); }
-  // the two initiatives: phone backs; the left one later turns round into the product page
-  const bodyOf=(sr,xs)=>{ const k=sr[2]/PH.sw, w=PH.w*k*xs, cx=sr[0]+sr[2]/2; return [cx-(sr[2]/2+PH.sx*k)*xs,sr[1]-PH.sy*k,w,PH.h*k]; };
-  if(bkIn(0)>0){
-    const rest=(big,peek,i)=>{ const p=bkIn(i), r=lr(big,peek,sink); return mv(r,0,(1-p)*(FH-big[1]+40)); };
-    // right back phone: stays peeking from scene 15 on
-    const rR=rest(R.bkR,mv(R.bkRp,0,BOT),1); if(bkIn(1)>0) quad(T['phone_back.webp'],P(bodyOf(rR,1)));
-    // left back phone -> turns into the product page phone -> settles bottom left for APPROVED!
-    let rL=rest(R.bkL,mv(R.bkLp,0,BOT),0); if(flip>0) rL=lr(rL,R.scrW,flip); if(toPeek>0) rL=lr(rL,mv(R.scrA,0,BOT),toPeek);
-    const th=flip*Math.PI, xs=Math.max(.02,Math.abs(Math.cos(th)));
-    if(th<Math.PI/2) quad(T['phone_back.webp'],P(bodyOf(rL,xs)),{a:1});
-    else { drawPDP(payT); quad(T['phone.webp'],P(bodyOf(rL,xs)));
-      const sw=rL[2]*xs; quad(tPD,P([rL[0]+(rL[2]-sw)/2,rL[1],sw,rL[3]]),{src:[0,0,1,Math.min(1,(rL[3]*393/rL[2])/852)],rad:29*sw/232}); }
-    if(AR5.p>0&&toPeek<1) quad(AR5.t,P(R.arrowW),{a:1-out17});
+  // scenes 15-21: the old three screens on small phones, then one phone held in her hand: the new checkout
+  const scrQ=(sr,tq,srcH,a)=>{ if(a>0) quad(tq,P(sr),{src:[0,0,1,Math.min(1,(sr[3]*393/sr[2])/srcH)],rad:29*sr[2]/232,a}); };
+  const bodyQ=(sr,a)=>{ const k=sr[2]/PH.sw; quad(T['phone.webp'],P([sr[0]-PH.sx*k,sr[1]-PH.sy*k,PH.w*k,PH.h*k]),{a}); };
+  // a row lifts straight out of the screen (1.15x) with a soft shadow
+  const popRow=(sr,img,x0,y0,w0,h0,p,k=1.15)=>{ if(p<=0)return; const rr=[sr[0]+x0*sr[2],sr[1]+y0*sr[3],w0*sr[2],h0*sr[3]], st=mv(sc(rr,1+(k-1)*p),0,-3*p);
+    quad(null,P(mv(sc(st,1.06),0,5)),{mode:2,a:.24*p,sh:[st[2]/2,st[3]/2,8,0]});
+    quad(T[img],P(st),{src:[x0,y0,w0,h0],rad:5*p}); };
+  // the Pickup time accordion (screen px, 393 wide): closed ck_base -> open ck_ear. Pressed grey, label grows into the header,
+  // the chevron turns from down to up, the options reveal top down and push the rows below, which dim
+  const SP=(sr,x,y,w,h)=>{ const k=sr[2]/393; return P([sr[0]+x*k,sr[1]+y*k,w*k,h*k]); };
+  const part=(sr,img,sx,sy,sw,shh,x,y,w,h,o={})=>quad(T[img],SP(sr,x,y,w,h),Object.assign({src:[sx/393,sy/851,sw/393,shh/851]},o));
+  const accordion=(sr,press,op)=>{ const Hs=sr[3]*393/sr[2], k=sr[2]/393, RAD=29*sr[2]/232;
+    if(op>0) part(sr,'ck_ear.webp',0,0,393,210,0,0,393,210,{a:op,rad:RAD});   // the location row dims
+    quad(null,SP(sr,0,210.5,393,63),{mode:4,col:[1,1,1]});
+    if(press>0) quad(null,SP(sr,0,210.5,393,63),{mode:4,col:[.93,.93,.93],a:press});
+    part(sr,'ck_30.webp',19,229.5,21,21,19,229.5,21,21);   // clock
+    const lb=lr([59.5,225,63,11],[60,231,96.5,16.5],op);
+    if(op<1) part(sr,'ck_30.webp',59.5,225,63,11,...lb,{a:1-op});
+    if(op>0) part(sr,'ck_ear.webp',60,231,96.5,16.5,...lb,{a:op});
+    if(op<1) part(sr,'ck_30.webp',59.5,243.5,74,16,59.5,243.5+6*op,74,16,{a:1-seg(op,0,.6)});
+    part(sr,'ck_30.webp',358,236,20,13.5,358,236-5*op,20,13.5,{rot:Math.PI*op});
+    const top=lerp(273.5,265,op), H=217.5*op, by=top+H;
+    if(H>0) part(sr,'ck_ear.webp',0,265,393,H,0,top,393,H);
+    const bh=Hs-by; if(bh>0){ part(sr,'ck_30.webp',0,274,393,bh,0,by,393,bh,{rad:RAD});
+      if(op>0){ const eh=Math.min(bh,368.5); part(sr,'ck_ear.webp',0,482.5,393,eh,0,by,393,eh,{a:op,rad:RAD});
+        if(bh>eh) quad(null,SP(sr,0,by+eh,393,bh-eh),{mode:4,col:[1,1,1],a:.44*op,rad:RAD}); } } };
+  const liftCard=(sr,p)=>{ if(p<=0)return; const k=sr[2]/393, c=[sr[0]+17*k,sr[1]+269.5*k,359*k,62.5*k], st=mv(sc(c,1+.05*p),0,-k*p), r=7*k*(1+.05*p);
+    quad(null,P(mv(sc(st,1.3),0,5*k*p)),{mode:2,a:.22*p,sh:[st[2]/2-3*k,st[3]/2-3*k,9,0]});
+    quad(T['ck_ear.webp'],P(st),{src:[17/393,269.5/851,359/393,62.5/851],rad:r}); };
+  if(smIn(0)>0&&out21<1){
+    const SMX=[47,151.6,257.3], SMW=87.9, SMH=190.5, drop=out21*(FH+80);
+    if(holdIn>0) quad(T['hold.webp'],P(mv(R.HOLD,0,(1-holdIn)*520+drop)));
+    const smR=i=>[SMX[i],lerp(645.1+BOT,275.1,smUp)+(1-smIn(i))*150,SMW,SMH];
+    const mid=mv(lr(smR(1),R.scrW,grow),0,drop);
+    // the side phones slide into the middle one and are gone
+    [[0,'scr_confirm.webp',852],[2,'scr_checkout.webp',1001.5]].forEach(([i,n,h])=>{ if(smIn(i)<=0||merge>=1)return; const r=mv(lr(smR(i),mid,merge),0,merge>0?0:drop), a=1-seg(merge,.55,1);
+      bodyQ(r,a); scrQ(r,T[n],h,a); });
+    if(smIn(1)>0){ bodyQ(mid,1);
+      const seq=[['scr_sched.webp',1,852],['ck_base.webp',newScr,851],['ck_30.webp',to30,851],['ck_ear.webp',toEar,851],['ck_grace.webp',toGr,851],['ck_3045.webp',to3045,851]];
+      let j=0; while(j+1<seq.length&&seq[j+1][1]>=1) j++;
+      scrQ(mid,T[seq[j][0]],seq[j][2],1); if(j+1<seq.length&&seq[j+1][1]>0) scrQ(mid,T[seq[j+1][0]],seq[j+1][2],seq[j+1][1]);
+      // smarter defaults: location, time, contact, payment lift one after another; payment stays up until the one-tap
+      const RY=[.1714,.2484,.3231,.3978];
+      RY.forEach((y,i)=>{ const p=rowP(i)*(i<3?1-rowP(i+1):1-out18t); popRow(mid,'ck_base.webp',0,y,1,.0735,p); });
+      drawTap(mid,196,707,tapAP,P);
+      if(ptOpen<1&&tapPT>0) accordion(mid,ptPress*(1-ptOpen),ptOpen);
+      drawTap(mid,196,242,tapPT,P);
+      // the Earliest available card lifts a little out of the screen, rounded like the card, with a soft shadow
+      liftCard(mid,earLift*(1-out20t));
+    }
   }
+  // scene 24-25: the product page phone rises, then settles bottom left for APPROVED!
+  if(wIn>0){ let rL=mv(R.scrW,0,(1-wIn)*(FH-R.scrW[1]+60)); if(toPeek>0) rL=lr(rL,mv(R.scrA,0,BOT),toPeek);
+    drawPDP(payT); bodyQ(rL,1); scrQ(rL,tPD,852,1);
+    if(AR5.p>0&&toPeek<1){ MULT(); quad(AR5.t,P(R.arrowW),{a:1-out24}); NORMAL(); } }
 
   // type: purple, multiplied like the Figma layers; print-run wipe from the left
   MULT();
   const wipe=(t,r,p,dy=0,a=1)=>{ if(p<=0||a<=0)return; quad(T[t],P(mv(r,-12*(1-ease(p)),dy)),{clip:ease(p),a:a*Math.min(1,ease(p)*5)}); };
   const ty1=-out1*420;
   if(fade1>0){
-    quad(T['t3.webp'],P(mv(sc(R.t3,1+.05*(1-pop)),0,ty1)),{a:pop*fade1});
-    quad(T['tmo.webp'],P(mv(sc(R.tmo,1+.05*(1-pop)),0,ty1)),{a:pop*fade1});
+    ['t3','tm','to'].forEach(n=>quad(T[n+'.webp'],P(mv(sc(R[n],1+.05*(1-pop)),0,ty1)),{a:pop*fade1}));
     wipe('tlead.webp',R.tlead,reduce?1:seg(I,1.7,2.3),ty1,fade1);
     wipe('tadd.webp',R.tadd,reduce?1:seg(I,2.05,2.65),ty1,fade1);
   }
   wipe('tdone.webp',R.tdone,doneP,-up4*380,1-seg(s,3.1,3.45));
   if(out5<1) wipe('twhat.webp',R.twhat,what4,-out5*420,1-seg(s,4,4.3));
-  if(pan<1) wipe('tproj.webp',mv(R.tproj,panX,0),projP);
-  if(pctP>0&&out7<1){ const pp=ease(pctP), dx=inX+out7X;
-    // 30 counts up like the 86: each digit rolls on its own spot, the % stamps in last
-    const v=30*ease(seg(s,5.48,5.74)), tens=Math.floor(v/10)+clamp(v%10-9), ca=ease(seg(s,5.46,5.52));
-    drawRoll(R3,tens); drawRoll(R0,v%10);
-    quad(R3.t,P(mv(R.p3,dx,0)),{a:ca*clamp(tens*1.5)}); quad(R0.t,P(mv(R.p0,dx,0)),{a:ca});
-    const q=ease(seg(s,5.72,5.82)); if(q>0){ drawRoll(R3P,0,'%'); quad(R3P.t,P(mv(sc(R.ppct,1+.08*(1-q)),dx,0)),{a:q}); } }
-  if(out7<1) wipe('tcust.webp',mv(R.tcust,out7X,0),custP);
-  if(out8<1) wipe('tfol.webp',R.tfol,folP,-out8*420,1-seg(s,8,8.3));
-  // scene 9
-  if(placeP>0&&out9<1){ const dy=-out9*420, fa=1-seg(s,9,9.3);
-    wipe('tplace.webp',R.tplace,placeP,dy,fa);
-    if(odoStamp>0){ drawOdo(odoStamp,odoV); quad(ODO.t,P(mv(sc(R.odo,1+.05*(1-odoStamp)),0,dy)),{a:fa}); }
-    if(minP>0) quad(T['tmin.webp'],P(mv(sc(R.tmin,1+.06*(1-minP)),0,dy)),{a:minP*fa});
-    wipe('tavg.webp',R.tavg,avgP,dy,fa); }
+  // scenes 5-6: chan / ged, the project.
+  if(out5b<1){ const dy=-out5b*520, fa=1-seg(s,5,5.25);
+    CHL.forEach(([n,x,y,w,h],i)=>{ const p=chIn(i); if(p<=0)return; quad(T[n+'.webp'],P([x,y-(1-p)*26+dy,w,h]),{a:Math.min(1,p*2.2)*fa}); });
+    wipe('tproj.webp',R.tproj,projP,dy,fa); }
+  // the 0 in the hand frame counts up to 30 and moves into place, the % stamps, the arrows skip, "went backwards..."
+  if(zeroP>0&&out7<1){ const dy=-out7*520, fa=1-seg(s,7,7.25), v=cnt30, tens=Math.floor(v/10)+clamp(v%10-9);
+    HOPS.forEach((h,i)=>{ const p=hopP(i), nx=i<2?ease(hopP(i+1)):0; if(p>0&&nx<1) quad(T['arr'+(i+1)+'.webp'],P(mv(h.r,0,dy)),{clip:i===2?-ease(p):ease(p),a:fa*(1-nx)}); });
+    wipe('tback.webp',R.tback,backP,dy,fa); }
+  // abandonment: heavy letters fall from above the top, bottom row first, and land with the smallest bounce;
+  // when the page moves on they drop on down off the bottom (her ask), so their cut-off bottoms never show
+  if(s<8.3){ const dy=-out8*560, fa=1-seg(s,8,8.25);
+    wipe('tfol.webp',R.tfol2,folP,dy,fa);
+    ABO.forEach((li,k)=>{ const p=abIn(k); if(p<=0)return; const [n,x,y,w,h]=ABL[li], ly=y+BOT;
+      let off; if(p<.82){ const q=p/.82; off=-(ly+h+40)*(1-q*q); } else { const q=(p-.82)/.18; off=-2.2*Math.sin(Math.PI*q)*(1-q*.3); }
+      const d=seg(s,8+k*.012,8.16+k*.012); off+=d*d*(FH-y+60);
+      quad(T[n+'.webp'],P([x,ly+off,w,h]),{rot:(1-Math.min(1,p/.82))*(li%2?.12:-.1)+d*d*(li%2?.35:-.3)}); }); }
+  // On average, checkout took: the tapping hand sits on top of that line, 5-10 min sits on top of the hand
+  if(avgP>0&&out9<1){ const dy=-out9*560, fa=1-seg(s,9,9.25);
+    wipe('tavg2.webp',R.tavg2,avgP,dy,fa);
+    if(tapIn>0){ NORMAL(); const ry=(1-tapIn)*520+out9*620,   // (her ask) the tapping hand drops down and out as the page moves on
+       a=.8*Math.min(1,tapIn*1.5)*fa; setTap(1+Math.floor(now/125)%17);
+      quad(tTM,P(mv(R.hTap,0,ry)),{mode:1,col:PAPER,a:fa*Math.min(1,tapIn*1.5)});
+      quad(tTO,P(mv(R.hTap,0,ry)),{mode:1,col:OR,a}); quad(tTP,P(mv(R.hTap,0,ry)),{mode:1,col:PU,a:a*.32}); MULT(); }
+    if(t510P>0) quad(T['t510.webp'],P(mv(sc(R.t510,1+.06*(1-t510P)),0,dy)),{a:t510P*fa});
+    if(minP>0) quad(T['tmin2.webp'],P(mv(sc(R.tmin2,1+.06*(1-minP)),0,dy)),{a:minP*fa}); }
   // scenes 10-13
   if(expOut<1) wipe('texp.webp',R.texp,expP,0,1-expOut);
   if(out11<1) wipe('tforce.webp',R.tforce,forceP,-out11*300,1-seg(s,12,12.25));
-  if(out12<1){ wipe('tretail.webp',R.tretail,retP,-out12*420,1-seg(s,13,13.3)); wipe('trev.webp',R.trev,revP,-out12*420,1-seg(s,13,13.3)); }
+  if(out12<1){ wipe('tretail.webp',R.tretail,retP,-out12*420,1-seg(s,13,13.3)); wipe('trev.webp',R.trev,revP,-out12*420,1-seg(s,13,13.3));
+    LSL.forEach(([n,x,y,w,h],i)=>{ const p=lostIn(i); if(p<=0)return; quad(T[n+'.webp'],P([x,y-(1-p)*60-out12*420,w,h]),{a:Math.min(1,p*2.5)*(1-seg(s,13,13.3))}); }); }
   if(out13<1) wipe('tpis.webp',R.tpis,pisP,-out13*300,1-seg(s,14,14.25));
-  // scenes 14-18
-  if(out14<1) wipe('t2init.webp',R.t2init,initP,-out14*300,1-seg(s,15,15.25));
-  if(out15<1){ const dy=-out15*480, fa=1-seg(s,16,16.25);
-    XL.forEach(([n,x,y,w,h],i)=>{ const p=xIn(i); if(p<=0)return; quad(T[n+'.webp'],P([x,y-(1-p)*70+dy,w,h]),{a:Math.min(1,p*2)*fa,rot:(1-p)*(i%2?.35:-.3)}); });
-    wipe('tpurch.webp',R.tpurch,purP,dy,fa); }
-  if(sandP>0&&out16<1){ const dy=-out16*480, fa=1-seg(s,17,17.25);
-    quad(T['sand.webp'],P(mv(sc(R.sand,1+.04*(1-sandP)),0,dy)),{a:sandP*fa});
+  // So I advocated for 2: printed in purple until the flood, then they turn lavender / white (screen, below)
+  if(soP>0&&out14<1&&lav<1){ wipe('tso.webp',R.tso,soP,0,1-lav);
+    if(twoP>0&&w2<1) quad(T['two.webp'],P(sc(R.two,1+.06*(1-twoP))),{a:.16*twoP*(1-w2)}); }
+  // express: overprinted, so it reads dark on the purple
+  if(xIn(0)>0&&out22<1){ const dy=-out22*480, fa=1-seg(s,23,23.25);
+    XL.forEach(([n,x,y,w,h],i)=>{ const p=xIn(i); if(p<=0)return; quad(T[n+'.webp'],P([x,y-(1-p)*70+dy,w,h]),{a:Math.min(1,p*2)*fa,rot:(1-p)*(i%2?.35:-.3)}); }); }
+  // her riso sandwich sticker slides in from the side
+  if(sandP>0&&out23<1){ const dy=-out23*480, fa=1-seg(s,24,24.25);
+    NORMAL(); quad(T['sand2.webp'],P(mv(R.sand2,(1-sandP)*-470,dy)),{a:fa}); MULT(); }
+  // the arrows on the new checkout (her Vector 28s: plus-darker, so they read dark on the purple)
+  const arQ=(n,r,iw,ih,deg,p,flipH,dy=0)=>{ if(p<=0)return; const cx=r[0]+r[2]/2, cy=r[1]+r[3]/2-6+dy, k=.9+.1*out3(p);
+    quad(T[n],P([cx-iw*k/2,cy-ih*k/2,iw*k,ih*k]),{mode:1,col:BRD,a:Math.min(1,p*1.6),rot:deg*D2R,src:flipH?[1,0,-1,1]:[0,0,1,1]}); };
+  if(arSm>0&&out18t<1){ let y=251.7; [284.7,318.7,353.7].forEach((yy,i)=>{ y=lerp(y,yy,rowP(i+1)); }); arQ('ar_sm.webp',[27.4,y,56.1,80.8],43.25,37.25,62.6,arSm*(1-out18t),false); }
+  if(arTap>0&&out19t<1) arQ('ar_tap.webp',[294.2,531.7,56.1,80.8],43.25,37.25,-62.6,arTap*(1-out19t),true);
+  if(arE1>0&&out20t<1) arQ('ar_e1.webp',[41.7,285.3,90.7,83.9],50,64,83.4,arE1*(1-arE3)*(1-out20t),false);
+  if(arE3>0&&out20t<1) arQ('ar_e3.webp',[42.1,314.3,74.9,75.3],42.75,47.75,83.4,arE3*(1-out20t),false);
+  if(arGr>0&&out21<1) arQ('ar_gr.webp',[193.9,320.8,152.3,86.2],44.75,126,-96.6,arGr*(1-out21),true,out21*(FH+80));
+
+  // the purple ground's type: lavender (230,214,236) and white, screened like her Figma layers
+  SCREEN();
+  const LAV=[230/255,214/255,236/255], WH=[1,1,1], INK=[0,1,0,.77];
+  // n*.webp: white masks (mode 1); the older purple-on-white type is recoloured (mode 5)
+  const nw=(t,r,p,dy=0,a=1,col=LAV)=>{ if(p<=0||a<=0)return; quad(T[t],P(mv(r,-12*(1-ease(p)),dy)),{mode:1,col,clip:ease(p),a:a*Math.min(1,ease(p)*5)}); };
+  const pw=(t,r,p,dy=0,a=1,col=LAV)=>{ if(p<=0||a<=0)return; quad(T[t],P(mv(r,-12*(1-ease(p)),dy)),{mode:5,col,sh:INK,clip:ease(p),a:a*Math.min(1,ease(p)*5)}); };
+  if(soP>0&&out14<1){ const dy=-out14*480, fa=1-seg(s,15,15.25);
+    if(lav>0) pw('tso.webp',R.tso,soP,dy,fa*lav); if(w2>0) quad(T['two.webp'],P(mv(sc(R.two,1+.06*(1-twoP)),0,dy)),{mode:5,col:WH,sh:INK,a:w2*fa});
+    TWOS.forEach(([n,x,w,k])=>{ const p=twosP(k); if(p<=0)return; const dir=x<150?-1:1; quad(T[n+'.webp'],P([x-dir*(1-p)*26,215+dy,w,200]),{mode:1,col:OR,src:[0,0,w/48,1],a:.56*p*fa}); });
+    pw('tinit2.webp',R.tinit2,init2P,dy,fa); nw('nboth.webp',R.nboth,bothP,dy,fa,WH); }
+  if(sglP>0&&out15<1){ const dy=-out15*480, fa=1-seg(s,16,16.25);
+    nw('nsingle.webp',R.nsingle,sglP,dy,fa,WH); nw('npage.webp',R.npage,pageP,dy,fa); nw('ncheck.webp',R.ncheck,chkP,dy,fa); }
+  if(combP>0&&out17t<1) nw('ncomb.webp',R.ncomb,combP,-out17t*300,1-seg(s,18,18.2));
+  if(smartP>0&&out18t<1) nw('nsmart.webp',R.nsmart,smartP,-out18t*300,1-seg(s,19,19.2));
+  if(tapTP>0&&out19t<1){ nw('ntapl.webp',R.ntap,tapTP,-out19t*300,1-seg(s,20,20.2)); nw('ntapw.webp',R.ntap,tapTP,-out19t*300,1-seg(s,20,20.2),WH); }
+  if(earlP>0&&out20t<1) nw('nearl.webp',R.nearl,earlP,-out20t*300,1-seg(s,21,21.2));
+  if(graceP>0&&out21<1) nw('ngrace.webp',R.ngrace,graceP,-out21*300,1-seg(s,22,22.2));
+  if(purP>0&&out22<1) pw('tpurch.webp',R.tpurch,purP,-out22*480,1-seg(s,23,23.25));
+  if(cntA>0&&out23<1){ const dy=-out23*480, fa=1-seg(s,24,24.25);
     if(cntA>0){ const v=cntV; drawRoll(RD8,Math.floor(v/10)+clamp(v%10-9)); drawRoll(RD6,v%10);
       quad(RD8.t,P(mv(R.d8,0,dy)),{a:cntA*fa*clamp((Math.floor(v/10)+clamp(v%10-9))*1.5)}); quad(RD6.t,P(mv(R.d6,0,dy)),{a:cntA*fa}); }
     if(pcP>0){ drawRoll(RPC,0,'%'); quad(RPC.t,P(mv(sc(R.dpct,1+.08*(1-pcP)),0,dy)),{a:pcP*fa}); }
-    wipe('tsub.webp',R.tsub,subP,dy,fa); }
-  if(out17<1) wipe('twhy.webp',R.twhy,whyP,-out17*300,1-seg(s,18,18.25));
-  if(apprP>0) quad(T['tappr.webp'],P(sc(R.tappr,1+.12*(1-apprP))),{a:apprP});
+    nw('n86of.webp',R.n86of,ofP,dy,fa); nw('n86sub.webp',R.n86sub,subP,dy,fa); nw('n86one.webp',R.n86one,oneP,dy,fa); }
+  if(whyP>0&&out24<1) pw('twhy.webp',R.twhy,whyP,-out24*300,1-seg(s,25,25.25));
+  // APPROVED! sits on the thumbs-up hand's paper, so it stays purple, overprinted
+  MULT(); if(apprP>0) quad(T['tappr.webp'],P(sc(R.tappr,1+.12*(1-apprP))),{a:apprP});
+  NORMAL();
+  // the pointing hand, on top of the 2: a paper sticker in its own shape (its edge shows on the purple), then its inks
+  if(ptIn>0&&ptOut<1&&s<15.3){ const dy=-out14*480, fa=1-seg(s,15,15.25), go=(1-ptIn)+ptOut*1.3;
+    const w=694.88,h=257.8,c=Math.cos(105*D2R),sn=Math.sin(105*D2R), ox0=226.9-go*150+press*1.6, oy0=401.7+go*260-press*5.8+dy;
+    const cx=ox0+c*w/2-sn*h/2, cy=oy0+sn*w/2+c*h/2, rr=[cx-w/2,cy-h/2,w,h], ha=Math.min(1,ptIn*1.5)*fa*(1-seg(ptOut,.7,1)), a=.8*ha;
+    quad(tPtS,P(rr),{mode:1,col:PAPER,a:ha*Math.max(flood,0),rot:105*D2R});
+    quad(tPtM,P(rr),{mode:1,col:PAPER,a:ha,rot:105*D2R}); quad(tPtO,P(rr),{mode:1,col:OR,a,rot:105*D2R}); quad(tPtP,P(rr),{mode:1,col:PU,a:a*.32,rot:105*D2R}); }
   NORMAL();
   if(fade1>0&&AR1.p>0) quad(AR1.t,P(mv(R.arrow1,0,ty1)),{a:fade1});
 
   // frame border + logo on top
-  const b=BORDER; [[0,0,W,b],[0,FH-b,W,b],[0,0,b,FH],[W-b,0,b,FH]].forEach(r=>quad(null,P(r),{mode:4,col:BRD}));
-  quad(T['logo.webp'],P(R.logo));
+  const dark=flood>.8&&MOBNAV; if(dark!==frame.dark){ frame.dark=dark; nav.classList.toggle('dark',dark); if(EMB) parent.postMessage(dark?'riso-dark':'riso-light','*'); }
   requestAnimationFrame(frame);
 }
 
 /* ---------- boot ---------- */
 (async()=>{
   try{
-    const core=await Promise.all(NAMES.map(n=>load('img/'+n).then(i=>{IMG[n]=i;})));
+    const core=await Promise.all(NAMES.map(n=>load((EMB&&n==='paper.jpg'?'../img/':'img/')+n).then(i=>{IMG[n]=i;})));
+    if(EMB){ const c=document.createElement('canvas'); c.width=c.height=1024; c.getContext('2d').drawImage(IMG['paper.jpg'],0,0,1024,1024); IMG['paper.jpg']=c; }   // repeating textures need a power-of-two size
     T.paper=tex(IMG['paper.jpg'],true); NAMES.slice(1).forEach(n=>T[n]=tex(IMG[n]));
     for(let n=1;n<=6;n++) await handFrame(n);
     setHandFrame(1);
     if(document.fonts) await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);
     history.scrollRestoration='manual'; scrollTo(0,0); sy=0;
-    t0=performance.now(); requestAnimationFrame(frame);
+    t0=performance.now()+(EMB?200:0); requestAnimationFrame(frame); if(EMB) parent.postMessage('riso-ready','*');
     for(let n=7;n<=19;n++) handFrame(n).catch(()=>{});
     for(let n=25;n<=36;n++) handFrame(n).catch(()=>{});
     for(let n=1;n<=13;n++) wagFrame(n).catch(()=>{});
+    Promise.all(['top-o','top-p','pt-o','pt-p','pt-m','pt-s','14-s'].map(n=>load(`img/hand/${n}.webp`))).then(([a,b,c,d,e,f,g])=>{ upload(tPtS,f,gl.LUMINANCE); upload(tThS,g,gl.LUMINANCE); upload(tTopO,a,gl.LUMINANCE); upload(tTopP,b,gl.LUMINANCE); upload(tPtO,c,gl.LUMINANCE); upload(tPtP,d,gl.LUMINANCE); upload(tPtM,e,gl.LUMINANCE); }).catch(()=>{});
+    for(let n=1;n<=17;n++) tapFrame(n).catch(()=>{});
+    if(document.fonts) document.fonts.load('700 240px Montserrat').then(()=>{R0.key='';R3.key='';}).catch(()=>{});
     if(document.fonts) document.fonts.load('900 136px Montserrat').then(()=>{ODO.m=null;ODO.key='';}).catch(()=>{});
-  }catch(e){ document.getElementById('fail').textContent='Could not load '+e; document.getElementById('fail').style.display='grid'; }
+  }catch(e){ if(EMB) parent.postMessage('riso-ready','*'); document.getElementById('fail').textContent='Could not load '+e; document.getElementById('fail').style.display='grid'; }
 })();
-window.__cs={get s(){return sy/SEG}, go:s=>{scrollTo(0,s*SEG);}, skip:()=>{introDone=true;}};
+window.__cs={get s(){return sy/SEG}, go:s=>{scrollTo(0,s*SEG);}, skip:()=>{introDone=true;}, sound:(on,ctx)=>{ if(ctx) AC=ctx; soundOn=!!(on&&AC); }};
 })();
 </script>
 </body>

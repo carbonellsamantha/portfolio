@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Riso concept</title>
-<meta name="claude:search" content="A riso-print style portfolio homepage prototype: a 'my Work' hero with a halftone croissant and latte, then a case study section with two phones playing app demos over a band of halftone plants and a scrolling client logo marquee. Hovering a photo shows a personal note, with a custom ring cursor and scroll parallax.">
+<meta name="claude:search" content="A riso-print style portfolio homepage prototype: a 'my Work' hero with a halftone croissant and latte, then a case study section with two phones playing app demos over a band of halftone plants and a scrolling client logo marquee. Hovering a photo shows a personal note, with a custom ring cursor and scroll parallax. The checkout phone, title and View button open its scrolling case study.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
@@ -142,6 +142,13 @@ html.cursor #ld.ask:not(.go) button{cursor:pointer!important}
 .pre .in,.pre .line span{opacity:0}
 /* loader, same as the spinning phone site */
 #ld{position:fixed;inset:0;z-index:100;pointer-events:all}#ld.go{pointer-events:none}
+/* case study, opened over the page (#checkout) */
+#cs{position:fixed;inset:0;z-index:110;background:#fff9ef;opacity:0;transition:opacity .35s ease}
+#cs.on{opacity:1}
+#cs iframe{display:block;width:100%;height:100%;border:0}
+/* iPhones only send clicks from things that look clickable, and the phones are drawn on the canvas */
+html:not(.cursor) #work .stage{cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){#cs{transition:none}}
 #ld .hole{position:absolute;inset:50%;box-shadow:0 0 0 150vmax var(--p);transition:inset 1.1s cubic-bezier(.65,0,.25,1)}
 #ld.go .hole{inset:var(--bw,12px)}
 /* entry screen (Figma 2284:3498): logo + "Enter with / without audio", then the purple border shrinks to the frame */
@@ -339,7 +346,7 @@ function build(){
     w+=box(k,o.x,o.y,o.w,o.h,`<img class="still" src="img/${src}-still.webp" alt="" draggable="false">`+(GLON?'':canAlphaWebm?`<video muted loop playsinline preload="auto" src="media/${src}.webm" aria-hidden="true"></video>`
       :canStack?(c=>`<video class="stk" muted loop playsinline autoplay preload="auto" src="media/${src}-stack.mp4" aria-hidden="true" style="left:${c[0]/20}%;top:${c[1]/13.33}%;width:${c[2]/20}%;height:${c[3]/13.33}%"></video><canvas class="stk" style="left:${c[0]/20}%;top:${c[1]/13.33}%;width:${c[2]/20}%;height:${c[3]/13.33}%"></canvas>`)(STK[src]):''),'phone');}
   Wk.heads.forEach((o,i)=>{w+=`<div class="pos head${o.r?' r':''}" data-n="head${i}" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`});
-  Wk.btns.forEach((o,i)=>{w+=`<a class="pos btn${o.sm?' sm':''}" data-n="btn${i}" href="#" style="left:${o.x}px;top:${o.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> ${i?'Nuano':'Checkout'} case study</span></a>`});
+  Wk.btns.forEach((o,i)=>{w+=`<a class="pos btn${o.sm?' sm':''}" data-n="btn${i}" href="${i?'#':'#checkout'}" style="left:${o.x}px;top:${o.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> ${i?'Nuano':'Checkout'} case study</span></a>`});
   {const o=Wk.heads3, b=Wk.btn3; w+=`<div class="pos head" data-n="head3" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`;
    w+=`<a class="pos btn${b.sm?' sm':''}" data-n="btn3" href="#" style="left:${b.x}px;top:${b.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> third case study</span></a>`;}
   {const o=Wk.heads4, b=Wk.btn4; w+=`<div class="pos head${o.r?' r':''}" data-n="head4" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`;
@@ -555,10 +562,33 @@ async function sfxClick(){
 // runs after each element's own handler, so "Enter with audio" (which turns sound on) clicks and "without" stays silent
 // phones and case study titles lead into a case study too, so they click like links (user, 2026-12-19)
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#ld button,a.btn,#nav a,#nav .snd,.head');
-  if(!t){ if(!MUS.on||!booted) return; hitAt(e.clientX,e.clientY); if(HIT_PHONE) sfxClick(); return; }
-  if(MUS.on||t.classList.contains('snd')) sfxClick(); });
+  if(!t){ if(!booted) return; hitAt(e.clientX,e.clientY); if(!HIT_PHONE) return; if(MUS.on) sfxClick(); if(HIT_PHONE.e.n==='front') location.hash='checkout'; return; }
+  if(MUS.on||t.classList.contains('snd')) sfxClick();
+  if(t.dataset.n==='head0') location.hash='checkout'; });   // the View button is a plain #checkout link
+/* the checkout case study opens over the page at #checkout, so Back returns to the same spot without reloading.
+   The page underneath rests (canvas, videos, music) while it's open */
+const CASE={el:null,y:0,pushed:false};
+function caseOpen(){
+  if(CASE.el) return; CASE.y=scrollY;
+  const d=CASE.el=document.createElement('div'); d.id='cs';
+  d.innerHTML='<iframe src="checkout/index.html#from-riso" title="Accelerated Checkout case study" allow="accelerometer; gyroscope; autoplay"></iframe>';
+  const f=d.firstChild; f.addEventListener('load',()=>f.focus());
+  document.body.append(d); d.getBoundingClientRect(); d.classList.add('on');
+  document.querySelectorAll('video').forEach(v=>v.pause()); musAway();
+}
+function caseClose(){
+  const d=CASE.el; if(!d) return; CASE.el=null; CASE.pushed=false;
+  scrollTo(0,CASE.y); sy=CASE.y; d.style.pointerEvents='none'; d.classList.remove('on'); setTimeout(()=>d.remove(),reduce?0:360);
+  if(booted&&!raf){ last=performance.now(); raf=requestAnimationFrame(loop); } musAway();
+}
+function caseRoute(){ location.hash==='#checkout'?caseOpen():caseClose(); }
+addEventListener('hashchange',()=>{ if(location.hash==='#checkout') CASE.pushed=true; caseRoute(); });
+// the case study's own back button and Escape
+addEventListener('message',e=>{ if(!CASE.el||e.source!==CASE.el.firstChild.contentWindow||e.data!=='riso-back') return;
+  if(CASE.pushed) history.back(); else location.hash=''; });
 // quiet while the tab is in the background
-document.addEventListener('visibilitychange',()=>{ MUS.hidden=document.hidden; if(!MUS.on||!MUS.el) return; MUS.hidden?musStop():musPlay(); });
+function musAway(){ const h=document.hidden||!!CASE.el; if(h===MUS.hidden) return; MUS.hidden=h; if(!MUS.on||!MUS.el) return; h?musStop():musPlay(); }
+document.addEventListener('visibilitychange',musAway);
 // a visitor who turned it on before gets it back on their first tap or key (browsers need a gesture to play sound)
 function resumeMusic(){ try{ if(localStorage.getItem('riso-music')==='1'){ const go=e=>{ if(e.target.closest&&e.target.closest('.snd,#ld')) return; removeEventListener('click',go,true); removeEventListener('touchend',go,true); removeEventListener('keydown',go,true); if(!MUS.on) setMusic(true); };
   addEventListener('click',go,true); addEventListener('touchend',go,true); addEventListener('keydown',go,true); } }catch(_){} }
@@ -1018,7 +1048,7 @@ function setPointer(cx,cy,src){
 addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse'){return;}
   setPointer(e.clientX,e.clientY,'mouse');
   if(!P.inside){P.inside=true; C.rx=C.tx=e.clientX; C.ry=C.ty=e.clientY; cur.classList.add('vis');}
-  cur.classList.toggle('link',!!e.target.closest('a,button'));
+  cur.classList.toggle('link',!!e.target.closest('a,button,.head[data-n=head0]'));
 },{passive:true});
 document.addEventListener('mouseleave',()=>{P.inside=false;cur.classList.remove('vis');P.cx=P.cy=-999;showTip(null);});
 addEventListener('pointerdown',e=>{ vineBurst(e.clientX,e.clientY); if(e.pointerType==='mouse'){cur.classList.add('down');return;}
@@ -1118,6 +1148,7 @@ const HERO_Z={croissant:-480,latte:-200,keychain:-200,Headline:-120,line:-180,o:
 const WORK_Z={front:-180,back:-240,third:-360,fourth:-420,fifth:-480,head0:-60,head1:-120,head3:-180,head4:-240,head5:-300,btn0:-60,btn1:-120,btn3:-180,btn4:-240,btn5:-300,plants:-640,sakura:-640,tomato:-640,paws:-640}, WORK_S={plants:1.03,sakura:1.15,tomato:1,paws:1};
 let sy=scrollY, t0=performance.now(), last=t0, raf;
 function loop(now){
+  if(CASE.el){ raf=0; return; }   // resting under the open case study
   const dt=Math.min(.05,(now-last)/1000); last=now;
   const t=(now-t0)/1000, vh=vhh();
   // phones follow the real scroll directly: smoothing on top of iOS momentum scrolling reads as tiny jumps
@@ -1186,7 +1217,7 @@ function loop(now){
   const arrive=1-clamp(rel.work,0,1);
   heads.forEach((e,i)=>{const sp=e.el.children, late=e.n==='head3'||e.n==='head4'||e.n==='head5', LF=e.n==='head5'?SF3:e.n==='head4'?SF2:SF;
     [...sp].forEach((s,j)=>{const md=lay.work.steps&&e.n!=='head0'?MOB_I[e.n]-MS:null, p=md!==null?ease(clamp((1-md-.6-j*.07)/.26)):late?ease(clamp((LF-.62-j*.07)/.24)):reduce?1:ease(clamp((arrive-.42-i*.08-j*.06)/.32));
-      s.style.clipPath=`inset(-10% ${((1-p)*100).toFixed(1)}% -10% 0)`; s.style.transform=`translateX(${((1-p)*-14).toFixed(2)}px)`;});});
+      s.style.clipPath=`inset(-10% ${((1-p)*100).toFixed(1)}% -10% 0)`; s.style.transform=`translateX(${((1-p)*-14).toFixed(2)}px)`; if(!j) e.el.style.pointerEvents=p<.02?'none':'';});});   // a title that hasn't printed yet can't take clicks from the one showing in its place
   btns.forEach((e,i)=>{const md=lay.work.steps&&e.n!=='btn0'?MOB_I[e.n]-MS:null, p=md!==null?ease(clamp((1-md-.75)/.2)):e.n==='btn3'?ease(clamp((SF-.74)/.2)):e.n==='btn4'?ease(clamp((SF2-.74)/.2)):e.n==='btn5'?ease(clamp((SF3-.74)/.2)):reduce?1:ease(clamp((arrive-.6-i*.08)/.3)); e.el.style.opacity=p; e.el.style.visibility=p<.02?'hidden':''; e.el.style.translate=`0 ${((1-p)*12).toFixed(2)}px`;});
   // orange ink drift with the mouse (subtle), never lockstep
   const idleFor=now-P.last; let tx=P.x, ty=P.y;
@@ -1467,6 +1498,9 @@ function glAdopt(){
   }
   // the old flat paper and HTML marquee look are replaced by the canvas
   glVideos();
+  // paint the canvas right away and keep it painted until the main loop takes over, so it never flashes black
+  // (an opaque WebGL canvas is black until its first frame) while the entry screen opens
+  if(!GLX.prePaint){ GLX.prePaint=true; const pp=()=>{ if(raf) return; try{ glRender(); }catch(_){} requestAnimationFrame(pp); }; pp(); }
 }
 // relief: the photo as a curved surface (same hand-made depth maps); built once the depth map has loaded
 function glMesh(e){
@@ -1761,6 +1795,7 @@ async function boot(){
 }
 
 
+caseRoute();
 boot();
 }
 </script>

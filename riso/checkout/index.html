@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light}
-html,body{margin:0;background:#efe6d8;overflow-x:clip}
+html,body{margin:0;background:#efe6d8;overflow:hidden;overscroll-behavior:none;height:100%}
 body{-webkit-tap-highlight-color:transparent}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 #track{position:relative;width:1px;pointer-events:none}
@@ -47,10 +47,16 @@ html.emb #snd{display:none}
 /* on the purple ground (from the tap on the 2) the nav turns lavender */
 #nav.dark ul a,#nav.dark .snd{color:#e6d6ec}
 html.emb #frame,html.emb #nav{display:none}
+#prog{position:fixed;z-index:25;color:#723b7d;-webkit-tap-highlight-color:transparent}
+#prog svg{display:block;width:100%;height:100%;overflow:visible}
+#prog.dark{color:#e6d6ec}
+#prog button{position:absolute;left:4px;width:30px;height:20px;margin:-10px 0 0 -15px;padding:0;border:0;background:none;cursor:pointer;border-radius:50%}
+#prog button:focus-visible{outline:1.5px solid currentColor}
 </style>
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
+<div id="prog" role="navigation" aria-label="Chapters"><svg viewBox="0 0 12 128" aria-hidden="true"></svg></div>
 <div id="track"></div>
 <div id="frame" aria-hidden="true"></div>
 <nav id="nav" aria-label="Main"><a class="logo" href="../"><img src="img/logo-patch.webp" alt="Smashley home"></a><ul><li><a class="on" href="../">Portfolio</a></li><li><a href="#">About</a></li><li><a href="#">Resume <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M4 2h4v4" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></a></li><li><button class="snd" type="button" aria-label="Background music" aria-pressed="false" title="Background music"><i></i><i></i><i></i><i></i></button></li></ul></nav>
@@ -82,7 +88,7 @@ const gl=cv.getContext('webgl',{alpha:false,antialias:true,premultipliedAlpha:tr
 if(!gl){document.getElementById('fail').style.display='grid';return;}
 
 /* ---------- design units: the Figma mobile frame is 393 wide, 671 tall ---------- */
-const W=393, BORDER=6, NSCENE=25;
+const W=393, BORDER=6, NSCENE=27;
 const R={
   hand3:[-28,-1,570,1291.3], handT:[-98,96,492,1114.6], handT2:[-38,-130,570,1291.3],
   t3:[56.4,228.2,85.8,103.1], tm:[123.9,300.4,130.9,78.6], to:[245.9,300.4,85.1,79.8],
@@ -109,10 +115,10 @@ const R={
   tpis:[34.1,94.1,324.1,47.5],
   // storyboard v4 (2026-12-21): single page checkout, the new checkout's features (text on the purple ground)
   nsingle:[25.8,215.6,198.8,63.3], npage:[68.6,295.1,158.1,47.9], ncheck:[66,342.5,195.3,112], ncomb:[62.2,94.1,269.1,43.1], nsmart:[44.3,94.1,297,47.7],
-  nearl:[27.3,82.1,339.3,72], ngrace:[44.3,82.1,305.2,71.5], ntap:[50.1,107,293.3,22.7], HOLD:[-360,125,800,700],
+  nearl:[27.3,82.1,339.3,72], ngrace:[46.5,81.5,300,72], npitch:[65,93.5,263.5,43.5], nend:[32.5,264.5,328.5,120], ntap:[50.1,107,293.3,22.7], HOLD:[-360,125,800,700],
   // scenes 14-18
   t2init:[66.2,108,261.8,42.2], tpurch:[127.4,519.1,139.4,23.7], tsub:[47,468.1,299,47.7], twhy:[37.8,84.2,318.4,70.7], tappr:[120.5,326.8,154.1,17.6],
-  sand:[0,220,393,230], d8:[19.8,104.2,100,98.5], n86of:[201,178,33,24.3], n86sub:[22.6,222.3,171,56.3], n86one:[232.2,562.3,138,56.3], sand2:[0,296,449,263], nboth:[24.9,586.2,235.3,46.7], d6:[97.8,104.2,100,98.5], dpct:[192.2,112.2,49.6,40.3],
+  sand:[0,220,393,230], d8:[19.8,104.2,100,98.5], n86of:[201,178,33,24.3], n86sub:[22.6,222.3,171,56.3], n86one:[232.2,562.3,138,56.3], sand2:[0,296,449,263], nboth:[24.9,586.2,235.3,46.7], nexp:[29,211,246,57.5], nsic:[65,284.5,215,243.5], d6:[97.8,104.2,100,98.5], dpct:[192.2,112.2,49.6,40.3],
   bkL:[28,205,150,325], bkR:[214,205,150,325], bkLp:[28,605,150,325], bkRp:[214,635,150,325],
   scrW:[88,174,210,455], scrA:[28,598,152,330], arrowW:[288,592,56.08,80.81]
 };
@@ -314,7 +320,7 @@ const NAMES=['paper.jpg','phone.webp','og1.webp','og2.webp','t3.webp','tlead.web
   'arr1.webp','arr2.webp','arr3.webp','flat0.webp','flat1.webp','flat2.webp','o2l.webp','o2r.webp',
   'ab0.webp','ab1.webp','ab2.webp','ab3.webp','ab4.webp','ab5.webp','ab6.webp','ab7.webp','ab8.webp','ab9.webp','ab10.webp',
   'scr_confirm.webp','ck_base.webp','ck_30.webp','ck_ear.webp','ck_grace.webp','ck_3045.webp','hold.webp',
-  'nsingle.webp','sdf2.png','n86of.webp','n86sub.webp','n86one.webp','nboth.webp','sand2.webp','npage.webp','ncheck.webp','ncomb.webp','nsmart.webp','nearl.webp','ngrace.webp','ntapl.webp','ntapw.webp',
+  'nsingle.webp','sdf2.png','nend.webp','ngracew.webp','npitch.webp','sheet.webp','nexp.webp','nsic.webp','n86of.webp','n86sub.webp','n86one.webp','nboth.webp','sand2.webp','npage.webp','ncheck.webp','ncomb.webp','nsmart.webp','nearl.webp','ngrace.webp','ntapl.webp','ntapw.webp',
   'ar_sm.webp','ar_tap.webp','ar_e1.webp','ar_e3.webp','ar_gr.webp'];
 // "express": each letter flat, overprinted, on its Figma spot
 const XL=[['xe',61.9,181.2,83.1,77.1],['xx',118.9,212.6,90.2,74.4],['xp',119.2,294.2,85.5,102.1],['xr',191.3,272.2,53.3,75.8],['xe',226.9,245.2,83.1,77.1],['xs',260.2,310.2,72.2,77.1],['xs',205.2,356.2,72.2,77.1]];
@@ -404,8 +410,12 @@ function drawRoll(A,pos,glyph){ const key=glyph?'g':pos.toFixed(3); if(key===A.k
 
 /* the product page: "Add to order" shrinks to make room and the Apple Pay button slides in beside it */
 const PDc=document.createElement('canvas'); PDc.width=786; PDc.height=1704; const pdx=PDc.getContext('2d'); const tPD=tex(null); let pdKey=-1;
-function drawPDP(t){ t=Math.round(t*200)/200; if(t===pdKey)return; pdKey=t; const k=2, A=IMG['scr_pdp.webp'], B=IMG['scr_pdpnew.webp'];
-  if(t>=1){ pdx.drawImage(B,0,0); upload(tPD,PDc); return; }
+function drawPDP(t,pr=0,sh=0){ t=Math.round(t*200)/200; pr=Math.round(pr*40)/40; sh=Math.round(sh*300)/300; const key=t+'|'+pr+'|'+sh; if(key===pdKey)return; pdKey=key; const k=2, A=IMG['scr_pdp.webp'], B=IMG['scr_pdpnew.webp'];
+  if(t>=1){ pdx.drawImage(B,0,0);
+    // (her ask) Continue with Apple Pay gets pressed, then the checkout sheet slides up over a grey scrim
+    if(pr>0){ pdx.fillStyle='rgba(255,255,255,'+(.3*pr)+')'; pdx.beginPath(); pdx.roundRect(218*k,770*k,160*k,48*k,8*k); pdx.fill(); }
+    if(sh>0){ pdx.fillStyle='rgba(0,0,0,'+(.48*sh)+')'; pdx.fillRect(0,0,786,1704); const S=IMG['sheet.webp']; pdx.drawImage(S,0,1704-S.height*sh); }
+    upload(tPD,PDc); return; }
   pdx.drawImage(A,0,0);
   if(t>0){ const e=ease(t), w=lerp(290,124,e);
     pdx.fillStyle='#fff'; pdx.fillRect(84*k,766*k,300*k,56*k);
@@ -465,6 +475,29 @@ function drawArrow(A,p){
 
 /* ---------- sound: a small happy ding, made in code ---------- */
 let AC=null, soundOn=false; const nav=document.getElementById('nav'), snd=nav.querySelector('.snd');
+// (her ask) her boing plays each time a hop arrow lands on the next phone (and on the jump back), only while sound is on
+let BOING=null, hopLoading=false, lastS=null; const HOPLAND=[6.45,6.57,6.69];
+function loadHop(){ if(BOING||hopLoading||!AC)return; hopLoading=true;
+  fetch('img/hop.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{BOING=buf;}).catch(()=>{hopLoading=false;}); }
+function boing(){ if(!soundOn||!AC||!BOING)return; const src=AC.createBufferSource(), g=AC.createGain(); g.gain.value=.6; src.buffer=BOING; src.connect(g).connect(AC.destination); src.start(); }
+function hopSounds(s){ if(lastS!==null&&s>lastS&&s-lastS<.6) HOPLAND.forEach(t=>{ if(lastS<t&&s>=t) boing(); }); lastS=s; }
+// (her ask) her voiceover, her ElevenLabs "Smashley" voice: each line plays as its scene starts printing, only with sound on;
+// a new line or scrolling back cuts the one playing; the music dips under her voice
+const VO_LINES=[[-1,2.77,[]],[2.7,0.63,[]],[3.2,2.14,[]],[4.45,1.31,[[0.43,4.84]]],[6.04,2.82,[[1.0,6.38]]],[7.1,1.78,[[1.0,7.3]]],[8.08,3.16,[[1.68,8.55]]],[9.08,2.8,[]],[11.1,2.3,[]],[12.15,2.48,[[1.32,12.45],[1.73,12.8]]],[13.08,2.59,[]],[14.08,3.19,[[1.49,14.8]]],[14.88,1.78,[]],[15.1,1.38,[]],[16.3,2.51,[]],[18.1,3.29,[]],[19.1,1.44,[]],[20.1,4.23,[]],[21.1,4.62,[]],[22.1,1.91,[]],[23.08,3.53,[[1.17,23.26],[2.34,23.56]]],[24.06,2.72,[]]];   // (her ask) one unbroken clip per line at its natural pace: [s where the line starts printing, seconds, [[seconds into the line, s where that phrase prints], ...]]
+const VO_AT=VO_LINES.map(l=>l[0]);
+const VO=[]; let voLoading=false, voCur=null, voIdx=-1, voLastS=null, voIntro=false, voNext=-1, voEnd=0;
+function loadVO(){ if(voLoading||!AC)return; voLoading=true;
+  VO_AT.forEach((_,i)=>fetch('vo/'+String(i).padStart(2,'0')+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{VO[i]=buf;}).catch(()=>{})); }
+function duck(on){ try{ const w=EMB?parent:window; if(w.musFade) w.musFade(on?.3:1,on?300:900); }catch(_){} }
+function voStop(){ voNext=-1; if(voCur){ try{ voCur.onended=null; voCur.stop(); }catch(_){} voCur=null; duck(false); } voIdx=-1; }
+function voPlay(i){ if(!soundOn||!AC||!VO[i])return; voStop(); const src=AC.createBufferSource(), g=AC.createGain(); g.gain.value=1; src.buffer=VO[i]; src.connect(g).connect(AC.destination);
+  src.onended=()=>{ if(voCur===src){ voCur=null; voIdx=-1; const n=voNext; voNext=-1; if(n>=0&&soundOn) voPlay(n); else duck(false); } }; voCur=src; voIdx=i; voEnd=AC.currentTime+VO[i].duration; duck(true); src.start(); }
+// a phrase that starts printing while the last one is still being read waits for it (a short gap), so words are never cut mid-phrase;
+// if the reader is far behind (fast scrolling), the old phrase is cut so the voice stays with the text on screen
+function voCue(i){ if(voCur&&voEnd-AC.currentTime>0.05){ if(voEnd-AC.currentTime<1.1){ voNext=i; return; } } voPlay(i); }
+function voTick(s,I){ if(!soundOn){ if(voCur) voStop(); voLastS=s; return; }
+  if(!voIntro&&s<.3&&I>=1.7&&I<4){ voIntro=true; lineStart(0,performance.now()); }
+  voLastS=s; }
 function ding(){ if(!soundOn||!AC)return; const t0=AC.currentTime+.01;
   [[1046.5,0],[1568,.085]].forEach(([f,d])=>{ [[1,.16],[2.76,.035],[5.4,.012]].forEach(([m,g])=>{
     const o=AC.createOscillator(), v=AC.createGain(); o.type='sine'; o.frequency.value=f*m;
@@ -481,7 +514,7 @@ function setSound(on,save){ soundOn=on; nav.classList.toggle('music',on); snd.se
   if(save){ try{ localStorage.setItem('riso-music',on?'1':'0'); }catch(_){} }
   if(EMB) return;
   if(on){ try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(_){}
-    AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume();
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)(); AC.resume(); loadHop(); loadVO();
     const a=musEl(); try{ a.volume=0; }catch(_){} a.play().catch(()=>{}); musFade(1,2500); }
   else if(MUS.el) musFade(0,700,()=>{ if(!soundOn) MUS.el.pause(); }); }
 snd.addEventListener('click',()=>setSound(!soundOn,true));
@@ -503,8 +536,8 @@ function fit(){
   VW=innerWidth; VH=innerHeight; dpr=Math.min(devicePixelRatio||1,3);
   cv.width=Math.round(VW*dpr); cv.height=Math.round(VH*dpr);
   if(VW<600){ S=VW/W; OX=0; FH=VH/S; } else { FH=760; S=VH/FH; OX=(VW-W*S)/2; }
-  pxPerU=S*dpr; SEG=Math.round(VH*.75); shadowSize();
-  track.style.height=(VH+SEG*NSCENE)+'px';
+  pxPerU=S*dpr; SEG=Math.round(VH*.75); shadowSize(); try{progFit();}catch(_){}
+  track.style.height=VH+'px'; try{ sy=PLAY.s*SEG; }catch(_){}
   // on wide screens the scenes melt into the home page's paper at the sides instead of ending on a border
   if(EMB){ const m=OX?`linear-gradient(90deg,transparent ${OX+BORDER*S+1}px,#000 ${OX+30*S}px,#000 ${VW-OX-30*S}px,transparent ${VW-OX-BORDER*S-1}px)`:'none'; cv.style.webkitMaskImage=m; cv.style.maskImage=m; }
   const mob=VW<700||VW/VH<.8; MOBNAV=mob; frame.dark=undefined; const L=mob?{W:393,H:671,bw:6,logo:[16,20,40],nav:{right:369,y:20,h:40,gap:16,f:14}}:{W:1495,H:984,bw:12,logo:[203.5,40,64],nav:{right:1271.5,y:40,h:64,gap:40,f:14}};
@@ -516,6 +549,27 @@ function fit(){
 }
 fit();
 let lastW=VW; addEventListener('resize',()=>{ if(matchMedia('(pointer:coarse)').matches&&innerWidth===lastW){ VH=innerHeight; return; } lastW=innerWidth; fit(); });
+
+
+/* ---------- chapter progress bar (her Figma 2350:44056: 7 marks, one per chapter row) ---------- */
+/* ---------- chapter progress ruler (her Figma 2358:44299, "progress bar" Variant2): 7 chapter ticks with 3 small ticks between,
+   top left under the logo; ticks the reader has passed grow longer and bolder (big 12x3, small 8x2; ahead: big 8x2, small 4x2) */
+const CH=[0,5,8,14,15,22,26], prog=document.getElementById('prog'), progSvg=prog.querySelector('svg');
+CH.forEach((c,i)=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Chapter '+(i+1)); b.style.top=((21*i+1)/128*100)+'%';
+  b.addEventListener('click',e=>{ e.stopPropagation(); playScene(c); }); prog.appendChild(b); });
+let progKey='';
+function progTick(s){
+  let cur=0; for(let i=0;i<CH.length;i++) if(s>CH[i]||(i===0)) cur=i;
+  const end=i=>i+1<CH.length?CH[i+1]:NSCENE, p=cur+clamp((s-CH[cur])/(end(cur)-CH[cur]),0,1), lit=Math.floor(p*4+1e-6);
+  const key=String(lit); if(key===progKey) return; progKey=key;
+  let o='';
+  for(let t=0;t<25;t++){ const big=t%4===0, y=21*(t>>2)+5*(t%4)+(t%4?1:0), on=t<=lit;
+    o+= big ? (on?`<rect x="0" y="${y-.5}" width="12" height="3"/>`:`<rect x="0" y="${y}" width="8" height="2"/>`)
+            : (on?`<rect x="0" y="${y-.5}" width="8" height="2"/>`:`<rect x="0" y="${y-.5}" width="4" height="2"/>`); }
+  progSvg.innerHTML='<g fill="currentColor">'+o+'</g>';
+}
+function progFit(){ Object.assign(prog.style,{left:OX+16*S+'px',top:84*S+'px',width:12*S+'px',height:128*S+'px'}); }
+progFit();
 
 /* ---------- motion helpers ---------- */
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), lerp=(a,b,t)=>a+(b-a)*t;
@@ -541,6 +595,45 @@ function settle(now){
   tween={t0:now,d:Math.min(700,260+Math.abs(target-sy)*.9),y0:sy,y1:target,self:true};
 }
 
+
+/* ---------- swipe to play (her ask 2026-12-22): one swipe = one scene, the scene plays through on its own, then waits.
+   Pace: base length per scene; when a phrase is about to print while the last phrase is still being read, the scene holds until the voice is done
+   (same pace with sound off). Swipe during a scene skips to the next one; swipe back replays the previous scene. */
+const SCD={6:2,7:2,10:2.6,11:2.2,12:2,17:2,20:2.8,25:2.2};   // seconds per scene step; text prints fast so the voice reads naturally (others 1.5 s)
+const NOREST=new Set([1,6,10,11,17,25]);   // (her ask) these spots are mid-scene: play straight through them
+const RESTS=[]; for(let i=0;i<=NSCENE;i++) if(!NOREST.has(i)) RESTS.push(i);
+const nextRest=s=>RESTS.find(r=>r>s+1e-6)??NSCENE, prevRest=s=>{ let p=0; for(const r of RESTS) if(r<s-1e-6) p=r; return p; };
+const PLAY={s:0,on:false,start:0,end:0,last:0,busy:0};
+function playScene(k,keep){ if(k<0||k>=NSCENE) return; if(!keep){ voStop(); VLN.i=-1; VLN.end=0; } PLAY.s=k; PLAY.start=k; PLAY.end=nextRest(k); PLAY.on=true; PLAY.last=performance.now(); voLastS=k; lastS=k; }
+function restAt(s){ voStop(); VLN.i=-1; VLN.end=0; PLAY.on=false; PLAY.s=s; voLastS=s; lastS=s; }
+function stepNext(){ if(PLAY.on) playScene(PLAY.end); else playScene(Math.round(PLAY.s),true); }   // from rest the last phrase finishes; the next line waits for it
+function stepBack(){ const cur=PLAY.on?PLAY.start:prevRest(Math.round(PLAY.s)); if(cur>0) playScene(prevRest(cur)); else restAt(0); }
+// the voice leads: a line plays unbroken from the moment it starts printing; the scene moves so each later phrase prints right as she says it,
+// and the next line only starts once the last one is finished (a short breath between sentences)
+const VLN={i:-1,t0:0,end:0};
+function lineStart(i,now){ VLN.i=i; VLN.t0=now; VLN.end=now+VO_LINES[i][1]*1000; voPlay(i); }
+function playTick(now){
+  const dt=Math.min(80,now-PLAY.last); PLAY.last=now;
+  if(PLAY.on){ let ns=PLAY.s+dt/((SCD[Math.floor(PLAY.s)]||1.5)*1000);
+    if(VLN.i>0){ const L=VO_LINES[VLN.i], t=(now-VLN.t0)/1000; let pa=L[0], pt=0;
+      for(const [o,b] of L[2]){ if(t<o){ ns=Math.max(PLAY.s,pa+(b-pa)*((t-pt)/(o-pt))); break; } pa=b; pt=o; } }
+    for(let i=1;i<VO_LINES.length;i++){ const a=VO_LINES[i][0]; if(i!==VLN.i&&PLAY.s<a&&ns>=a){ if(now<VLN.end+250){ ns=Math.max(PLAY.s,a-.0005); } else { ns=a; lineStart(i,now); } break; } }
+    if(ns>=PLAY.end){ ns=PLAY.end; PLAY.on=false; } PLAY.s=ns; }
+  sy=PLAY.s*SEG;
+}
+(function swipeInput(){
+  let ty=null, tx=0, wheelT=0;
+  addEventListener('touchstart',e=>{ if(!e.touches||!e.touches[0]) return; ty=e.touches[0].clientY; tx=e.touches[0].clientX; },{passive:true});
+  addEventListener('touchmove',e=>{ if(e.cancelable) e.preventDefault(); },{passive:false});
+  addEventListener('touchend',e=>{ if(ty===null||!e.changedTouches||!e.changedTouches[0]) return; const t=e.changedTouches[0], dy=ty-t.clientY, dx=tx-t.clientX; ty=null;
+    if(Math.abs(dy)>36&&Math.abs(dy)>Math.abs(dx)){ dy>0?stepNext():stepBack(); } },{passive:true});
+  addEventListener('wheel',e=>{ e.preventDefault(); const now=performance.now(), idle=now-wheelT>260; wheelT=now;   // one flick = one step: wait for the wheel to go quiet
+    if(idle&&Math.abs(e.deltaY)>3) (e.deltaY>0?stepNext:stepBack)(); },{passive:false});
+  addEventListener('keydown',e=>{ const k=e.key;
+    if(k==='ArrowDown'||k==='PageDown'||k===' '||k==='ArrowRight'){ e.preventDefault(); stepNext(); }
+    else if(k==='ArrowUp'||k==='PageUp'||k==='ArrowLeft'){ e.preventDefault(); stepBack(); } });
+})();
+
 /* ---------- intro: the print run ---------- */
 let t0=0, introDone=reduce;
 let dingArmed=true;
@@ -550,9 +643,9 @@ const orangeFly={dx:(Math.random()<.5?-1:1)*(58+Math.random()*24), dy:-(34+Math.
 const TIP=[178,345];   // the pointing finger's tip on the 2, where the purple floods out from
 const OR=[249/255,87/255,28/255], PU=[117/255,7/255,118/255], BRD=[114/255,59/255,125/255];
 function frame(now){
-  settle(now);
+  playTick(now);
   const tm=introDone?99:(now-t0)/1000; if(tm>4)introDone=true;
-  const s=clamp(sy/SEG,0,NSCENE);
+  const s=clamp(sy/SEG,0,NSCENE); hopSounds(s); voTick(s,tm); progTick(s);
   if(s>.02&&!introDone){introDone=true;}
   const I=introDone?99:tm;
 
@@ -569,7 +662,7 @@ function frame(now){
   // scene 6: the hand frame: the pointing hand settles low left, her top hand comes in from the top right, a 0 sits in the frame
   const out5b=ease(seg(s,5,5.3)), toFrame=ease(seg(s,5.05,5.5)), topIn=out3(seg(s,5.15,5.6)), zeroP=out3(seg(s,5.45,5.65));
   // scene 7: the hands leave to their corners, the 0 counts up to 30 and moves over, %, the lying-flat phones appear one by one as the arrows skip across them
-  const leave6=ease(seg(s,6,6.48)), moveZ=ease(seg(s,6.02,6.36)), cnt30=30*ease(seg(s,6.04,6.42)), pct30P=out3(seg(s,6.2,6.36));
+  const leave6=ease(seg(s,6,6.48)), moveZ=ease(seg(s,6.02,6.36)), cnt30=30*ease(seg(s,5.47,5.6)), pct30P=out3(seg(s,6.2,6.36));
   const flatIn=i=>out3(seg(s,6.26+i*.12,6.42+i*.12)), hopP=i=>seg(s,6.34+i*.12,6.46+i*.12), backP=seg(s,6.38,6.58);
   // scene 8: all of it leaves up; "followed by high"; the letters of "abandonment" fall in heavy and land in the pile
   const out7=ease(seg(s,7,7.35)), folP=seg(s,7.1,7.35), abIn=k=>seg(s,7.3+k*.05,7.44+k*.05);
@@ -605,13 +698,17 @@ function frame(now){
   // scene 21: 15-minute grace periods
   const out20t=ease(seg(s,21,21.2)), graceP=seg(s,21.1,21.35), toGr=seg(s,21.2,21.35), arGr=seg(s,21.3,21.5), to3045=seg(s,21.55,21.75);
   // scene 22: the phone and the hand drop away, "express" falls in letter by letter, "Purchasing"
-  const out21=ease(seg(s,22,22.35)), xIn=i=>out3(seg(s,22.1+i*.07,22.27+i*.07)), purP=seg(s,22.6,22.85);
+  const out21=ease(seg(s,22,22.35)), xIn=i=>0, xpP=seg(s,22.1,22.32), sicP=seg(s,22.3,22.62);   // (her Figma) Express in white, then single-item checkout in lavender
   // scene 23: the riso sub, 86 counts up, %, "of Publix sub orders contained only one sub."
-  const out22=ease(seg(s,23,23.3)), cntA=seg(s,23.08,23.16), cntV=86*ease(seg(s,23.1,23.62)), pcP=ease(seg(s,23.2,23.3)), ofP=seg(s,23.26,23.36), subP=seg(s,23.32,23.48), sandP=out3(seg(s,23.4,23.62)), oneP=seg(s,23.56,23.7);   // (her ask) the rest comes in while 86 is still counting
+  const out22=ease(seg(s,23,23.3)), cntA=seg(s,23.08,23.16), cntV=86*ease(seg(s,23.1,23.22)), pcP=ease(seg(s,23.16,23.24)), ofP=seg(s,23.26,23.36), subP=seg(s,23.32,23.48), sandP=out3(seg(s,23.4,23.62)), oneP=seg(s,23.56,23.7);   // (her ask) the rest comes in while 86 is still counting
   // scene 24: the product page phone rises; "So why not..."; Apple Pay makes room
   const out23=ease(seg(s,24,24.3)), wIn=out3(seg(s,24.02,24.4)), whyP=seg(s,24.06,24.3), payT=seg(s,24.62,24.86), arW=seg(s,24.84,24.99);   // (her ask) the Pay button only comes once the line has printed, after a pause
   // scene 25: APPROVED! with the thumbs up; the product phone settles at the bottom left
-  const out24=ease(seg(s,25,25.3)), toPeek=ease(seg(s,25,25.45)), thumbA=ease(seg(s,25.04,25.36)), apprP=out3(seg(s,25.32,25.5));
+  const out24=ease(seg(s,25,25.12)), toPeek=0, thumbA=0, apprP=0;
+  // scene 25 (her ask): the tap presses Continue with Apple Pay and the checkout sheet slides up; it ends there for now
+  const tapC=seg(s,25.06,25.36), cPress=seg(s,25.1,25.16)*(1-seg(s,25.26,25.32)), shUp=out3(seg(s,25.36,25.7));
+  // scene 26 (her end screen for now): the PDP phone drops away, the line leaves up, the end note prints
+  const out25=ease(seg(s,26,26.35)), endP=seg(s,26.25,26.6);
 
   // phone screen rect through the scenes
   const BOT=FH-671; // phones that peek from the bottom stay on the bottom edge whatever the screen height
@@ -777,8 +874,8 @@ function frame(now){
     }
   }
   // scene 24-25: the product page phone rises, then settles bottom left for APPROVED!
-  if(wIn>0){ let rL=mv(R.scrW,0,(1-wIn)*(FH-R.scrW[1]+60)); if(toPeek>0) rL=lr(rL,mv(R.scrA,0,BOT),toPeek);
-    drawPDP(payT); bodyQ(rL,1); scrQ(rL,tPD,852,1);
+  if(wIn>0&&out25<1){ let rL=mv(R.scrW,0,(1-wIn)*(FH-R.scrW[1]+60)+out25*(FH-R.scrW[1]+60)); if(toPeek>0) rL=lr(rL,mv(R.scrA,0,BOT),toPeek);
+    drawPDP(payT,cPress,shUp); bodyQ(rL,1); scrQ(rL,tPD,852,1); drawTap(rL,298,794,tapC,P);
     if(AR5.p>0&&toPeek<1){ MULT(); quad(AR5.t,P(R.arrowW),{a:1-out24}); NORMAL(); } }
 
   // type: purple, multiplied like the Figma layers; print-run wipe from the left
@@ -839,7 +936,7 @@ function frame(now){
   if(arTap>0&&out19t<1) arQ('ar_tap.webp',[294.2,531.7,56.1,80.8],43.25,37.25,-62.6,arTap*(1-out19t),true);
   if(arE1>0&&out20t<1) arQ('ar_e1.webp',[41.7,285.3,90.7,83.9],50,64,83.4,arE1*(1-arE3)*(1-out20t),false);
   if(arE3>0&&out20t<1) arQ('ar_e3.webp',[42.1,314.3,74.9,75.3],42.75,47.75,83.4,arE3*(1-out20t),false);
-  if(arGr>0&&out21<1) arQ('ar_gr.webp',[193.9,320.8,152.3,86.2],44.75,126,-96.6,arGr*(1-out21),true,out21*(FH+80));
+  if(arGr>0&&out21<1) arQ('ar_gr.webp',[155.4,271.8,152.3,86.2],44.75,126,-96.6,arGr*(1-out21),true,out21*(FH+80));
 
   // the purple ground's type: lavender (230,214,236) and white, screened like her Figma layers
   SCREEN();
@@ -857,14 +954,15 @@ function frame(now){
   if(smartP>0&&out18t<1) nw('nsmart.webp',R.nsmart,smartP,-out18t*300,1-seg(s,19,19.2));
   if(tapTP>0&&out19t<1){ nw('ntapl.webp',R.ntap,tapTP,-out19t*300,1-seg(s,20,20.2)); nw('ntapw.webp',R.ntap,tapTP,-out19t*300,1-seg(s,20,20.2),WH); }
   if(earlP>0&&out20t<1) nw('nearl.webp',R.nearl,earlP,-out20t*300,1-seg(s,21,21.2));
-  if(graceP>0&&out21<1) nw('ngrace.webp',R.ngrace,graceP,-out21*300,1-seg(s,22,22.2));
-  if(purP>0&&out22<1) pw('tpurch.webp',R.tpurch,purP,-out22*480,1-seg(s,23,23.25));
+  if(graceP>0&&out21<1){ nw('ngrace.webp',R.ngrace,graceP,-out21*300,1-seg(s,22,22.2)); nw('ngracew.webp',R.ngrace,graceP,-out21*300,1-seg(s,22,22.2),WH); }   // (her Figma) "grace period" in white
+  if(out22<1){ const dy=-out22*480, fa=1-seg(s,23,23.25); nw('nexp.webp',R.nexp,xpP,dy,fa,WH); nw('nsic.webp',R.nsic,sicP,dy,fa); }
   if(cntA>0&&out23<1){ const dy=-out23*480, fa=1-seg(s,24,24.25);
     if(cntA>0){ const v=cntV; drawRoll(RD8,Math.floor(v/10)+clamp(v%10-9)); drawRoll(RD6,v%10);
       quad(RD8.t,P(mv(R.d8,0,dy)),{a:cntA*fa*clamp((Math.floor(v/10)+clamp(v%10-9))*1.5)}); quad(RD6.t,P(mv(R.d6,0,dy)),{a:cntA*fa}); }
     if(pcP>0){ drawRoll(RPC,0,'%'); quad(RPC.t,P(mv(sc(R.dpct,1+.08*(1-pcP)),0,dy)),{a:pcP*fa}); }
     nw('n86of.webp',R.n86of,ofP,dy,fa); nw('n86sub.webp',R.n86sub,subP,dy,fa); nw('n86one.webp',R.n86one,oneP,dy,fa); }
-  if(whyP>0&&out24<1) pw('twhy.webp',R.twhy,whyP,-out24*300,1-seg(s,25,25.25));
+  if(whyP>0&&out25<1) nw('npitch.webp',R.npitch,whyP,-out25*300,1-seg(s,26,26.25));
+  if(endP>0) nw('nend.webp',R.nend,endP);   // (her Figma) I pitched single-sub checkout on the PDP.
   // APPROVED! sits on the thumbs-up hand's paper, so it stays purple, overprinted
   MULT(); if(apprP>0) quad(T['tappr.webp'],P(sc(R.tappr,1+.12*(1-apprP))),{a:apprP});
   NORMAL();
@@ -878,6 +976,7 @@ function frame(now){
   if(fade1>0&&AR1.p>0) quad(AR1.t,P(mv(R.arrow1,0,ty1)),{a:fade1});
 
   // frame border + logo on top
+  prog.classList.toggle('dark',flood>.8);
   const dark=flood>.8&&MOBNAV; if(dark!==frame.dark){ frame.dark=dark; nav.classList.toggle('dark',dark); if(EMB) parent.postMessage(dark?'riso-dark':'riso-light','*'); }
   requestAnimationFrame(frame);
 }
@@ -902,7 +1001,7 @@ function frame(now){
     if(document.fonts) document.fonts.load('900 136px Montserrat').then(()=>{ODO.m=null;ODO.key='';}).catch(()=>{});
   }catch(e){ if(EMB) parent.postMessage('riso-ready','*'); document.getElementById('fail').textContent='Could not load '+e; document.getElementById('fail').style.display='grid'; }
 })();
-window.__cs={get s(){return sy/SEG}, go:s=>{scrollTo(0,s*SEG);}, skip:()=>{introDone=true;}, sound:(on,ctx)=>{ if(ctx) AC=ctx; soundOn=!!(on&&AC); }};
+window.__cs={get s(){return sy/SEG}, go:s=>{restAt(clamp(s,0,NSCENE)); sy=PLAY.s*SEG;}, play:k=>playScene(k), skip:()=>{introDone=true;}, sound:(on,ctx)=>{ if(ctx) AC=ctx; soundOn=!!(on&&AC); loadHop(); loadVO(); }};
 })();
 </script>
 </body>

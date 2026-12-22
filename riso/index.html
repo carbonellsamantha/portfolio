@@ -106,8 +106,10 @@ canvas.relief{position:absolute;left:-8%;top:-8%;width:116%;height:116%;pointer-
 .marquee img{display:block;opacity:.48}
 /* tooltip */
 #tip{position:fixed;left:0;top:0;z-index:60;pointer-events:none;will-change:transform}
-#tip .b{display:flex;align-items:center;min-height:48px;padding:8px 16px;background:var(--p);color:#fff;font:500 12px/1.15 Montserrat,system-ui,sans-serif;white-space:nowrap;border-radius:2px 16px 16px 16px;box-shadow:0 4px 4px rgba(0,0,0,.16);transform-origin:0 0;opacity:0;transform:translate3d(0,6px,0) scale(.96);filter:blur(3px);transition:opacity .22s ease,transform .3s cubic-bezier(.4,0,.2,1),filter .22s ease}
-#tip.on .b{opacity:1;transform:none;filter:blur(0);transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1),filter .5s cubic-bezier(.16,1,.3,1)}
+#tip .b{display:flex;align-items:center;min-height:48px;padding:8px 16px;background:var(--p);color:#fff;font:500 12px/1.15 Montserrat,system-ui,sans-serif;white-space:nowrap;border-radius:2px 16px 16px 16px;box-shadow:0 4px 4px rgba(0,0,0,.16);transform-origin:0 0;opacity:0;transform:translate3d(0,6px,0) scale(.96);filter:blur(3px);transition:background-color .2s,opacity .22s ease,transform .3s cubic-bezier(.4,0,.2,1),filter .22s ease}
+#tip.on .b{opacity:1;transform:none;filter:blur(0);transition:background-color .2s,opacity .5s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1),filter .5s cubic-bezier(.16,1,.3,1)}
+/* not ready yet: the same note in deep red */
+#tip.warn .b{background:#8f1424}
 #tip .t{transition:opacity .25s ease}
 #tip.fx .b{border-radius:16px 2px 16px 16px;transform-origin:100% 0}
 #tip.fy .b{border-radius:16px 16px 16px 2px;transform-origin:0 100%}
@@ -230,6 +232,9 @@ const rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.le
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 
+/* how many case studies the page shows, in order: checkout, Nuano, size consolidation, 4th, 5th. 3 for the peer review
+   (user, 2026-12-22); set it back to 5 to bring the 4th (tomatoes) and 5th (paw prints) back. The tuner still shows all 5 */
+const CASES=window.TUNE?5:3;
 /* Personal notes for the photos */
 const NOTES={
   croissant:'I’m a baker. Love<br>making bread.',
@@ -238,7 +243,10 @@ const NOTES={
   keychain:'I’ve been studying<br>Japanese for 3 years.',
   sakura:'My husband proposed to me<br>at Hikone Castle under<br>a sakura tree.',
   tomato:'I went to La Tomatina<br>in Spain in 2025.',
-  paws:'My dog, Dapple,<br>is 5 years old.'
+  paws:'My dog, Dapple,<br>is 5 years old.',
+  // red ones, shown on click for anything that isn't built yet; soonIn is for the nav while the Checkout case study is open
+  soon:'This isn’t ready yet. Try viewing<br>the Checkout case study.',
+  soonIn:'This isn’t ready yet.'
 };
 const LOGOS=[['publix',111,25],['carmax',128,25],['jbhunt',129,33],['arrow',134,27],['hopper',121,32],['dominion',104,37],['vcu',135,29],['oneok',131,40],['winndixie',132,19]];
 
@@ -259,7 +267,7 @@ const L={
       btns:[{x:1049,y:321,d:.14},{x:359,y:726,d:.06}],
       // 3rd case study (Figma 2275:36289): phone 1 leaves up, Nuano grows into its place, a 3rd phone rises in, sakura blow in
       third:{x:66,y:262,w:1294,h:862,d:.1},
-      heads3:{x:1027,y:636,t:['3rd case study','title goes here'],d:.14},btn3:{x:1027,y:704,d:.14},
+      heads3:{x:1027,y:636,t:['product','size','consolidation'],d:.14},btn3:{x:1027,y:726,d:.14},
       scene:{len:1.6,back:[-28,-177,1379,919],move1:[-97,-405],sakura:{x:12,y:220,w:1471,h:544},
         // 4th case study (Figma 2294:10493): Nuano lifts off, phone 3 moves up into phone 1's old spot, a 4th phone rises in, tomatoes blow in
         hold:.35,len2:1.6,third2:[81,36,1340,893],move3:[22,-405],tomato:{x:-1010,y:-115,w:3474,h:833},
@@ -287,7 +295,7 @@ const L={
       steps:{seg:1.2,hold:.3,botR:[15,330],botL:[0,270]},
       // zig zag on mobile too (user, 2026-12-18): Nuano/phone 4 sit high on the left, phones 3/5 low on the right, the button under Nuano
       third:{x:-255,y:46,w:888,h:592,d:.08},
-      heads3:{x:32,y:125,t:['3rd case study','title goes here'],d:.12},btn3:{x:274,y:458,d:.1,sm:1},
+      heads3:{x:32,y:125,t:['product','size','consolidation'],d:.12},btn3:{x:274,y:458,d:.1,sm:1},
       scene:{len:1.6,back:[-268,-30,915,610],move1:null,sakura:{x:-301,y:175,w:995,h:368},
         hold:.35,len2:1.6,third2:[-255,46,888,592],move3:null,tomato:{x:-604,y:140,w:1600,h:384},
         hold2:.35,len3:1.6,paws:{x:-1100,y:250,w:2003,h:232}},
@@ -344,21 +352,21 @@ function build(){
   w+=box('sakura',SK.x,SK.y,SK.w,SK.h,layer('<canvas class="scv"></canvas>','orange')+layer('<canvas class="scv"></canvas>','purple'),'gfx sk');
   // tomato vine (Figma Component 15): stem, leaves and tomato clusters drawn on a canvas per ink, padded so they can blow in
   const TO=Wk.scene.tomato;
-  w+=box('tomato',TO.x,TO.y,TO.w,TO.h,layer('<canvas class="tcv"></canvas>','orange')+layer('<canvas class="tcv"></canvas>','purple'),'gfx sk');
+  if(CASES>3) w+=box('tomato',TO.x,TO.y,TO.w,TO.h,layer('<canvas class="tcv"></canvas>','orange')+layer('<canvas class="tcv"></canvas>','purple'),'gfx sk');
   // paw trail: each print stamped on a canvas per ink as the invisible dog walks across
   const PO=Wk.scene.paws;
-  w+=box('paws',PO.x,PO.y,PO.w,PO.h,layer('<canvas class="pcv"></canvas>','orange')+layer('<canvas class="pcv"></canvas>','purple'),'gfx sk');
+  if(CASES>4) w+=box('paws',PO.x,PO.y,PO.w,PO.h,layer('<canvas class="pcv"></canvas>','orange')+layer('<canvas class="pcv"></canvas>','purple'),'gfx sk');
   // phone 5 (checkout placeholder) under phone 4, phone 4 (Nuano placeholder) under phone 3, phone 3 under Nuano (Figma)
-  for(const k of ['fifth','fourth','third','back','front']){const o=Wk[k], src=k==='fifth'?'front':k==='fourth'?'back':k;   // phone 3 has its own screen (catering size picker recording, 2026-12-18)
+  for(const k of ['fifth','fourth','third','back','front'].slice(5-CASES)){const o=Wk[k], src=k==='fifth'?'front':k==='fourth'?'back':k;   // phone 3 has its own screen (catering size picker recording, 2026-12-18)
     w+=box(k,o.x,o.y,o.w,o.h,`<img class="still" src="img/${src}-still.webp" alt="" draggable="false">`+(GLON?'':canAlphaWebm?`<video muted loop playsinline preload="auto" src="media/${src}.webm" aria-hidden="true"></video>`
       :canStack?(c=>`<video class="stk" muted loop playsinline autoplay preload="auto" src="media/${src}-stack.mp4" aria-hidden="true" style="left:${c[0]/20}%;top:${c[1]/13.33}%;width:${c[2]/20}%;height:${c[3]/13.33}%"></video><canvas class="stk" style="left:${c[0]/20}%;top:${c[1]/13.33}%;width:${c[2]/20}%;height:${c[3]/13.33}%"></canvas>`)(STK[src]):''),'phone');}
   Wk.heads.forEach((o,i)=>{w+=`<div class="pos head${o.r?' r':''}" data-n="head${i}" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`});
   Wk.btns.forEach((o,i)=>{w+=`<a class="pos btn${o.sm?' sm':''}" data-n="btn${i}" href="${i?'#':'#checkout'}" style="left:${o.x}px;top:${o.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> ${i?'Nuano':'Checkout'} case study</span></a>`});
   {const o=Wk.heads3, b=Wk.btn3; w+=`<div class="pos head" data-n="head3" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`;
-   w+=`<a class="pos btn${b.sm?' sm':''}" data-n="btn3" href="#" style="left:${b.x}px;top:${b.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> third case study</span></a>`;}
-  {const o=Wk.heads4, b=Wk.btn4; w+=`<div class="pos head${o.r?' r':''}" data-n="head4" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`;
+   w+=`<a class="pos btn${b.sm?' sm':''}" data-n="btn3" href="#" style="left:${b.x}px;top:${b.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> Product size consolidation case study</span></a>`;}
+  if(CASES>3){const o=Wk.heads4, b=Wk.btn4; w+=`<div class="pos head${o.r?' r':''}" data-n="head4" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`;
    w+=`<a class="pos btn${b.sm?' sm':''}" data-n="btn4" href="#" style="left:${b.x}px;top:${b.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> fourth case study</span></a>`;}
-  {const o=Wk.heads5, b=Wk.btn5; w+=`<div class="pos head${o.r?' r':''}" data-n="head5" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`;
+  if(CASES>4){const o=Wk.heads5, b=Wk.btn5; w+=`<div class="pos head${o.r?' r':''}" data-n="head5" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`;
    w+=`<a class="pos btn${b.sm?' sm':''}" data-n="btn5" href="#" style="left:${b.x}px;top:${b.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> fifth case study</span></a>`;}
   cvW.innerHTML=w;
   /* marquee: enough copies of the 9 logos to cover any width twice */
@@ -368,7 +376,7 @@ function build(){
   [...track.children].forEach((c,i)=>{if(i>=LOGOS.length)c.setAttribute('aria-hidden','true')});
   /* nav */
   const [lx,ly,ls]=lay.logo, N=lay.nav;
-  nav.innerHTML=`<div class="veil"></div><a class="logo" href="#"><img src="img/logo.webp?v=patch" alt="Smashley home"></a><ul><li><a class="on" href="#">Portfolio</a></li><li><a href="#">About</a></li><li><a href="#">Resume <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M4 2h4v4" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></a></li><li><button class="snd" type="button" aria-label="Background music" aria-pressed="false" title="Background music"><i></i><i></i><i></i><i></i></button></li></ul>`;
+  nav.innerHTML=`<div class="veil"></div><a class="logo" href="#"><img src="img/logo.webp?v=patch" alt="Smashley home"></a><ul><li><a class="on" href="#">Portfolio</a></li><li><a href="#" data-soon>About</a></li><li><a href="#" data-soon>Resume <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M4 2h4v4" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></a></li><li><button class="snd" type="button" aria-label="Background music" aria-pressed="false" title="Background music"><i></i><i></i><i></i><i></i></button></li></ul>`;
   nav.querySelector('.snd').addEventListener('click',()=>setMusic(!MUS.on));
   document.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{const p=im.closest('.in');if(p)p.style.display='none';else if(im.closest('.cell'))im.replaceWith(Object.assign(document.createElement('span'),{textContent:im.alt,style:'font-weight:700;opacity:.5;text-transform:uppercase;font-size:12px'}))}));
   document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
@@ -508,7 +516,7 @@ function collect(){
   els.forEach(e=>{ const w=e.el.querySelector(':scope>.edge'); if(w) e.edge=[...w.children]; if(!e.of&&RELIEF[e.n]) e.relief=RELIEF[e.n]; });
   els.forEach(e=>{e.cs=Math.cos(e.r*Math.PI/180);e.sn=Math.sin(e.r*Math.PI/180);});
   const by=n=>els.find(e=>e.n===n);
-  targets=[{e:by('latte'),note:'latte'},...(by('keychain')?[{e:by('keychain'),note:'keychain'}]:[]),{e:by('croissant'),note:'croissant'},{e:by('front'),block:1},{e:by('back'),block:1},{e:by('third'),block:1},{e:by('fourth'),block:1},{e:by('fifth'),block:1},{e:by('plants'),note:'plants',when:()=>V.away<.3},{e:by('sakura'),note:'sakura',hit:sakuraHit},{e:by('tomato'),note:'tomato',hit:tomatoHit},{e:by('paws'),note:'paws',hit:pawsHit}];
+  targets=[{e:by('latte'),note:'latte'},...(by('keychain')?[{e:by('keychain'),note:'keychain'}]:[]),{e:by('croissant'),note:'croissant'},{e:by('front'),block:1},{e:by('back'),block:1},{e:by('third'),block:1},{e:by('fourth'),block:1},{e:by('fifth'),block:1},{e:by('plants'),note:'plants',when:()=>V.away<.3},{e:by('sakura'),note:'sakura',hit:sakuraHit},{e:by('tomato'),note:'tomato',hit:tomatoHit},{e:by('paws'),note:'paws',hit:pawsHit}].filter(t=>t.e);
 }
 
 function fit(){
@@ -526,7 +534,8 @@ function fit(){
   M.setW=Wk.cell[0]*LOGOS.length*s;
   // pin the phones stage to the actual visible height so the marquee always docks to the very bottom
   stage.style.height=(touchUI&&hasDvh)?'100dvh':vh+'px'; {const S=lay.work.scene; work.style.height=vh*(1+S.len+S.hold+S.len2+S.hold2+S.len3)+'px';}
-  if(lay.work.steps){const M=lay.work.steps; work.style.height=vh*(1+4*M.seg+3*M.hold)+'px';}
+  if(lay.work.steps){const M=lay.work.steps; work.style.height=vh*(1+(CASES-1)*M.seg+(CASES-2)*M.hold)+'px';}
+  else if(CASES<5){const S=lay.work.scene; work.style.height=vh*(1+S.len+(CASES>3?S.hold+S.len2:0))+'px';}
   fitPlants(); sizeVine(); fitKeychain(); fitSakura(); sizeSakura(); fitTomato(); sizeTomato(); fitPaws(); sizePaws();
   /* nav */
   const [lx,ly,ls]=lay.logo, N=lay.nav, f=Math.max(13,N.f*Math.min(1,s*1.05));
@@ -569,16 +578,19 @@ async function sfxClick(){
 // runs after each element's own handler, so "Enter with audio" (which turns sound on) clicks and "without" stays silent
 // phones and case study titles lead into a case study too, so they click like links (user, 2026-12-19)
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#ld button,a.btn,#nav a,#nav .snd,.head');
-  if(!t){ if(!booted) return; hitAt(e.clientX,e.clientY); if(!HIT_PHONE) return; if(MUS.on) sfxClick(); if(HIT_PHONE.e.n==='front') location.hash='checkout'; return; }
+  if(!t){ if(!booted) return; hitAt(e.clientX,e.clientY); if(!HIT_PHONE) return; if(MUS.on) sfxClick(); if(HIT_PHONE.e.n==='front') location.hash='checkout'; else soon(e); return; }
   if(MUS.on||t.classList.contains('snd')) sfxClick();
-  if(CASE.el&&t.matches('#nav .logo,#nav a.on')) caseBack();   // the logo and Portfolio lead home from the case study
+  // the logo always goes to the top of the riso homepage, from the case study too (user, 2026-12-22); Portfolio returns to where you were
+  if(CASE.el&&t.matches('#nav .logo,#nav a.on')){ if(t.matches('.logo')) CASE.y=0; caseBack(); }
+  else if(t.matches('#nav .logo,#nav a.on')) scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+  if(t.matches('[data-soon],a.btn[href="#"],.head:not([data-n=head0])')) soon(e,t);
   if(t.dataset.n==='head0') location.hash='checkout'; });   // the View button is a plain #checkout link
 /* the checkout case study opens in the page at #checkout, so the nav, logo, border, cursor and music never reload and Back
    returns to the same spot. The canvas and videos rest while it's open */
 const CASE={el:null,win:null,y:0,pushed:false};
 function caseSound(){ try{ CASE.win.__cs.sound(MUS.on,MUS.ctx); }catch(_){} }   // its sounds follow the music bars, on the same audio context
 function caseOpen(){
-  if(CASE.el) return; CASE.y=scrollY; showTip(null); touchTip=null; cur.classList.remove('cs','dk','photo');
+  if(CASE.el) return; CASE.y=scrollY; SOON.until=0; showTip(null); touchTip=null; cur.classList.remove('cs','dk','photo');
   document.documentElement.classList.add('incase'); nav.style.transform='';
   document.querySelectorAll('video').forEach(v=>v.pause());
   const d=CASE.el=document.createElement('div'); d.id='cs';
@@ -1078,9 +1090,10 @@ function ptrMove(e){
   if(!P.inside){P.inside=true; C.rx=C.tx=e.clientX; C.ry=C.ty=e.clientY; cur.classList.add('vis');}
   cur.classList.toggle('link',!!e.target.closest('a,button,.head[data-n=head0]'));
 }
-document.addEventListener('mouseleave',()=>{P.inside=false;cur.classList.remove('vis');P.cx=P.cy=-999;showTip(null);});
+document.addEventListener('mouseleave',()=>{P.inside=false;cur.classList.remove('vis');P.cx=P.cy=-999;SOON.until=0;showTip(null);});
 addEventListener('pointerdown',e=>{ vineBurst(e.clientX,e.clientY); if(e.pointerType==='mouse'){cur.classList.add('down');return;}
   // touch: tap a photo to read its note for a few seconds
+  if(SOON.until){ SOON.until=0; showTip(null); }
   const t=hitAt(e.clientX,e.clientY); if(t){touchTip={x:e.clientX,y:e.clientY,until:performance.now()+2800}; C.tx=e.clientX; C.ty=e.clientY; showTip(t.note);} },{passive:true});
 addEventListener('pointerup',()=>cur.classList.remove('down'));
 // phones: tilt moves the camera (iOS asks permission on the first tap)
@@ -1093,12 +1106,28 @@ addEventListener('touchend',function ask(){ removeEventListener('touchend',ask);
 let touchTip=null, tipNote=null, swapT, tbC=null;
 const tipB=tip.querySelector('.b');
 function tipBox(){ if(!tbC) tbC={w:tipB.offsetWidth,h:tipB.offsetHeight}; return tbC; }
+/* clicking something that isn't built yet: the note turns red at the cursor (or at the tapped spot) for a few seconds,
+   or until the mouse moves well away */
+const SOON={until:0,x:0,y:0,mouse:false,note:'soon'};
+function soon(e,t){
+  const key=!e.clientX&&!e.clientY, r=key&&t&&t.getBoundingClientRect();   // Enter on a focused link has no pointer position
+  SOON.x=r?r.left+r.width/2:e.clientX; SOON.y=r?r.bottom-8:e.clientY; SOON.mouse=!key&&finePointer&&P.inside;
+  SOON.until=performance.now()+3800; SOON.note=CASE.el?'soonIn':'soon'; touchTip=null;
+  if(!SOON.mouse||!tipNote){ C.tx=SOON.x; C.ty=SOON.y; }
+  showTip(SOON.note);
+}
+function soonOn(now){
+  if(!SOON.until) return false;
+  if(now<SOON.until&&!(SOON.mouse&&Math.hypot(P.cx-SOON.x,P.cy-SOON.y)>160)) return true;
+  SOON.until=0; showTip(null); return false;
+}
 function showTip(note){
   if(note===tipNote) return;
   const was=tipNote; tipNote=note;
   if(!note){tip.classList.remove('on');return;}
-  if(was&&tip.classList.contains('on')){ tipT.classList.add('swap'); clearTimeout(swapT); swapT=setTimeout(()=>{tipT.innerHTML=NOTES[note];tbC=null;tipT.classList.remove('swap')},200); }
-  else{ tipT.innerHTML=NOTES[note]; tbC=null; tip.classList.add('on'); }
+  tip.classList.toggle('warn',note.startsWith('soon')); clearTimeout(swapT);
+  if(was&&tip.classList.contains('on')){ tipT.classList.add('swap'); swapT=setTimeout(()=>{tipT.innerHTML=NOTES[note];tbC=null;tipT.classList.remove('swap')},200); }
+  else{ tipT.innerHTML=NOTES[note]; tipT.classList.remove('swap'); tbC=null; tip.classList.add('on'); }
 }
 
 /* ---------- marquee ---------- */
@@ -1112,7 +1141,7 @@ let SF=0, SF2=0, SF3=0, MS=0;
 // vine behind 1 and 2, sakura blows in for 3, tomatoes for 4, the paw trail for 5
 function mobStep(x){
   const M=lay.work.steps; if(!M){ MS=0; return; }
-  let s=0; for(let k=0;k<4;k++){ s=k+clamp((x-k*(M.seg+M.hold))/M.seg); if(s<k+1) break; }
+  let s=0; for(let k=0;k<CASES-1;k++){ s=k+clamp((x-k*(M.seg+M.hold))/M.seg); if(s<k+1) break; }
   MS=s; SF=clamp(s-1); SF2=clamp(s-2); SF3=clamp(s-3);
 }
 const MOB_I={front:0,head0:0,btn0:0,back:1,head1:1,btn1:1,third:2,head3:2,btn3:2,fourth:3,head4:3,btn4:3,fifth:4,head5:4,btn5:4};
@@ -1176,7 +1205,8 @@ const HERO_Z={croissant:-480,latte:-200,keychain:-200,Headline:-120,line:-180,o:
 const WORK_Z={front:-180,back:-240,third:-360,fourth:-420,fifth:-480,head0:-60,head1:-120,head3:-180,head4:-240,head5:-300,btn0:-60,btn1:-120,btn3:-180,btn4:-240,btn5:-300,plants:-640,sakura:-640,tomato:-640,paws:-640}, WORK_S={plants:1.03,sakura:1.15,tomato:1,paws:1};
 let sy=scrollY, t0=performance.now(), last=t0, raf;
 function loop(now){
-  if(CASE.el){ last=now; if(P.inside&&finePointer) curMove(); raf=requestAnimationFrame(loop); return; }   // resting while the case study is open
+  if(CASE.el){ last=now; if(P.inside&&finePointer) curMove();
+    if(soonOn(now)&&SOON.mouse){ C.tx+=(P.cx-C.tx)*(reduce?1:.16); C.ty+=(P.cy-C.ty)*(reduce?1:.16); } tipPlace(); raf=requestAnimationFrame(loop); return; }   // resting while the case study is open
   const dt=Math.min(.05,(now-last)/1000); last=now;
   const t=(now-t0)/1000, vh=vhh();
   // phones follow the real scroll directly: smoothing on top of iOS momentum scrolling reads as tiny jumps
@@ -1267,6 +1297,7 @@ function loop(now){
   // marquee: slow, eases down on hover
   if(M.setW){ M.v+=((M.hover?.25:1)-M.v)*.05; if(!reduce) M.x-=M.v*(M.setW/40)*dt; if(M.x<=-M.setW) M.x+=M.setW; track.style.transform=`translate3d(${M.x.toFixed(2)}px,0,0) scale(${scale})`; }
   // cursor + notes
+  const so=soonOn(now);
   if(P.inside&&finePointer){
     const hit=booted?hitAt(P.cx,P.cy):null;
     // over a phone the ring becomes the arrow circle; titles and buttons keep the normal cursor (user, 2026-12-18)
@@ -1274,18 +1305,22 @@ function loop(now){
     cur.classList.toggle('cs',cs);
     if(cs&&now-LUM.t>90){ LUM.t=now; const l=lumUnder(HIT_PHONE); if(l!==null) LUM.dark=LUM.dark?l<.62:l<.5; }   // a little hysteresis so it doesn't flicker
     cur.classList.toggle('dk',cs&&LUM.dark);
-    showTip(hit&&!cs?hit.note:null); cur.classList.toggle('photo',!!hit&&!cs&&!cur.classList.contains('link'));
+    showTip(so?SOON.note:hit&&!cs?hit.note:null); cur.classList.toggle('photo',!!hit&&!cs&&!cur.classList.contains('link'));
     curMove();
-    C.tx+=(P.cx-C.tx)*(reduce?1:.16); C.ty+=(P.cy-C.ty)*(reduce?1:.16);
+    if(!so||SOON.mouse){ C.tx+=(P.cx-C.tx)*(reduce?1:.16); C.ty+=(P.cy-C.ty)*(reduce?1:.16); }
   } else if(touchTip){ if(now>touchTip.until){touchTip=null;showTip(null);} }
-  // keep the note on screen: flip to the other side of the cursor near the edges
+  tipPlace();
+  glRender();
+  raf=requestAnimationFrame(loop);
+}
+// keep the note on screen: flip to the other side of the cursor near the edges
+function tipPlace(){
   const tb=tipBox(), m=lay.bw+10; let nx=C.tx+13, ny=C.ty+13;
   const fx=nx+tb.w>innerWidth-m, fy=ny+tb.h>innerHeight-m;
   if(fx) nx=C.tx-13-tb.w; if(fy) ny=C.ty-13-tb.h;
+  nx=clamp(nx,m,Math.max(m,innerWidth-m-tb.w));   // on a narrow phone the flipped note could run off the other edge
   tip.classList.toggle('fx',fx); tip.classList.toggle('fy',fy);
   tip.style.transform=`translate3d(${nx.toFixed(1)}px,${ny.toFixed(1)}px,0)`;
-  glRender();
-  raf=requestAnimationFrame(loop);
 }
 
 /* ---------- intro: the two-pass print run on the hero ---------- */
@@ -1562,7 +1597,7 @@ function glVideos(){
 function glVidGate(force){
   if(!GLON||reduce) return;
   for(const s in GLX.vids){ const S=GLX.vids[s]; if(!S.ok) continue;
-    const t=GT(); let near=(!t||t.videos!==false)&&VIS_ON&&(!lay.work.steps||Object.keys(PHONE_SRC).some(n=>PHONE_SRC[n]===s&&MOB_I[n]-MS>-1.02&&MOB_I[n]-MS<2.02));
+    const t=GT(); let near=(!t||t.videos!==false)&&VIS_ON&&(!lay.work.steps||Object.keys(PHONE_SRC).some(n=>PHONE_SRC[n]===s&&els.some(e=>e.n===n)&&MOB_I[n]-MS>-1.02&&MOB_I[n]-MS<2.02));
     if(near&&(S.v.paused||force)) S.v.play().catch(()=>{}); else if(!near&&!S.v.paused) S.v.pause(); }
 }
 function glVidTex(s){

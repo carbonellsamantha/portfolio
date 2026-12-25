@@ -2,13 +2,13 @@
 <html lang="en" class="js">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
 <title>Riso concept</title>
 <meta name="claude:search" content="A riso-print style portfolio homepage prototype: a 'my Work' hero with a halftone croissant and latte, then a case study section with two phones playing app demos over a band of halftone plants and a scrolling client logo marquee. Hovering a photo shows a personal note, with a custom ring cursor and scroll parallax. The checkout phone, title and View button open its scrolling case study.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--p:#723B7D;--o:#F9571C;--paper:#FCF9F3;--bw:12px;--ink:#444}
 *{box-sizing:border-box;margin:0}
@@ -77,6 +77,8 @@ canvas.relief{position:absolute;left:-8%;top:-8%;width:116%;height:116%;pointer-
 #nav{position:fixed;left:0;right:0;top:0;z-index:30;pointer-events:none}
 #nav a{pointer-events:auto}
 #nav .veil{position:absolute;left:0;right:0;top:0;background:linear-gradient(var(--paper) 55%,rgba(252,249,243,0));opacity:0;transition:opacity .6s ease}
+#nav .veil{left:-15%;right:-15%}
+#nav .veil::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:120px;background:var(--paper)}  /* spare paper, so its edges never show while the nav tilts */
 #nav.scrolled .veil{opacity:.94}
 #nav .logo{position:absolute;display:block}
 #nav .logo img{display:block;width:100%;height:100%;transition:opacity .2s}
@@ -150,14 +152,14 @@ html.cursor #ld.ask:not(.go) button{cursor:pointer!important}
 #cs{position:fixed;inset:0;z-index:25;opacity:0;transition:opacity .45s ease}
 #cs.on{opacity:1}
 #cs iframe{display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:light}
-#gl,#hero,#work{transition:opacity .4s ease,visibility 0s}
-html.incase #gl,html.incase #hero,html.incase #work{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
+#gl,#hero,#work,#me{transition:opacity .4s ease,visibility 0s}
+html.incase #gl,html.incase #hero,html.incase #work,html.incase #me{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
 html.incase #hero *,html.incase #work *{pointer-events:none!important}
 html.incase.gl #paper{display:block}
 html.incase #nav .veil{opacity:0}
 /* iPhones only send clicks from things that look clickable, and the phones are drawn on the canvas */
-html:not(.cursor) #work .stage{cursor:pointer;-webkit-tap-highlight-color:transparent}
-@media (prefers-reduced-motion:reduce){#cs,#gl,#hero,#work{transition:none!important}}
+html:not(.cursor) #work .stage,html:not(.cursor) #loop{cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){#cs,#gl,#hero,#work,#me{transition:none!important}}
 #ld .hole{position:absolute;inset:50%;box-shadow:0 0 0 150vmax var(--p);transition:inset 1.1s cubic-bezier(.65,0,.25,1)}
 #ld.go .hole{inset:var(--bw,12px)}
 /* entry screen (Figma 2284:3498): logo + "Enter with / without audio", then the purple border shrinks to the frame */
@@ -177,7 +179,79 @@ html:not(.cursor) #work .stage{cursor:pointer;-webkit-tap-highlight-color:transp
 #ld.go .ch{opacity:0;transform:translateY(8px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){#ld:not(.ask){display:none}.pre .in,.pre .line span{opacity:1}#tip .b,#tip.on .b{transition:opacity .2s;transform:none;filter:none}}
+/* "my AI loop" water: a full-screen section between the 2nd and 3rd case studies, in the normal flow of the page */
+#work{overflow-anchor:none}
+#pin{position:absolute;left:0;right:0;top:0;height:100%}
+/* a finger turns the camera on touch screens: sideways drags are ours, and holding must not select text or open a menu */
+html,body,#hero,#work,#me,#nav,#spot{touch-action:pan-y pinch-zoom}
+@media (hover:none){body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
+#loop{position:relative;z-index:1;overflow:hidden;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent;color:#1c0f20}
+#loop canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#loop .ttl{position:absolute;left:50%;top:45%;margin:0;transform:translate(-50%,-50%);color:var(--p);font-size:clamp(64px,11vw,160px);line-height:.72;letter-spacing:-.04em;text-align:center}
+#loop.gl .ttl{opacity:0;pointer-events:none}
+#loop ol{list-style:none;margin:0;padding:0}
+:is(#loop,#spot) .boat{position:absolute;left:0;top:0;width:260px;will-change:transform}
+:is(#loop,#spot) .shade{position:absolute;inset:8px;border-radius:8px;box-shadow:0 16px 32px #0c0c0d66;will-change:transform,opacity}
+:is(#loop,#spot) .card{position:relative;padding:16px 16px 24px 14px;border-radius:8px;background:linear-gradient(#ffffffc2,#ffffffc2),url(img/loop-paper.jpg) 0 0/480px;background-color:#fff}
+:is(#loop,#spot) h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:20px;font-weight:700;line-height:1;letter-spacing:-.02em;color:var(--p)}
+:is(#loop,#spot) h3 b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--p);color:#fff;font-size:16px;line-height:24px;text-align:center;letter-spacing:0}
+:is(#loop,#spot) .card p{margin:0;padding-left:32px;font-size:14px;line-height:1.35}
+:is(#loop,#spot) .tag{position:absolute;left:50%;top:50%;padding:4px 12px;border-radius:99px;background:#ff6c2f url(img/loop-paper.jpg) 0 0/480px;background-blend-mode:multiply;color:#fff;font-size:12px;font-weight:700;line-height:1.35;white-space:nowrap;box-shadow:0 10px 18px -6px #0c0c0d66;will-change:transform}
+#loop.ring .card{padding:12px 10px 16px}
+#loop.ring h3{gap:7px;margin-bottom:7px}
+/* phones: the user's mobile mockup (Figma AI-loop 19:771, 19:879). #spot is the tapped card over the purple */
+:is(#loop.phone,#spot) .card{padding:12px 12px 16px 8px;border-radius:2px}
+:is(#loop.phone,#spot) .shade{border-radius:2px}
+:is(#loop.phone,#spot) h3{font-size:14px;line-height:18px;gap:8px;margin-bottom:4px;letter-spacing:0;white-space:nowrap}
+:is(#loop.phone,#spot) h3 b{width:18px;height:18px;font-size:12px;line-height:18px}
+:is(#loop.phone,#spot) .card p{padding-left:26px;font-size:12px;line-height:16px}
+:is(#loop.phone,#spot) .tag{font-size:10px;line-height:14px;padding:2px 10px}
+#loop .ink{height:auto;inset:auto;left:0;z-index:7;pointer-events:none;mix-blend-mode:multiply}
+#loop .ink[hidden],#spot[hidden]{display:none}
+#loop .boat:focus-visible{outline:2px solid var(--p);outline-offset:4px}
+#spot{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:35;overflow:hidden;outline:none;color:#1c0f20;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#spot::before{content:"";position:absolute;inset:0;background:#723b7dcc;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity .35s ease}
+#spot.on::before{opacity:1}
+#spot .fly{position:absolute;left:0;top:0;cursor:default;will-change:transform}
+#spot .boat{position:relative;list-style:none}
+/* the thought under a tapped card: the photo notes' bubble, in paper so it shows on the purple */
+#spot .say{position:absolute;left:50%;margin:0;padding:12px 16px;translate:-50% 0;width:max-content;background:#fff9ef;color:var(--p);font:500 13px/1.3 Montserrat,system-ui,sans-serif;border-radius:16px;box-shadow:0 4px 4px rgba(0,0,0,.16);cursor:default;opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .3s ease}
+#spot.on .say{opacity:1;transform:none;transition:opacity .4s ease .3s,transform .55s cubic-bezier(.16,1,.3,1) .3s}
 /* one-canvas renderer: the canvas sits under the page; the HTML that's left is titles, buttons, nav and overlays */
+/* "I'm a ..." : the last section (Figma AI-loop 19:1255, 2026-12-24). Sizes are the 1440 x 900 frame's px times --u */
+#me{z-index:2;overflow:hidden;color:#723b7d}
+#me::before{content:"";position:absolute;inset:0;background:linear-gradient(#fff9ef,#fff9ef),linear-gradient(rgba(255,255,255,.76),rgba(255,255,255,.76)),url(img/loop-paper.jpg) 0 0/480px;background-blend-mode:multiply,normal,normal;-webkit-mask:linear-gradient(transparent,#000 24%);mask:linear-gradient(transparent,#000 24%)}
+#me .pt{position:absolute;opacity:.8;pointer-events:none}
+#me .pt canvas{position:absolute;inset:0;width:100%;height:100%;display:block;will-change:transform}
+#me .pt canvas+canvas{opacity:.32}
+#me p,#me .job{position:absolute;margin:0;font-weight:700;letter-spacing:-.04em;line-height:1;white-space:nowrap;mix-blend-mode:multiply;will-change:transform}
+#me .ima{font-size:calc(var(--u)*64px)}
+#me .job{width:calc(var(--u)*545px);height:calc(var(--u)*196px)}
+#me .w{position:absolute;left:calc(var(--u)*var(--x)*1px);top:calc(var(--u)*var(--y)*1px);clip-path:inset(-30% 105% -40% -4%);transform:translateX(-14px)}
+#me .w.t{font-size:calc(var(--u)*88px)}
+#me .w svg{display:block;width:calc(var(--u)*var(--w)*1px);height:auto;overflow:visible}
+#me .w.on{clip-path:inset(-30% -6% -40% -4%);transform:none;transition:clip-path .7s cubic-bezier(.65,0,.25,1) .3s,transform .7s cubic-bezier(.16,1,.3,1) .3s}
+#me .w.out{clip-path:inset(-30% -6% -40% 106%);transform:none;transition:clip-path .5s cubic-bezier(.65,0,.35,1)}
+/* the first line prints left to right, the second right to left, on every change (user, 2026-12-24) */
+#me .l2 .w{clip-path:inset(-30% -6% -40% 107%);transform:translateX(14px)}
+#me .l2 .w.on{clip-path:inset(-30% -6% -40% -4%);transform:none}
+#me .l2 .w.out{clip-path:inset(-30% 106% -40% -4%);transform:none}
+/* the purple words are drawn like the hero's letters: specks in the ink and a soft shadow (meInk) */
+#me .ink{position:absolute;left:0;top:0;display:block;pointer-events:none}
+#me .inked{color:transparent}
+#me .inked svg{visibility:hidden}
+#me .shs{position:absolute;left:0;top:0;opacity:0;pointer-events:none;will-change:transform,opacity}
+#me .shs canvas{position:absolute;opacity:0;transition:opacity .5s ease}
+#me .shs canvas.on{opacity:1;transition:opacity .7s ease .5s}
+#me .core{color:#ff6c2f;font-size:calc(var(--u)*var(--cf)*1px)}
+#me .core span{display:block;width:max-content;clip-path:inset(-20% 103% -20% -2%);height:calc(var(--u)*var(--cl)*1px);margin-left:calc(var(--u)*var(--ci)*1px)}
+#me .core span+span{margin-left:calc(var(--u)*var(--ci)*2px)}
+#me .core span+span+span{margin-left:calc(var(--u)*var(--ci)*3px)}
+/* the orange lines print in one after the other as the section arrives */
+#me.in .core span{clip-path:inset(-20% -2% -20% -2%);transition:clip-path .75s cubic-bezier(.65,0,.25,1) .25s}
+#me.in .core span+span{transition-delay:1s}
+#me.in .core span+span+span{transition-delay:1.75s}
+@media (prefers-reduced-motion:reduce){#me .core span{clip-path:none!important}}
 #gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none;display:block}
 html.gl #paper{display:none}
 html.gl .marquee{background:none;border-top-color:transparent}
@@ -207,7 +281,17 @@ html.gl .pos.head{mix-blend-mode:normal}
 <nav id="nav" aria-label="Main"></nav>
 <main>
   <section class="sec" id="hero" aria-label="my Work. Obsessed with the little things, curious about every problem, and proud of every decision."><div class="cv"></div></section>
-  <section class="sec" id="work" aria-label="Selected work"><div class="stage"><div class="cv"></div><div class="marquee" aria-label="Brands I've designed for"><div class="track"></div></div></div></section>
+  <section class="sec" id="work" aria-label="Selected work"><div id="pin"><div class="stage"><div class="cv"></div><div class="marquee" aria-label="Brands I've designed for"><div class="track"></div></div></div></div><div id="loop" role="group" aria-label="My AI loop" hidden></div></section>
+  <section class="sec" id="me" aria-label="About me" hidden>
+    <h2 class="sr">I’m a product designer, UX/UI designer, systems designer and creative technologist. Tools &amp; tactics evolve. Titles change. The core stays the same.</h2>
+    <div class="pt" role="img" aria-label="Two-ink halftone portrait: curly hair under a knit headband, one hand raised to the glasses, looking to the left"><canvas data-z="-400" data-ink="orange"></canvas><canvas data-z="-400" data-ink="purple"></canvas></div>
+    <p class="ima" data-z="-120" aria-hidden="true">I’m a</p>
+    <div class="job" aria-hidden="true">
+      <div class="l1" data-z="-60"><span class="w on" style="--x:1.7;--y:11.9;--w:354"><svg viewBox="0 0 354 73" fill="currentColor"><path d="M-2.7e-05 71.1V69.8L8.6 65.0V8.1L-2.7e-05 3.2V1.9H35.04C43.6 1.9 50.0 3.7 54.4 7.2C58.8 10.7 61.1 15.7 61.1 22.1C61.1 28.1 58.8 33.0 54.4 36.8C50.0 40.5 43.6 42.4 35.04 42.4H21.9V64.8L33.4 69.8V71.1H-2.7e-05ZM21.9 38.9H30.0C35.8 38.9 40.1 37.3 43.0 34.2C45.9 31.0 47.3 26.9 47.3 22.1C47.3 17.2 45.9 13.2 42.9 10.2C40.0 7.0 35.7 5.5 30.0 5.5H21.9V38.9ZM63.6 71.1V69.8L70.3 66.2V30.0L63.6 27.4V26.1L82.8 20.4V35.6C83.7 30.9 85.2 27.2 87.5 24.5C89.7 21.7 92.8 20.4 96.9 20.4C97.4 20.4 97.9 20.4 98.5 20.4C99.1 20.5 99.8 20.6 100.42 20.7L98.8 32.8C96.0 31.5 93.5 31.1 91.3 31.6C89.1 32.0 87.3 33.1 85.8 34.7C84.4 36.3 83.3 38.1 82.8 40.2V66.0L92.1 69.8V71.1H63.6ZM127.0 72.1C122.1 72.1 117.8 71.0 114.0 68.7C110.2 66.5 107.27 63.4 105.1 59.5C103.0 55.6 101.9 51.1 101.9 46.2C101.9 41.2 103.0 36.8 105.1 32.9C107.27 29.0 110.2 26.0 114.0 23.7C117.8 21.5 122.1 20.4 127.0 20.4C131.8 20.4 136.2 21.5 139.9 23.7C143.7 26.0 146.7 29.0 148.87 32.9C151.0 36.8 152.1 41.2 152.1 46.2C152.1 51.1 151.0 55.6 148.87 59.5C146.7 63.4 143.7 66.5 139.9 68.7C136.2 71.0 131.8 72.1 127.0 72.1ZM127.0 69.7C129.4 69.7 131.5 68.7 133.3 66.7C135.2 64.7 136.6 61.9 137.6 58.4C138.7 54.8 139.27 50.7 139.27 46.2C139.27 41.6 138.7 37.5 137.6 34.0C136.6 30.5 135.2 27.7 133.3 25.7C131.5 23.7 129.35 22.8 127.0 22.8C124.6 22.8 122.5 23.7 120.6 25.7C118.79 27.7 117.35 30.5 116.3 34.0C115.3 37.5 114.79 41.6 114.79 46.2C114.79 50.8 115.3 54.9 116.3 58.5C117.35 62.0 118.79 64.7 120.6 66.7C122.5 68.7 124.6 69.7 127.0 69.7ZM178.6 72.1C174.5 72.1 170.9 71.0 167.7 68.9C164.5 66.8 162.0 63.8 160.1 60.0C158.3 56.1 157.4 51.5 157.4 46.2C157.4 41.0 158.5 36.5 160.7 32.6C162.9 28.7 166.0 25.7 169.9 23.6C173.8 21.4 178.3 20.4 183.4 20.4C185.3 20.4 187.1 20.6 188.7 21.0C190.5 21.5 192.2 22.4 194.1 23.7V9.6L187.4 7.0V5.8L206.6 -0.0V66.2L213.3 69.8V71.1H194.1V60.7C192.9 64.0 191.0 66.8 188.2 68.9C185.6 71.0 182.4 72.1 178.6 72.1ZM183.0 65.8C185.5 65.8 187.8 64.9 189.9 63.3C192.0 61.6 193.4 59.4 194.1 56.5V30.8C192.9 27.9 191.5 25.9 189.8 24.6C188.1 23.3 186.2 22.7 184.1 22.7C181.2 22.7 178.7 23.7 176.6 25.8C174.6 27.9 173.0 30.7 171.9 34.3C170.8 37.8 170.3 41.8 170.3 46.2C170.3 52.3 171.4 57.1 173.7 60.6C176.1 64.0 179.1 65.8 183.0 65.8ZM236.4 72.1C231.7 72.1 227.9 70.6 225.1 67.6C222.3 64.6 220.9 60.5 220.9 55.3V30.0L214.2 27.4V26.1L233.4 20.4V55.5C233.4 58.6 234.1 60.8 235.5 62.3C237.0 63.7 238.9 64.4 241.3 64.4C243.6 64.4 245.8 63.5 247.7 61.7C249.7 59.9 251.0 57.3 251.6 54.1V30.0L244.9 27.4V26.1L264.1 20.4V66.2L270.8 69.8V71.1H251.6V59.4C250.5 63.0 248.5 66.0 245.8 68.4C243.1 70.9 239.9 72.1 236.4 72.1ZM298.1 72.1C293.3 72.1 289.1 71.0 285.4 68.7C281.7 66.5 278.8 63.4 276.7 59.5C274.5 55.6 273.5 51.1 273.5 46.2C273.5 41.0 274.7 36.5 277.0 32.6C279.5 28.7 282.7 25.7 286.6 23.6C290.7 21.4 295.1 20.4 299.8 20.4C303.6 20.4 307.2 21.1 310.4 22.6C313.8 24.0 316.3 25.6 318.0 27.5L313.7 37.9L312.5 37.8C311.6 33.1 310.1 29.4 308.0 26.8C305.8 24.1 303.1 22.8 299.8 22.8C297.2 22.8 294.9 23.6 292.9 25.2C290.9 26.9 289.3 29.2 288.1 32.3C286.9 35.2 286.4 38.7 286.4 42.8C286.4 46.9 286.9 50.3 288.1 53.1C289.2 55.8 290.7 57.9 292.4 59.5C294.2 61.1 296.0 62.1 297.9 62.8C299.7 63.4 301.4 63.7 302.8 63.7C306.0 63.7 308.9 62.8 311.6 61.0C314.3 59.0 316.6 55.8 318.4 51.2L319.7 51.5C318.8 57.6 316.5 62.6 312.8 66.4C309.2 70.2 304.3 72.1 298.1 72.1ZM342.8 72.1C340.3 72.1 337.9 71.7 335.7 70.8C333.6 70.0 331.8 68.5 330.5 66.4C329.2 64.3 328.5 61.5 328.5 58.0V25.1H320.9V23.7C324.9 22.8 328.6 21.1 331.9 18.5C335.3 16.0 337.9 12.6 339.7 8.4H341.0V21.3L351.9 19.7L352.6 25.1H341.0V59.8C341.0 62.4 341.7 64.2 342.9 65.4C344.2 66.5 345.8 67.1 347.7 67.1C348.6 67.1 349.6 67.0 350.5 66.7C351.5 66.5 352.4 66.1 353.1 65.7L353.8 66.7C352.6 68.1 351.1 69.4 349.3 70.5C347.5 71.6 345.4 72.1 342.8 72.1Z"/></svg></span><span class="w" style="--x:0.9;--y:9.2;--w:275"><svg viewBox="0 0 275 80" fill="currentColor"><path d="M35.4 74.8C30.24 74.8 25.6 73.8 21.6 71.7C17.6 69.6 14.4 66.7 12.1 63.0C9.8 59.3 8.6 54.9 8.6 50.0V10.8L-1.4e-05 5.9V4.6H30.5V5.9L21.9 10.8V50.2C21.9 53.8 22.6 57.0 24.1 59.7C25.6 62.4 27.6 64.5 30.24 66.0C32.9 67.4 36.0 68.2 39.36 68.2C42.8 68.2 45.9 67.4 48.6 65.9C51.3 64.3 53.5 62.2 55.0 59.4C56.5 56.7 57.2 53.4 57.12 49.7L56.3 9.9L48.4 5.9V4.6H68.5V5.9L60.8 9.9L59.9 49.5C59.8 54.5 58.6 58.9 56.4 62.8C54.3 66.6 51.5 69.5 47.8 71.6C44.2 73.7 40.1 74.8 35.4 74.8ZM69.4 73.8V72.5L78.8 68.4L97.9 42.1L78.9 10.8L69.9 5.9V4.6H102.64V5.9L94.6 10.2L106.6 30.0L120.88 9.7L113.3 5.9V4.6H135.5V5.9L126.16 9.9L108.3 32.8L129.4 67.7L138.5 72.5V73.8H105.3V72.5L113.8 68.2L99.7 45.0L84.0 68.6L91.6 72.5V73.8H69.4ZM138.7 79.9L165.9 0.0H169.7L142.4 79.9H138.7ZM206.9 74.8C201.7 74.8 197.1 73.8 193.1 71.7C189.0 69.6 185.9 66.7 183.6 63.0C181.3 59.3 180.1 54.9 180.1 50.0V10.8L171.5 5.9V4.6H202.0V5.9L193.4 10.8V50.2C193.4 53.8 194.1 57.0 195.6 59.7C197.0 62.4 199.1 64.5 201.7 66.0C204.4 67.4 207.4 68.2 210.8 68.2C214.3 68.2 217.4 67.4 220.0 65.9C222.8 64.3 224.9 62.2 226.5 59.4C228.0 56.7 228.7 53.4 228.6 49.7L227.7 9.9L219.9 5.9V4.6H240.0V5.9L232.2 9.9L231.4 49.5C231.2 54.5 230.1 58.9 227.9 62.8C225.8 66.6 222.9 69.5 219.3 71.6C215.7 73.7 211.6 74.8 206.9 74.8ZM265.4 67.7L274.0 72.5V73.8H243.5V72.5L252.1 67.7V10.8L243.5 5.9V4.6H274.0V5.9L265.4 10.8V67.7Z"/></svg></span><span class="w" style="--x:1.8;--y:12.8;--w:356"><svg viewBox="0 0 356 90" fill="currentColor"><path d="M24.8 71.1C19.9 71.1 15.2 70.3 10.8 68.7C6.3 67.1 2.8 64.9 2.6e-05 61.9L5.1 48.4L6.3 48.6C8.1 55.7 10.5 60.7 13.7 63.7C17.0 66.8 20.7 68.3 24.8 68.3C28.5 68.3 31.7 67.1 34.3 64.8C36.9 62.5 38.2 59.3 38.2 55.2C38.2 52.0 37.28 49.2 35.4 46.9C33.6 44.6 30.8 42.7 26.8 41.2L19.1 38.1C13.2 35.7 8.9 33.0 6.2 30.0C3.6 27.1 2.3 23.5 2.3 19.2C2.3 15.4 3.3 12.0 5.3 9.1C7.3 6.2 10.2 4.0 13.8 2.4C17.5 0.8 21.9 -0.0 26.8 -0.0C28.96 -0.0 31.36 0.3 34.0 0.9C36.6 1.4 39.2 2.2 41.9 3.5C44.48 4.6 46.8 6.2 48.96 8.2L44.3 20.7L43.0 20.5C41.7 14.8 39.7 10.5 36.96 7.5C34.3 4.4 30.88 2.9 26.8 2.9C23.3 2.9 20.4 3.9 18.0 6.0C15.7 7.9 14.6 10.6 14.6 13.9C14.6 16.7 15.5 19.1 17.28 21.1C19.1 23.0 21.6 24.6 24.96 25.9L34.08 29.5C40.16 31.8 44.5 34.6 47.1 37.9C49.76 41.2 51.1 45.3 51.1 50.1C51.1 54.3 49.92 58.0 47.6 61.2C45.4 64.4 42.3 66.8 38.3 68.5C34.4 70.3 29.9 71.1 24.8 71.1ZM60.5 89.1C58.9 89.1 57.5 88.9 56.1 88.4C54.9 88.0 53.8 87.4 52.9 86.7L55.6 75.2C56.8 76.2 58.2 77.0 59.5 77.6C60.8 78.2 62.4 78.5 64.1 78.5C66.3 78.5 68.3 78.0 70.0 77.0C71.6 76.0 73.0 74.2 74.2 71.8L75.6 68.8L57.4 25.3L50.7 21.6V20.4H78.0V21.6L71.3 25.2L82.2 54.5L93.1 25.2L86.4 21.6V20.4H104.2V21.6L97.0 25.3L76.5 73.7C73.9 79.7 71.3 83.7 68.7 85.8C66.1 88.0 63.3 89.1 60.5 89.1ZM123.8 71.1C119.9 71.1 116.6 70.7 113.7 69.9C110.8 69.0 108.5 68.0 106.7 66.8C105.0 65.6 103.8 64.5 103.1 63.6L107.4 53.0L108.8 53.1C109.9 57.8 111.8 61.6 114.5 64.5C117.1 67.3 120.2 68.7 123.8 68.7C126.4 68.7 128.5 68.0 130.0 66.4C131.5 64.8 132.3 62.8 132.3 60.2C132.3 58.1 131.7 56.2 130.4 54.6C129.2 53.0 127.3 51.6 124.6 50.7L117.5 48.3C115.7 47.6 113.8 46.8 111.9 45.7C109.9 44.6 108.2 43.1 106.9 41.2C105.5 39.3 104.9 36.8 104.9 33.8C104.9 30.9 105.6 28.4 107.2 26.3C108.8 24.1 110.9 22.4 113.6 21.2C116.3 20.0 119.4 19.4 122.9 19.4C126.3 19.4 129.6 20.0 132.9 21.3C136.2 22.5 138.8 24.1 140.7 25.9L137.3 35.2L136.0 35.1C135.3 31.0 133.7 27.8 131.3 25.4C128.9 23.0 126.1 21.8 122.9 21.8C120.6 21.8 118.7 22.5 117.1 23.8C115.7 25.1 114.9 26.8 114.9 28.9C114.9 30.8 115.5 32.4 116.7 33.7C117.8 35.0 119.8 36.1 122.5 37.1L129.9 39.5C132.3 40.2 134.5 41.2 136.5 42.5C138.6 43.7 140.3 45.4 141.6 47.4C143.0 49.4 143.6 52.0 143.6 55.2C143.6 58.1 142.8 60.8 141.1 63.3C139.5 65.6 137.1 67.6 134.1 69.0C131.2 70.4 127.7 71.1 123.8 71.1ZM167.4 71.1C164.9 71.1 162.5 70.7 160.3 69.9C158.2 69.0 156.4 67.5 155.1 65.5C153.8 63.4 153.1 60.5 153.1 57.0V24.1H145.5V22.8C149.5 21.9 153.2 20.1 156.5 17.6C159.9 15.0 162.5 11.6 164.3 7.5H165.6V20.4L176.5 18.7L177.2 24.1H165.6V58.8C165.6 61.4 166.3 63.3 167.5 64.4C168.8 65.6 170.4 66.1 172.3 66.1C173.2 66.1 174.2 66.0 175.1 65.8C176.1 65.5 177.0 65.2 177.7 64.7L178.4 65.8C177.2 67.2 175.7 68.4 173.9 69.5C172.1 70.6 170.0 71.1 167.4 71.1ZM191.9 41.8C191.9 46.2 192.6 50.0 194.1 53.1C195.5 56.2 197.5 58.6 200.0 60.3C202.5 62.0 205.3 62.8 208.3 62.8C212.0 62.8 215.3 61.6 218.0 59.1C220.7 56.7 222.6 53.7 223.9 50.2L225.3 50.5C224.7 54.5 223.4 58.1 221.5 61.2C219.7 64.3 217.2 66.8 214.2 68.5C211.3 70.3 207.9 71.1 203.9 71.1C199.8 71.1 196.1 70.4 193.0 68.9C189.9 67.5 187.2 65.5 185.1 63.0C183.1 60.5 181.5 57.7 180.5 54.6C179.5 51.6 179.0 48.4 179.0 45.2C179.0 42.0 179.4 38.9 180.3 35.9C181.3 32.8 182.7 30.0 184.7 27.6C186.6 25.1 189.0 23.1 191.9 21.6C194.9 20.1 198.4 19.4 202.4 19.4C209.3 19.4 214.7 21.4 218.7 25.3C222.8 29.2 224.9 34.7 224.9 41.8H191.9ZM202.4 21.8C200.2 21.8 198.4 22.7 196.8 24.4C195.4 26.1 194.2 28.3 193.4 31.0C192.6 33.7 192.1 36.5 191.9 39.4H212.2C212.0 36.4 211.5 33.5 210.8 30.8C210.1 28.1 209.0 26.0 207.6 24.3C206.3 22.6 204.5 21.8 202.4 21.8ZM229.1 70.2V68.8L235.7 65.3V29.0L229.0 26.4V25.2L248.2 19.4V32.0C249.31 28.4 251.1 25.5 253.6 23.0C256.2 20.6 259.2 19.4 262.6 19.4C266.4 19.4 269.5 20.5 272.03 22.7C274.59 24.8 276.19 27.9 276.83 31.8C278.3 28.0 280.35 25.0 283.0 22.8C285.6 20.5 288.5 19.4 291.6 19.4C296.1 19.4 299.7 20.9 302.4 23.9C305.1 26.9 306.4 31.0 306.4 36.2V65.3L312.9 68.8V70.2H287.87V68.8L293.8 65.3V36.0C293.8 32.9 293.15 30.7 291.8 29.3C290.5 27.8 288.8 27.1 286.5 27.1C284.1 27.1 282.0 28.0 280.3 30.0C278.6 31.9 277.5 34.4 277.2 37.6V65.3L283.3 68.8V70.2H258.8V68.8L264.7 65.3V36.0C264.7 32.9 264.1 30.7 262.7 29.3C261.4 27.8 259.71 27.1 257.5 27.1C255.23 27.1 253.2 28.0 251.39 30.0C249.6 31.9 248.5 34.4 248.2 37.6V65.3L254.2 68.8V70.2H229.1ZM335.9 71.1C332.1 71.1 328.7 70.7 325.8 69.9C323.0 69.0 320.6 68.0 318.8 66.8C317.1 65.6 315.9 64.5 315.3 63.6L319.6 53.0L320.9 53.1C322.0 57.8 323.9 61.6 326.6 64.5C329.3 67.3 332.4 68.7 335.9 68.7C338.5 68.7 340.6 68.0 342.2 66.4C343.7 64.8 344.5 62.8 344.5 60.2C344.5 58.1 343.8 56.2 342.5 54.6C341.3 53.0 339.4 51.6 336.8 50.7L329.7 48.3C327.9 47.6 326.0 46.8 324.02 45.7C322.0 44.6 320.4 43.1 319.0 41.2C317.7 39.3 317.0 36.8 317.0 33.8C317.0 30.9 317.78 28.4 319.3 26.3C320.9 24.1 323.06 22.4 325.7 21.2C328.5 20.0 331.6 19.4 335.06 19.4C338.5 19.4 341.78 20.0 345.0 21.3C348.4 22.5 351.0 24.1 352.82 25.9L349.46 35.2L348.1 35.1C347.4 31.0 345.8 27.8 343.4 25.4C341.0 23.0 338.26 21.8 335.06 21.8C332.8 21.8 330.8 22.5 329.3 23.8C327.8 25.1 327.1 26.8 327.1 28.9C327.1 30.8 327.7 32.4 328.82 33.7C330.0 35.0 331.9 36.1 334.7 37.1L342.1 39.5C344.4 40.2 346.6 41.2 348.7 42.5C350.8 43.7 352.5 45.4 353.78 47.4C355.1 49.4 355.8 52.0 355.8 55.2C355.8 58.1 355.0 60.8 353.3 63.3C351.6 65.6 349.3 67.6 346.3 69.0C343.3 70.4 339.9 71.1 335.9 71.1Z"/></svg></span><span class="w t" style="--x:0;--y:4">Creative</span></div>
+      <div class="l2" data-z="-60"><span class="w t on" style="--x:0;--y:96">designer</span><span class="w t" style="--x:0;--y:96">designer</span><span class="w" style="--x:-0.3;--y:103.9;--w:545"><svg viewBox="0 0 545 91" fill="currentColor"><path d="M22.0 72.1C19.4 72.1 17.1 71.7 14.88 70.8C12.7 70.0 10.9 68.5 9.6 66.4C8.3 64.3 7.7 61.5 7.7 58.0V25.1H-3.6e-05V23.7C4.0 22.8 7.7 21.1 11.04 18.5C14.4 16.0 17.0 12.6 18.8 8.4H20.16V21.3L31.0 19.7L31.8 25.1H20.16V59.8C20.16 62.4 20.8 64.2 22.08 65.4C23.36 66.5 24.96 67.1 26.88 67.1C27.8 67.1 28.7 67.0 29.7 66.7C30.7 66.5 31.6 66.1 32.3 65.7L32.9 66.7C31.7 68.1 30.2 69.4 28.4 70.5C26.7 71.6 24.5 72.1 22.0 72.1ZM46.4 42.7C46.4 47.1 47.1 50.9 48.6 54.0C50.1 57.2 52.1 59.6 54.6 61.2C57.1 62.9 59.8 63.7 62.8 63.7C66.6 63.7 69.8 62.5 72.5 60.1C75.2 57.7 77.2 54.7 78.5 51.2L79.8 51.5C79.2 55.5 78.0 59.1 76.1 62.2C74.2 65.3 71.8 67.7 68.8 69.5C65.8 71.2 62.4 72.1 58.5 72.1C54.3 72.1 50.7 71.4 47.6 69.9C44.4 68.4 41.8 66.4 39.7 63.9C37.6 61.4 36.1 58.7 35.1 55.6C34.0 52.5 33.5 49.4 33.5 46.2C33.5 43.0 34.0 39.9 34.9 36.9C35.8 33.8 37.3 31.0 39.2 28.5C41.1 26.0 43.6 24.0 46.5 22.6C49.4 21.1 52.9 20.4 57.0 20.4C63.8 20.4 69.2 22.3 73.3 26.3C77.4 30.2 79.4 35.7 79.4 42.7H46.4ZM57.0 22.8C54.8 22.8 52.9 23.6 51.4 25.3C49.9 27.1 48.8 29.3 47.9 32.0C47.1 34.7 46.6 37.4 46.5 40.3H66.8C66.6 37.3 66.1 34.5 65.3 31.8C64.6 29.1 63.6 26.9 62.1 25.2C60.8 23.6 59.1 22.8 57.0 22.8ZM109.3 72.1C104.6 72.1 100.34 71.0 96.6 68.7C92.9 66.5 90.0 63.4 87.9 59.5C85.8 55.6 84.7 51.1 84.7 46.2C84.7 41.0 85.9 36.5 88.3 32.6C90.7 28.7 93.9 25.7 97.9 23.6C101.9 21.4 106.3 20.4 111.0 20.4C114.9 20.4 118.42 21.1 121.7 22.6C125.0 24.0 127.54 25.6 129.3 27.5L124.9 37.9L123.7 37.8C122.9 33.1 121.4 29.4 119.2 26.8C117.0 24.1 114.3 22.8 111.0 22.8C108.5 22.8 106.2 23.6 104.1 25.2C102.1 26.9 100.5 29.2 99.3 32.3C98.2 35.2 97.6 38.7 97.6 42.8C97.6 46.9 98.2 50.3 99.3 53.1C100.5 55.8 101.9 57.9 103.6 59.5C105.4 61.1 107.3 62.1 109.1 62.8C111.0 63.4 112.6 63.7 114.0 63.7C117.2 63.7 120.1 62.8 122.8 61.0C125.5 59.0 127.8 55.8 129.7 51.2L130.9 51.5C130.0 57.6 127.7 62.6 124.1 66.4C120.4 70.2 115.5 72.1 109.3 72.1ZM133.2 71.1V69.8L139.9 66.2V9.6L133.2 7.0V5.8L152.4 -0.0V32.8C153.4 29.3 155.33 26.4 158.0 24.0C160.77 21.6 163.97 20.4 167.6 20.4C172.29 20.4 176.0 21.9 178.8 24.9C181.57 27.9 183.0 32.0 183.0 37.2V66.2L189.7 69.8V71.1H163.8V69.8L170.5 66.2V37.0C170.5 33.9 169.8 31.6 168.29 30.2C166.9 28.8 165.0 28.0 162.6 28.0C160.3 28.0 158.2 29.0 156.2 30.8C154.3 32.6 153.0 35.1 152.4 38.3V66.2L159.1 69.8V71.1H133.2ZM191.5 71.1V69.8L198.2 66.2V30.0L191.5 27.4V26.1L210.7 20.4V32.8C211.83 29.3 213.75 26.4 216.4 24.0C219.19 21.6 222.4 20.4 225.9 20.4C230.6 20.4 234.4 21.9 237.2 24.9C239.99 27.9 241.4 32.0 241.4 37.2V66.2L248.1 69.8V71.1H222.2V69.8L228.9 66.2V37.0C228.9 33.9 228.2 31.6 226.71 30.2C225.3 28.8 223.4 28.0 221.0 28.0C218.7 28.0 216.5 29.0 214.5 30.8C212.6 32.6 211.3 35.1 210.7 38.3V66.2L217.4 69.8V71.1H191.5ZM275.7 72.1C270.9 72.1 266.5 71.0 262.8 68.7C259.0 66.5 256.0 63.4 253.8 59.5C251.7 55.6 250.7 51.1 250.7 46.2C250.7 41.2 251.7 36.8 253.8 32.9C256.0 29.0 259.0 26.0 262.8 23.7C266.5 21.5 270.9 20.4 275.7 20.4C280.6 20.4 284.9 21.5 288.7 23.7C292.5 26.0 295.4 29.0 297.6 32.9C299.8 36.8 300.9 41.2 300.9 46.2C300.9 51.1 299.8 55.6 297.6 59.5C295.4 63.4 292.5 66.5 288.7 68.7C284.9 71.0 280.6 72.1 275.7 72.1ZM275.7 69.7C278.1 69.7 280.3 68.7 282.1 66.7C283.9 64.7 285.3 61.9 286.4 58.4C287.5 54.8 288.0 50.7 288.0 46.2C288.0 41.6 287.5 37.5 286.4 34.0C285.3 30.5 283.9 27.7 282.1 25.7C280.2 23.7 278.1 22.8 275.7 22.8C273.3 22.8 271.2 23.7 269.4 25.7C267.5 27.7 266.1 30.5 265.1 34.0C264.0 37.5 263.5 41.6 263.5 46.2C263.5 50.8 264.0 54.9 265.1 58.5C266.1 62.0 267.5 64.7 269.4 66.7C271.2 68.7 273.3 69.7 275.7 69.7ZM323.1 66.2L329.8 69.8V71.1H303.9V69.8L310.6 66.2V9.6L303.9 7.0V5.8L323.1 -0.0V66.2ZM357.7 72.1C352.9 72.1 348.6 71.0 344.8 68.7C341.0 66.5 338.0 63.4 335.86 59.5C333.7 55.6 332.7 51.1 332.7 46.2C332.7 41.2 333.7 36.8 335.86 32.9C338.0 29.0 341.0 26.0 344.8 23.7C348.6 21.5 352.9 20.4 357.7 20.4C362.6 20.4 366.9 21.5 370.7 23.7C374.5 26.0 377.46 29.0 379.6 32.9C381.8 36.8 382.9 41.2 382.9 46.2C382.9 51.1 381.8 55.6 379.6 59.5C377.46 63.4 374.5 66.5 370.7 68.7C366.9 71.0 362.6 72.1 357.7 72.1ZM357.7 69.7C360.18 69.7 362.3 68.7 364.1 66.7C365.94 64.7 367.38 61.9 368.4 58.4C369.5 54.8 370.0 50.7 370.0 46.2C370.0 41.6 369.5 37.5 368.4 34.0C367.38 30.5 365.94 27.7 364.1 25.7C362.2 23.7 360.1 22.8 357.7 22.8C355.38 22.8 353.3 23.7 351.4 25.7C349.6 27.7 348.1 30.5 347.1 34.0C346.1 37.5 345.6 41.6 345.6 46.2C345.6 50.8 346.1 54.9 347.1 58.5C348.1 62.0 349.6 64.7 351.4 66.7C353.3 68.7 355.38 69.7 357.7 69.7ZM412.4 90.0C403.3 90.0 396.7 89.2 392.6 87.6C388.6 85.9 386.6 83.4 386.6 80.1C386.6 77.8 387.5 75.8 389.3 74.3C391.0 72.8 393.6 71.8 396.9 71.5C394.5 70.8 392.6 69.6 391.2 68.1C389.8 66.5 389.1 64.5 389.1 62.0C389.1 59.8 389.7 57.9 391.1 56.1C392.4 54.2 394.5 52.5 397.4 51.1C394.8 49.6 392.7 47.7 391.3 45.4C389.8 43.0 389.1 40.4 389.1 37.3C389.1 33.9 390.0 30.9 391.7 28.4C393.6 25.9 396.2 23.9 399.4 22.5C402.8 21.1 406.6 20.4 410.9 20.4C414.6 20.4 418.0 20.9 421.0 22.1L436.5 19.8L437.3 25.1H426.5C428.4 26.5 429.9 28.3 430.9 30.4C431.9 32.5 432.5 34.8 432.5 37.3C432.5 40.7 431.5 43.6 429.7 46.2C427.9 48.7 425.3 50.6 422.1 52.0C418.9 53.4 415.1 54.1 410.9 54.1C406.5 54.1 402.7 53.4 399.3 51.9C398.4 52.8 397.8 53.6 397.4 54.4C397.0 55.2 396.8 56.0 396.8 56.7C396.8 58.1 397.4 59.0 398.6 59.6C399.7 60.2 401.3 60.5 403.2 60.5H419.3C425.0 60.5 429.6 61.6 433.1 63.9C436.6 66.2 438.4 70.0 438.4 75.1C438.4 80.0 436.2 83.7 431.7 86.2C427.2 88.8 420.8 90.0 412.4 90.0ZM400.5 72.3C397.7 73.3 396.3 75.6 396.3 79.3C396.3 81.9 397.6 84.0 400.4 85.4C403.1 86.9 407.1 87.6 412.4 87.6C417.5 87.6 421.5 86.9 424.5 85.5C427.5 84.2 429.0 82.0 429.0 79.1C429.0 77.1 428.2 75.5 426.5 74.3C424.8 73.2 422.4 72.6 419.3 72.6H405.5C403.7 72.6 402.0 72.5 400.5 72.3ZM410.9 51.7C413.4 51.7 415.5 50.6 417.1 48.4C418.7 46.1 419.5 42.4 419.5 37.3C419.5 33.2 418.7 29.7 417.1 27.0C415.5 24.2 413.4 22.8 410.9 22.8C408.2 22.8 406.0 24.0 404.3 26.4C402.7 28.8 401.9 32.5 401.9 37.3C401.9 41.4 402.7 44.8 404.3 47.6C406.0 50.4 408.2 51.7 410.9 51.7ZM459.3 66.2L466.0 69.8V71.1H440.1V69.8L446.8 66.2V30.0L440.1 27.4V26.1L459.3 20.4V66.2ZM452.8 15.4C450.7 15.4 448.9 14.7 447.4 13.2C445.9 11.8 445.2 10.0 445.2 8.0C445.2 6.0 445.9 4.3 447.4 2.9C448.9 1.5 450.7 0.8 452.8 0.8C455.0 0.8 456.8 1.5 458.2 2.9C459.8 4.3 460.6 6.0 460.6 8.0C460.6 10.0 459.8 11.8 458.2 13.2C456.8 14.7 455.0 15.4 452.8 15.4ZM489.5 72.1C485.7 72.1 482.3 71.7 479.5 70.8C476.6 70.0 474.2 68.9 472.4 67.8C470.7 66.6 469.5 65.5 468.9 64.5L473.2 54.0L474.6 54.0C475.6 58.8 477.5 62.6 480.2 65.5C482.9 68.3 486.0 69.7 489.5 69.7C492.2 69.7 494.2 68.9 495.8 67.4C497.3 65.8 498.1 63.7 498.1 61.2C498.1 59.0 497.4 57.2 496.2 55.6C494.9 53.9 493.0 52.6 490.4 51.6L483.3 49.2C481.5 48.6 479.6 47.7 477.6 46.7C475.6 45.6 474.0 44.1 472.6 42.1C471.3 40.2 470.6 37.8 470.6 34.8C470.6 31.9 471.4 29.4 472.9 27.3C474.5 25.1 476.7 23.4 479.4 22.2C482.1 21.0 485.2 20.4 488.7 20.4C492.1 20.4 495.4 21.0 498.7 22.3C502.0 23.5 504.6 25.0 506.4 26.9L503.1 36.2L501.7 36.1C501.0 32.0 499.5 28.8 497.0 26.4C494.7 24.0 491.9 22.8 488.7 22.8C486.4 22.8 484.4 23.4 482.9 24.8C481.4 26.0 480.7 27.7 480.7 29.9C480.7 31.8 481.3 33.4 482.4 34.7C483.6 35.9 485.5 37.1 488.3 38.0L495.7 40.4C498.0 41.2 500.3 42.2 502.3 43.5C504.4 44.7 506.1 46.3 507.4 48.4C508.7 50.4 509.4 53.0 509.4 56.2C509.4 59.1 508.6 61.8 506.9 64.2C505.2 66.6 502.9 68.5 499.9 70.0C497.0 71.4 493.5 72.1 489.5 72.1ZM533.2 72.1C530.6 72.1 528.3 71.7 526.1 70.8C523.9 70.0 522.2 68.5 520.8 66.4C519.5 64.3 518.9 61.5 518.9 58.0V25.1H511.2V23.7C515.3 22.8 518.9 21.1 522.3 18.5C525.7 16.0 528.2 12.6 530.0 8.4H531.4V21.3L542.2 19.7L543.0 25.1H531.4V59.8C531.4 62.4 532.0 64.2 533.3 65.4C534.6 66.5 536.2 67.1 538.1 67.1C539.0 67.1 539.9 67.0 540.9 66.7C541.9 66.5 542.8 66.1 543.5 65.7L544.1 66.7C542.9 68.1 541.4 69.4 539.6 70.5C537.9 71.6 535.8 72.1 533.2 72.1Z"/></svg></span></div>
+    </div>
+    <p class="core" aria-hidden="true"><span data-z="-240">Tools &amp; tactics evolve.</span><span data-z="-120">Titles change.</span><span data-z="-80">The core stays the same.</span></p>
+  </section>
 </main>
 <div id="frame"></div>
 <div id="tip" role="status" aria-live="polite"><div class="b"><span class="t"></span></div></div>
@@ -219,6 +303,7 @@ html.gl .pos.head{mix-blend-mode:normal}
 
 <script>window.GLYPHS={"desk": {"vb": [940.0, 751.0], "o": [264, 164.42], "p": {"w": "M266.1 266.58L171.53 1.00005H259.73L334.7 222.97H292.56L370.47 1.00005H449.85L524.82 222.97H483.66L561.08 1.00005H642.91L548.34 266.58H458.18L394.48 82.8301H421.92L356.26 266.58H266.1Z", "r": "M693.195 387.58L693.195 119.29L782.79 119.29L782.79 197.5L769.425 175.225C777.345 155.095 790.215 140.08 808.035 130.18C825.855 119.95 847.47 114.835 872.88 114.835L872.88 199.48C868.59 198.82 864.795 198.49 861.495 198.49C858.525 198.16 855.225 197.995 851.595 197.995C832.455 197.995 816.945 203.275 805.065 213.835C793.185 224.065 787.245 240.895 787.245 264.325L787.245 387.58L693.195 387.58Z", "o": "M578.36 469.54C549.98 469.54 524.735 463.6 502.625 451.72C480.845 439.84 463.52 423.67 450.65 403.21C438.11 382.42 431.84 358.825 431.84 332.425C431.84 305.695 438.11 282.1 450.65 261.64C463.52 240.85 480.845 224.68 502.625 213.13C524.735 201.25 549.98 195.31 578.36 195.31C606.41 195.31 631.49 201.25 653.6 213.13C675.71 224.68 693.035 240.685 705.575 261.145C718.115 281.605 724.385 305.365 724.385 332.425C724.385 358.825 718.115 382.42 705.575 403.21C693.035 423.67 675.71 439.84 653.6 451.72C631.49 463.6 606.41 469.54 578.36 469.54ZM578.36 406.18C591.23 406.18 602.78 403.21 613.01 397.27C623.24 391.33 631.325 382.915 637.265 372.025C643.205 360.805 646.175 347.605 646.175 332.425C646.175 316.915 643.205 303.715 637.265 292.825C631.325 281.935 623.24 273.52 613.01 267.58C602.78 261.64 591.23 258.67 578.36 258.67C565.49 258.67 553.94 261.64 543.71 267.58C533.48 273.52 525.23 281.935 518.96 292.825C513.02 303.715 510.05 316.915 510.05 332.425C510.05 347.605 513.02 360.805 518.96 372.025C525.23 382.915 533.48 391.33 543.71 397.27C553.94 403.21 565.49 406.18 578.36 406.18Z", "k": "M708.31 700.58L710.76 589.35L819.05 484L929.3 484L809.25 607.97L761.72 646.19L708.31 700.58ZM630.89 749.58L630.89 386L723.99 386L723.99 749.58L630.89 749.58ZM825.91 749.58L744.57 647.66L802.39 576.12L938.61 749.58L825.91 749.58Z", "Headline": "M10.98 363.58V266.02H43.56V293.2L37.08 285.46C40.68 278.5 45.6 273.28 51.84 269.8C58.08 266.2 65.04 264.4 72.72 264.4C81.48 264.4 89.16 266.68 95.76 271.24C102.48 275.68 106.98 282.64 109.26 292.12L98.1 289.78C101.58 281.86 106.8 275.68 113.76 271.24C120.84 266.68 128.94 264.4 138.06 264.4C145.62 264.4 152.34 265.96 158.22 269.08C164.22 272.08 168.9 276.76 172.26 283.12C175.74 289.48 177.48 297.7 177.48 307.78V363.58H143.28V313.36C143.28 306.4 141.96 301.36 139.32 298.24C136.68 295 133.08 293.38 128.52 293.38C125.28 293.38 122.34 294.16 119.7 295.72C117.06 297.28 115.02 299.68 113.58 302.92C112.14 306.04 111.42 310.12 111.42 315.16V363.58H77.22V313.36C77.22 306.4 75.9 301.36 73.26 298.24C70.74 295 67.14 293.38 62.46 293.38C59.1 293.38 56.1 294.16 53.46 295.72C50.94 297.28 48.9 299.68 47.34 302.92C45.9 306.04 45.18 310.12 45.18 315.16V363.58H10.98ZM211.327 400.12C206.167 400.12 200.947 399.28 195.667 397.6C190.507 396.04 186.307 393.94 183.067 391.3L194.947 367.36C196.987 369.16 199.327 370.54 201.967 371.5C204.727 372.58 207.427 373.12 210.067 373.12C213.787 373.12 216.727 372.28 218.887 370.6C221.047 368.92 222.907 366.28 224.467 362.68L228.967 351.34L231.667 347.92L264.787 266.02H297.367L255.247 367.54C251.887 375.94 247.987 382.48 243.547 387.16C239.227 391.96 234.367 395.32 228.967 397.24C223.687 399.16 217.807 400.12 211.327 400.12ZM224.647 367.72L181.627 266.02H216.727L248.407 344.86L224.647 367.72Z"}}, "mob": {"vb": [281.0, 295.0], "o": [56.47, 177], "p": {"w": "M34.9683 107L1.00032 11.608H32.6803L59.6083 91.336H44.4723L72.4563 11.608H100.968L127.896 91.336H113.112L140.92 11.608H170.312L136.344 107H103.96L81.0803 41H90.9363L67.3523 107H34.9683Z", "k": "M197.072 276.4L197.952 236.448L236.848 198.608H276.448L233.328 243.136L216.256 256.864L197.072 276.4ZM169.264 294V163.408H202.704V294H169.264ZM239.312 294L210.096 257.392L230.864 231.696L279.792 294H239.312Z", "o": "M147.792 192.872C135.451 192.872 124.496 190.376 114.928 185.384C105.36 180.392 97.803 173.528 92.2563 164.792C86.8483 155.917 84.1443 145.795 84.1443 134.424C84.1443 123.053 86.8483 113 92.2563 104.264C97.803 95.528 105.36 88.7333 114.928 83.88C124.496 78.888 135.451 76.392 147.792 76.392C160.134 76.392 171.088 78.888 180.656 83.88C190.363 88.7333 197.92 95.528 203.328 104.264C208.736 113 211.44 123.053 211.44 134.424C211.44 145.795 208.736 155.917 203.328 164.792C197.92 173.528 190.363 180.392 180.656 185.384C171.088 190.376 160.134 192.872 147.792 192.872ZM147.792 161.464C152.368 161.464 156.39 160.424 159.856 158.344C163.462 156.264 166.304 153.213 168.384 149.192C170.464 145.032 171.504 140.109 171.504 134.424C171.504 128.739 170.464 123.955 168.384 120.072C166.304 116.051 163.462 113 159.856 110.92C156.39 108.84 152.368 107.8 147.792 107.8C143.355 107.8 139.334 108.84 135.728 110.92C132.262 113 129.419 116.051 127.2 120.072C125.12 123.955 124.08 128.739 124.08 134.424C124.08 140.109 125.12 145.032 127.2 149.192C129.419 153.213 132.262 156.264 135.728 158.344C139.334 160.424 143.355 161.464 147.792 161.464Z", "r": "M200.63 164V65.356H233.572V94.112L228.658 85.922C231.57 78.5207 236.302 73 242.854 69.36C249.406 65.5987 257.354 63.718 266.696 63.718V94.84C265.119 94.5973 263.724 94.476 262.51 94.476C261.418 94.3547 260.205 94.294 258.87 94.294C251.833 94.294 246.13 96.2353 241.762 100.118C237.394 103.879 235.21 110.067 235.21 118.682V164H200.63Z"}}, "mobmy": {"vb": [104.0, 51.0], "o": [58.9, 118.74], "p": {"Headline": "M0.999703 36.2639V1.57591H12.5837V11.2399L10.2797 8.48792C11.5597 6.01325 13.309 4.15725 15.5277 2.91991C17.7464 1.63992 20.221 0.999916 22.9517 0.999916C26.0664 0.999916 28.797 1.81058 31.1437 3.43192C33.533 5.01058 35.133 7.48525 35.9437 10.8559L31.9757 10.0239C33.213 7.20792 35.069 5.01058 37.5437 3.43192C40.061 1.81058 42.941 0.999916 46.1837 0.999916C48.8717 0.999916 51.261 1.55458 53.3517 2.66391C55.485 3.73058 57.149 5.39458 58.3437 7.65591C59.581 9.91725 60.1997 12.8399 60.1997 16.4239V36.2639H48.0397V18.4079C48.0397 15.9333 47.5704 14.1413 46.6317 13.0319C45.693 11.8799 44.413 11.3039 42.7917 11.3039C41.6397 11.3039 40.5944 11.5812 39.6557 12.1359C38.717 12.6906 37.9917 13.5439 37.4797 14.6959C36.9677 15.8052 36.7117 17.2559 36.7117 19.0479V36.2639H24.5517V18.4079C24.5517 15.9333 24.0824 14.1413 23.1437 13.0319C22.2477 11.8799 20.9677 11.3039 19.3037 11.3039C18.109 11.3039 17.0424 11.5812 16.1037 12.1359C15.2077 12.6906 14.4824 13.5439 13.9277 14.6959C13.4157 15.8052 13.1597 17.2559 13.1597 19.0479V36.2639H0.999703ZM72.2342 49.2559C70.3995 49.2559 68.5435 48.9573 66.6662 48.3599C64.8315 47.8053 63.3382 47.0586 62.1862 46.1199L66.4102 37.6079C67.1355 38.2479 67.9675 38.7386 68.9062 39.0799C69.8875 39.4639 70.8475 39.6559 71.7862 39.6559C73.1089 39.6559 74.1542 39.3572 74.9222 38.7599C75.6902 38.1626 76.3515 37.2239 76.9062 35.9439L78.5062 31.9119L79.4662 30.6959L91.2422 1.57591H102.826L87.8502 37.6719C86.6555 40.6586 85.2689 42.9839 83.6902 44.6479C82.1542 46.3546 80.4262 47.5492 78.5062 48.2319C76.6289 48.9146 74.5382 49.2559 72.2342 49.2559ZM76.9702 37.7359L61.6742 1.57591H74.1542L85.4182 29.6079L76.9702 37.7359Z"}}};</script>
 <script src="js/gsap.min.js"></script>
+<script src="js/loop.js"></script>
 <script>
 {
 const G=window.GLYPHS;
@@ -235,6 +320,12 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 /* how many case studies the page shows, in order: checkout, Nuano, size consolidation, 4th, 5th. 3 for the peer review
    (user, 2026-12-22); set it back to 5 to bring the 4th (tomatoes) and 5th (paw prints) back. The tuner still shows all 5 */
 const CASES=window.TUNE?5:3;
+/* the water between case studies 2 and 3 (user, 2026-12-24: "it's a long scrolling page", never a layer sliding over another).
+   Only in the 3 case study version; the tuner doesn't have it. The page runs: phones 1 + 2, the water, phone 3, one under the other.
+   There is one phones stage, so it moves from above the water to below it while the water fills the whole screen */
+const LOOP=CASES===3&&typeof mountLoop==='function'?{hold:.3,pin:document.getElementById('pin'),el:document.getElementById('loop'),h:0,a:0,past:false}:null;
+/* the last section: "I'm a ..." with the portrait. jobs = [first word, second word] in the order they stand in the HTML ("designer" is there twice, so it can print over itself); hold = ms each title stays */
+const ME=CASES===3&&document.getElementById('me')?{el:document.getElementById('me'),jobs:[[0,0],[1,1],[2,0],[3,2]],i:0,hold:3200,t:0,z:[],top:1e5}:null;
 /* Personal notes for the photos */
 const NOTES={
   croissant:'I’m a baker. Love<br>making bread.',
@@ -268,6 +359,7 @@ const L={
       // 3rd case study (Figma 2275:36289): phone 1 leaves up, Nuano grows into its place, a 3rd phone rises in, sakura blow in
       third:{x:66,y:262,w:1294,h:862,d:.1},
       heads3:{x:1027,y:636,t:['product','size','consolidation'],d:.14},btn3:{x:1027,y:726,d:.14},
+      solo3:[-120,-120],   // where the 3rd case study sits when it has the screen to itself, after the water
       scene:{len:1.6,back:[-28,-177,1379,919],move1:[-97,-405],sakura:{x:12,y:220,w:1471,h:544},
         // 4th case study (Figma 2294:10493): Nuano lifts off, phone 3 moves up into phone 1's old spot, a 4th phone rises in, tomatoes blow in
         hold:.35,len2:1.6,third2:[81,36,1340,893],move3:[22,-405],tomato:{x:-1010,y:-115,w:3474,h:833},
@@ -328,7 +420,7 @@ const layer=(html,k)=>`<div class="in" data-k="${k}"><div class="mv">${html}</di
 function lettersSvg(k,ids){const g=G[k];return `<svg class="letters" viewBox="0 0 ${g.vb[0]} ${g.vb[1]}" aria-hidden="true">${ids.map(i=>`<g filter="url(#grain)"><path d="${g.p[i]}" fill="#723B7D"/></g>`).join('')}</svg>`;}
 function box(name,x,y,w,h,inner,cls=''){return `<div class="pos ${cls}" data-n="${name}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${inner}</div>`;}
 function gfx(name,o){return box(name,o.c[0]-o.w/2,o.c[1]-o.h/2,o.w,o.h,
-  layer(`<img src="img/${name}-orange.webp" alt="" draggable="false">`,'orange')+layer(`<img src="img/${name}-purple.webp" alt="" draggable="false">`,'purple'),'gfx');}
+  ['orange','purple'].map(k=>layer(`<img src="${inkSrc(name,k)}" alt="" draggable="false">`,k)).join(''),'gfx');}
 
 function build(){
   mode=(innerWidth<700||innerWidth/innerHeight<.8)?'mob':'desk';
@@ -523,6 +615,7 @@ function fit(){
   const vw=innerWidth, vh=vhh();
   scale=Math.min(vw/lay.W, vh/lay.H);
   if(mode==='mob') scale=Math.min(vw/lay.W, vh/lay.H*1.06);
+  DOT.at=performance.now();
   ox=(vw-lay.W*scale)/2; oy=Math.max(0,(vh-lay.H*scale)/2);
   for(const cv of [cvH,cvW]){cv.style.width=lay.W+'px';cv.style.height=lay.H+'px';cv.style.transform=`translate(${ox}px,${oy}px) scale(${scale})`;}
   /* marquee cells scale with the canvas, sit on the bottom border */
@@ -536,6 +629,8 @@ function fit(){
   stage.style.height=(touchUI&&hasDvh)?'100dvh':vh+'px'; {const S=lay.work.scene; work.style.height=vh*(1+S.len+S.hold+S.len2+S.hold2+S.len3)+'px';}
   if(lay.work.steps){const M=lay.work.steps; work.style.height=vh*(1+(CASES-1)*M.seg+(CASES-2)*M.hold)+'px';}
   else if(CASES<5){const S=lay.work.scene; work.style.height=vh*(1+S.len+(CASES>3?S.hold+S.len2:0))+'px';}
+  if(LOOP) loopFit(vh);
+  if(ME) meFit(vh);
   fitPlants(); sizeVine(); fitKeychain(); fitSakura(); sizeSakura(); fitTomato(); sizeTomato(); fitPaws(); sizePaws();
   /* nav */
   const [lx,ly,ls]=lay.logo, N=lay.nav, f=Math.max(13,N.f*Math.min(1,s*1.05));
@@ -546,6 +641,118 @@ function fit(){
   Object.assign(ul.style,{right:(vw-(ox+N.right*s))+'px',top:(N.y+N.h/2)*s+'px',transform:'translateY(-50%)',gap:N.gap*s+'px',fontSize:f+'px'});
 }
 
+
+/* ---------- the water between case studies 2 and 3 ---------- */
+function loopFit(vh){
+  LOOP.el.hidden=false; LOOP.vh=vh;
+  if(!LOOP.api) LOOP.api=mountLoop(LOOP.el,{dot:dotFlat,grain:grainTile,unit:()=>scale,height:()=>Math.max(vhh(),(document.getElementById('gl')||0).clientHeight||0),   // never shorter than the screen, toolbars or not
+    top:()=>(lay.nav.y+lay.nav.h)*scale+26,onSize:h=>{LOOP.h=h;loopPlace();},paused:()=>!!CASE.el||document.hidden,cam:()=>CAM,onDrop:waterDrop,lead:waterLead});
+  else LOOP.api.refit();
+  LOOP.api.boats.forEach((b,i)=>NOTES['loop'+i]=b.c[8]);
+}
+function loopPlace(){
+  const vh=LOOP.vh, st=stage.offsetHeight, s=lay.work.steps;
+  LOOP.a=s?(s.seg+LOOP.hold)*vh:0;                               // phones: 1 steps to 2 while pinned; desktop shows both and just scrolls
+  LOOP.mq=lay.work.cell[1]*scale+2*lay.bw;                        // the second logo carousel sits right under the water, so the two sandwich it (user, 2026-12-24)
+  LOOP.top=LOOP.a+st;                                            // where the water starts, from the top of the section
+LOOP.el.style.height=LOOP.h+'px'; Object.assign(work.style,{height:'auto',minHeight:LOOP.top+LOOP.h+LOOP.mq+st+'px',paddingTop:LOOP.top+'px',paddingBottom:st+'px'});
+  loopSide(true);
+}
+function loopSide(force){
+  const y=scrollY-work.offsetTop, past=y>LOOP.top+(LOOP.h-innerHeight)/2; if(past===LOOP.past&&!force) return;
+  LOOP.past=past; LOOP.pin.style.top=past?LOOP.top+LOOP.h+LOOP.mq+'px':'0px'; const home=past?LOOP.pin:stage; if(marquee.parentNode!==home) home.append(marquee);   // out of the stage, which clips (its overflow would make the page scroll past the end)
+  marquee.style.bottom=past?'auto':lay.bw+'px'; marquee.style.top=past?lay.bw-LOOP.mq+'px':''; LOOP.pin.style.height=past?stage.offsetHeight+'px':LOOP.top+'px';
+}
+// top of the phones stage on screen for a scroll position (the canvas draws it there)
+const loopStageTop=sY=>{ const t=work.offsetTop-sY; return LOOP.past?t+LOOP.top+LOOP.h+LOOP.mq:Math.min(Math.max(t,0),t+LOOP.a); };
+function loopStep(rel){
+  loopSide(); const vh=LOOP.vh; LOOP.r=LOOP.past?rel+(LOOP.top+LOOP.h+LOOP.mq)/vh:rel;   // how far the stage still has to come up, in screens
+  const k=LOOP.past?clamp((.92-LOOP.r)/.8):0;                    // blossoms, title and button of the 3rd case study arrive as it scrolls in
+  if(lay.work.steps) MS=LOOP.past?1+k:clamp(-rel/lay.work.steps.seg);
+  SF=k; SF2=SF3=0;
+}
+const LOOP_A={front:1,head0:1,btn0:1,back:1,head1:1,btn1:1}, LOOP_B={third:1,head3:1,btn3:1};
+function loopScene(e,o){
+  if(LOOP.past?LOOP_A[e.n]:LOOP_B[e.n]) return {x:0,y:lay.H*4,r:0,s:1};   // the other side's pieces wait out of sight
+  if(LOOP.past&&LOOP_B[e.n]){ const s=lay.work.solo3||[0,0]; return {x:s[0],y:s[1],r:0,s:1}; }
+  return o;
+}
+
+/* ---------- the last section: portrait, and job titles that take turns ---------- */
+function meFit(vh){
+  const vw=innerWidth, el=ME.el, mob=mode==='mob', st=(q,o)=>{ const e=el.querySelector(q); for(const k in o) e.style[k]=o[k].toFixed(1)+'px'; };
+  el.hidden=false; el.style.height=vh+'px';
+  // desktop is the Figma frame; phones and tablets put the words above the portrait
+  const s=mob?Math.min(vw/393,vh/760):Math.min(vw/1440,vh/900), u=mob?s*.6:s, x=ox+lay.logo[0]*scale+(mob?6*s:2);
+  const top=mob?Math.max((lay.nav.y+lay.nav.h)*scale+30*s,vh*.115):(vh-900*s)/2+200*s;
+  el.style.setProperty('--u',u.toFixed(4)); [['--cf',mob?26:24],['--cl',mob?38:48],['--ci',mob?40:72]].forEach(a=>el.style.setProperty(...a));
+  st('.ima',{left:x,top}); st('.job',{left:x,top:top+(mob?80:100)*u}); st('.core',{left:x,top:top+(mob?304:352)*u});
+  // the portrait hangs off the right and bottom edges, so the camera never reaches where the photo ends
+  let w, left;
+  if(mob){ const free=vh-(top+(304+3*38)*u)-4*s; w=clamp((free+34*s)/.945/.9425,vw*.76,vw*1.75); left=vw*1.1-w*.962; }
+  else { const k=clamp((vw-x-545*s)/675,s,vh/900); w=1003*k; left=vw-877*k; }
+  const h=w*.9425; st('.pt',{left,width:w,height:h,top:vh+(mob?34*s:92*w/1003)-h});
+  meInk();
+  // every line and ink has its own depth (data-z), all turning around the middle of the section
+  ME.z=[...el.querySelectorAll('[data-z]')].map(e=>{ const p=e.parentNode===el?{offsetLeft:0,offsetTop:0}:e.parentNode;
+    e.style.transformOrigin=`${(vw/2-p.offsetLeft-e.offsetLeft).toFixed(1)}px ${(vh/2-p.offsetTop-e.offsetTop).toFixed(1)}px`; return {e,z:+e.dataset.z*(mob?MOB_Z:1)}; });
+  ME.p=ORBIT.persp*(mob?scale:s); ME.k=mob?scale:s;
+  ME.pw=w; clearTimeout(ME.pt); ME.pt=setTimeout(mePrint,ME.ims?250:0);
+}
+// the portrait's shades, printed in the same dots as the rest of the page
+function mePrint(){
+  const cs=[...ME.el.querySelectorAll('canvas[data-ink]')];
+  if(!ME.ims) ME.ims=cs.map(c=>{ const im=new Image(); im.fetchPriority='low'; im.onload=mePrint; im.src=`img/tone-portrait-${c.dataset.ink}.webp`; return im; });
+  const W=Math.round(Math.min(2400,ME.pw*Math.min(2,devicePixelRatio||1))), H=Math.round(W*.9425), p=dotFlat()*W/ME.pw, key=W+'/'+p.toFixed(2);
+  cs.forEach((c,i)=>{ const im=ME.ims[i]; if(!im.complete||!im.naturalWidth||c._key===key) return; c._key=key;
+    const d=printDots(im,W,H,p,c.dataset.ink==='orange'?45:15); c.width=W; c.height=H; c.getContext('2d').drawImage(d||im,0,0,W,H); });
+}
+// the hero letters' look for the purple words (user, 2026-12-25): same ink and specks (rasterGlyph) and same shadow, all at the hero's size
+function meInk(){
+  if(!ME.words){
+    ME.words=[...ME.el.querySelectorAll('.ima,.job .w')].map(el=>{ const c=document.createElement('canvas'), s=document.createElement('canvas'), svg=el.querySelector('svg'); c.className='ink';
+      const w={el,c,s,text:svg?'':el.textContent,path:svg?new Path2D(svg.querySelector('path').getAttribute('d')):null,vb:svg?svg.viewBox.baseVal:null}, line=el.closest('[data-z]');
+      let sh=line._sh; if(!sh){ sh=line._sh=document.createElement('div'); sh.className='shs'; sh.dataset.z=+line.dataset.z-70; sh.setAttribute('aria-hidden','true'); line.parentNode.insertBefore(sh,line.parentNode.classList.contains('job')?line.parentNode.firstChild:line); }
+      el.append(c); sh.append(s); w.sh=sh; return w; });
+    document.fonts.load('700 64px Montserrat','I’maCreativedesigner').then(()=>{ ME.fontOk=true; meInk(); }).catch(()=>{}); }
+  if(!ME.fontOk) return;
+  const D=Math.min(3,devicePixelRatio||1), P=Math.ceil(8*scale);
+  for(const w of ME.words){ const f=parseFloat(getComputedStyle(w.el).fontSize), W=w.el.offsetWidth, H=w.el.offsetHeight, u=w.vb?W/w.vb.width:1, key=[f,W,H,scale,D].join(); if(w.key===key) continue; w.key=key;
+    const px=P+Math.ceil(f*.12), py=P+Math.ceil(f*.25), cw=W+2*px, ch=H+2*py;   // room around the word for overhangs
+    let print; if(w.path) print=x=>{ x.save(); x.scale(u,u); x.fill(w.path); x.restore(); };
+    else { const m=document.createElement('canvas').getContext('2d'); m.font=`700 ${f}px Montserrat, sans-serif`; const b=m.measureText('d'), base=(f+b.fontBoundingBoxAscent-b.fontBoundingBoxDescent)/2; let a=0;
+      const at=[...w.text].map((c,i)=>{ const here=a, n=w.text[i+1]; a+=(n?m.measureText(c+n).width-m.measureText(n).width:0)-.04*f; return here; });
+      print=x=>{ x.font=m.font; x.textBaseline='alphabetic'; [...w.text].forEach((c,i)=>x.fillText(c,at[i],base)); }; }
+    w.c.width=Math.ceil(cw*D); w.c.height=Math.ceil(ch*D); Object.assign(w.c.style,{left:-px+'px',top:-py+'px',width:w.c.width/D+'px',height:w.c.height/D+'px'});
+    const x=w.c.getContext('2d'); x.setTransform(D,0,0,D,px*D,py*D); x.fillStyle='#723B7D'; print(x);
+    x.globalCompositeOperation='source-atop'; x.globalAlpha=.42; x.setTransform(scale*D,0,0,scale*D,0,0); x.fillStyle=x.createPattern(grainTile(),'repeat'); x.fillRect(0,0,cw/scale,ch/scale);
+    // the shadow is blurred small, in the hero's units
+    const k=scale, r=blurAlpha(y=>{ y.save(); y.scale(1/k,1/k); y.fillStyle='#000'; print(y); y.restore(); },W/k,H/k,34);
+    w.s.width=r.c.width; w.s.height=r.c.height; w.s.getContext('2d').drawImage(r.c,0,0);
+    Object.assign(w.s.style,{left:w.el.offsetLeft*(w.el.classList.contains('w')?1:0)+(30-r.pad)*k+'px',top:w.el.offsetTop*(w.el.classList.contains('w')?1:0)+(41-r.pad)*k+'px',width:W+2*r.pad*k+'px',height:H+2*r.pad*k+'px'});
+    w.el.classList.add('inked');
+  }
+  const ima=ME.el.querySelector('.ima'); if(ima._sh) Object.assign(ima._sh.style,{left:ima.style.left,top:ima.style.top});
+  meShade();
+}
+function meShade(){
+  if(!ME.words||!ME.fontOk) return; const mag=clamp(Math.hypot(CAM.x,CAM.y)*(mode==='mob'?.6:1)*1.4), k=(.07+.1*mag).toFixed(3), inn=ME.el.classList.contains('in');
+  for(const w of ME.words){ w.s.classList.toggle('on',inn&&(!w.el.classList.contains('w')||w.el.classList.contains('on'))); w.sh.style.opacity=k; }
+}
+function meStep(now){
+  const top=ME.el.offsetTop-scrollY, h=ME.el.offsetHeight, inn=ME.el.getBoundingClientRect().top; ME.top=inn;
+  if(top>innerHeight||top+h<0){ ME.t=0; ME.el.classList.remove('in'); return; }
+  if(reduce){ ME.el.classList.add('in'); meShade(); return; }
+  const amp=(mode==='mob'?.6:1)*.7, ay=(-CAM.x*ORBIT.y*amp).toFixed(3), ax=(CAM.y*ORBIT.x*amp).toFixed(3);   // the hero's camera, a little calmer
+  for(const {e,z} of ME.z) e.style.transform=`perspective(${ME.p.toFixed(1)}px) rotateX(${ax}deg) rotateY(${ay}deg) translateZ(${(z*ME.k).toFixed(1)}px) scale(${((ORBIT.persp-z)/ORBIT.persp).toFixed(4)})`;
+  meShade();
+  if(top>innerHeight*.45){ ME.t=0; return; }
+  ME.el.classList.add('in');
+  if(!ME.t) ME.t=now; else if(now-ME.t>ME.hold){ ME.t=now; meNext(); }
+}
+function meNext(){ const a=ME.jobs[ME.i], b=ME.jobs[ME.i=(ME.i+1)%ME.jobs.length];
+  ['.l1','.l2'].forEach((q,n)=>{ const W=ME.el.querySelector(q).children;
+    for(const w of W) w.classList.remove('out'); W[a[n]].classList.replace('on','out'); W[b[n]].classList.add('on'); }); }
 
 /* ---------- background music: faint, looping with a soft crossfade, off until the visitor turns it on ---------- */
 // Web Audio gain (not audio.volume, which iPhones ignore) keeps it faint everywhere
@@ -566,7 +773,7 @@ function setMusic(on){
   if(on&&!MUS.el&&!musInit()) return; MUS.on=on;
   nav.classList.toggle('music',on); const b=nav.querySelector('.snd'); if(b) b.setAttribute('aria-pressed',on);
   try{ localStorage.setItem('riso-music',on?'1':'0'); }catch(_){}
-  if(!MUS.el) return; on?musPlay():musStop(); caseSound();
+  if(!MUS.el) return; on?musPlay():musStop(); if(on) waterLoad(); caseSound();
 }
 /* button click sound (user's switch recording, trimmed to the press): only for visitors with sound on, a touch louder than the music */
 const SFX={vol:.16,raw:fetch('media/click.mp3').then(r=>r.arrayBuffer()).catch(()=>null),buf:null};
@@ -575,6 +782,24 @@ async function sfxClick(){
   if(!SFX.buf){ const raw=await SFX.raw; if(!raw) return; try{ SFX.buf=await c.decodeAudioData(raw.slice(0)); }catch(_){ return; } }
   c.resume(); const s=c.createBufferSource(), g=c.createGain(); s.buffer=SFX.buf; g.gain.value=SFX.vol; s.connect(g); g.connect(c.destination); s.start();
 }
+/* water: three real drips from the user's "quiet indoor swimming" recording (2026-12-24), each with a swell from it fading underneath like the rings.
+   One plays at the moment a drop hits the water in the my AI loop section. Only with sound on, and only while the section sits in the middle of the screen (user) */
+const WTR={vol:.4,cut:[[.1,2.3],[2.6,2.3],[5.1,2.3]],i:0,raw:null,buf:null,out:null,hand:0,live:0,mid:false};   // cut = [start, length] in water.mp3; the drip is right at the start
+function waterLoad(){ if(!LOOP||!MUS.ctx||WTR.raw) return; const c=MUS.ctx; WTR.out=c.createGain(); WTR.out.gain.value=0; WTR.out.connect(c.destination);
+  WTR.raw=fetch('media/water.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).then(b=>{WTR.buf=b;}).catch(()=>{WTR.raw=null;}); }
+function waterLevel(){ if(!MUS.on||MUS.hidden||CASE.el||!LOOP) return 0; const r=LOOP.el.getBoundingClientRect(), h=innerHeight;
+  const off=Math.abs((r.top+r.bottom-h)/2)/h; return clamp((.22-off)/.1); }   // 1 in the middle, silent once it's a fifth of a screen away
+const waterLead=()=>MUS.on&&MUS.ctx?Math.min(.25,MUS.ctx.outputLatency||MUS.ctx.baseLatency||0):0;   // bluetooth and the like play late
+function waterDrop(byHand){
+  const now=performance.now(), v=waterLevel(); if(!WTR.buf||v<.9||(byHand&&(now-WTR.hand<160||WTR.live>4))) return; if(byHand) WTR.hand=now;
+  const c=MUS.ctx, t=c.currentTime, [at,len]=WTR.cut[WTR.i++%WTR.cut.length], s=c.createBufferSource(), g=c.createGain();
+  if(c.state!=='running') c.resume();
+  s.buffer=WTR.buf; g.gain.value=byHand?.7:1; s.connect(g); g.connect(WTR.out); WTR.out.gain.cancelScheduledValues(t); WTR.out.gain.setValueAtTime(v*WTR.vol,t);
+  WTR.live++; s.onended=()=>{WTR.live--;}; s.start(t,at,len);
+}
+function waterStep(){ if(!WTR.buf||!LOOP.api) return; const v=waterLevel(), mid=v>.9;
+  if(mid&&!WTR.mid) LOOP.api.fresh(); WTR.mid=mid;                 // arriving: a drop falls right away, so sound and rings start together
+  if(WTR.live) WTR.out.gain.setTargetAtTime(v*WTR.vol,MUS.ctx.currentTime,.07); }
 // runs after each element's own handler, so "Enter with audio" (which turns sound on) clicks and "without" stays silent
 // phones and case study titles lead into a case study too, so they click like links (user, 2026-12-19)
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#ld button,a.btn,#nav a,#nav .snd,.head');
@@ -591,7 +816,7 @@ const CASE={el:null,win:null,y:0,pushed:false};
 function caseSound(){ try{ CASE.win.__cs.sound(MUS.on,MUS.ctx); }catch(_){} }   // its sounds follow the music bars, on the same audio context
 function caseOpen(){
   if(CASE.el) return; CASE.y=scrollY; SOON.until=0; showTip(null); touchTip=null; cur.classList.remove('cs','dk','photo');
-  document.documentElement.classList.add('incase'); nav.style.transform='';
+  document.documentElement.classList.add('incase');
   document.querySelectorAll('video').forEach(v=>v.pause());
   const d=CASE.el=document.createElement('div'); d.id='cs';
   d.innerHTML='<iframe src="checkout/index.html#from-riso" title="Accelerated Checkout case study" allow="accelerometer; gyroscope; autoplay"></iframe>';
@@ -640,7 +865,7 @@ function setupVine(){
     const K=rand(24,34)*Math.sqrt(140/Math.max(70,len));
     return {...L,ux:dx/len,uy:dy/len,len,phi:Math.atan2(dy,dx),K,C:2*.24*Math.sqrt(K),g:clamp(Math.sqrt(26000/L.s),.55,1.5)*rand(.85,1.15),
       th:0,w:0,ph:rand(0,6.28),ph2:rand(0,6.28),r1:Math.random(),r2:Math.random(),spin:rand(-1,1)*rand(.4,1.2)};});
-  const srcs={so:'img/vine-stem-orange.webp',sp:'img/vine-stem-purple.webp',lo:'img/vine-leaves-orange.webp',lp:'img/vine-leaves-purple.webp'};
+  const srcs={so:inkSrc('vine-stem','orange'),sp:inkSrc('vine-stem','purple'),lo:inkSrc('vine-leaves','orange'),lp:inkSrc('vine-leaves','purple')};
   let left=4; const done=()=>{ if(--left) return; V.on=true; V.e.el.classList.add('vine-on'); sizeVine(); vineDraw(0); };
   for(const k in srcs){ const im=new Image(); im.onload=done; im.onerror=()=>{left=-99;}; im.src=srcs[k]; V.img[k]=im; }
   if(V.io) V.io.disconnect(); V.io=new IntersectionObserver(es=>{V.vis=es[0].isIntersecting},{rootMargin:'100px'}); V.io.observe(work);
@@ -671,7 +896,7 @@ const K={on:false,e:null,cv:[],cx:[],img:{},b:[],PY:.4,SQ:.8,last:-1,sa:0,lp:nul
 function layoutSakura(){
   if(!K.e||!K.b.length) return; const W=lay.work, k=K.e.w/SAKURA.W, pad=44, R=[];
   const rect=(n,dx=0,dy=0)=>{const el=cvW.querySelector(`[data-n="${n}"]`); if(!el) return; const x=parseFloat(el.style.left)+dx, y=parseFloat(el.style.top)+dy; R.push([x-pad,y-pad,x+el.offsetWidth+pad,y+el.offsetHeight+pad]);};
-  rect('head3'); rect('btn3'); const m=W.scene.move1; if(m){ rect('head1',m[0],m[1]); rect('btn1',m[0],m[1]); }
+  const s3=LOOP&&W.solo3||[0,0]; rect('head3',...s3); rect('btn3',...s3); const m=!LOOP&&W.scene.move1; if(m){ rect('head1',m[0],m[1]); rect('btn1',m[0],m[1]); }
   for(const B of K.b){ B.ox=0; B.oy=0; B.hide=false;
     const ins=.1, X0=K.e.x+(B.x+B.w*ins)*k, Y0=K.e.y+(SAKURA.H*K.PY+B.y+B.h*ins)*k, X1=X0+B.w*(1-2*ins)*k, Y1=Y0+B.h*(1-2*ins)*k;
     for(const [a,b,c,d] of R){ if(X1<a||X0>c||Y1<b||Y0>d) continue;
@@ -689,10 +914,10 @@ function setupSakura(){
   layoutSakura(); if(document.fonts) document.fonts.ready.then(layoutSakura);   // headline sizes settle once the font loads
   let left=2; const done=()=>{ if(--left) return; K.on=true; sizeSakura();
     // alpha mask (quarter size) so the note only shows over petals
-    const c=document.createElement('canvas'), q=.25; c.width=Math.ceil(K.img.orange.width*q); c.height=Math.ceil(K.img.orange.height*q);
+    const c=document.createElement('canvas'), q=.25, z=GLON?2:1; c.width=Math.ceil(K.img.orange.width*z*q); c.height=Math.ceil(K.img.orange.height*z*q);
     const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(K.img.orange,0,0,c.width,c.height); x.drawImage(K.img.purple,0,0,c.width,c.height);
     const d=x.getImageData(0,0,c.width,c.height).data, a=new Uint8Array(c.width*c.height); for(let i=0;i<a.length;i++)a[i]=d[i*4+3]; K.mask={a,w:c.width,h:c.height,q}; };
-  for(const ink of ['orange','purple']){ const im=new Image(); im.onload=done; im.onerror=()=>{left=-99;}; im.src=`img/sakura-${ink}.webp`; K.img[ink]=im; }
+  for(const ink of ['orange','purple']){ const im=new Image(); im.onload=done; im.onerror=()=>{left=-99;}; im.src=inkSrc('sakura',ink); K.img[ink]=im; }
 }
 function fitSakura(){
   const e=els.find(e=>e.n==='sakura'); if(!e) return; const S=lay.work.scene.sakura;
@@ -1035,7 +1260,7 @@ function stackGL(cv,v){
 
 /* ---------- alpha masks so notes only show over the actual ink ---------- */
 function makeMasks(){
-  const srcs={croissant:['img/croissant-orange.webp','img/croissant-purple.webp'],latte:['img/latte-orange.webp','img/latte-purple.webp'],keychain:['img/keychain-orange.webp','img/keychain-purple.webp'],
+  const srcs={croissant:[inkSrc('croissant','orange'),inkSrc('croissant','purple')],latte:[inkSrc('latte','orange'),inkSrc('latte','purple')],keychain:[inkSrc('keychain','orange'),inkSrc('keychain','purple')],
     plants:['img/plants-orange.webp','img/plants-purple.webp'],front:['img/front-still.webp'],third:['img/front-still.webp'],back:['img/back-still.webp']};
   targets.forEach(t=>{
     const list=srcs[t.e.n]; if(!list) return; const MW=t.e.n==='plants'?420:160, MH=Math.round(MW*t.e.h/t.e.w); if(!(MH>0)) return;
@@ -1044,8 +1269,13 @@ function makeMasks(){
     list.forEach(src=>{const im=new Image(); im.onload=()=>{x.drawImage(im,0,0,MW,MH); if(--left===0){const d=x.getImageData(0,0,MW,MH).data; const a=new Uint8Array(MW*MH); for(let i=0;i<a.length;i++)a[i]=d[i*4+3]; t.mask={a,MW,MH};}}; im.onerror=()=>{left--;}; im.src=src;});
   });
 }
+// the AI loop's cards show the user's thought on each step; on phones a tap opens the card, and the thought sits under it
+function loopHit(cx,cy){
+  if(!finePointer&&LOOP.el.classList.contains('phone')) return null;
+  const at=document.elementFromPoint(cx,cy), i=at?LOOP.api.boats.findIndex(b=>b.el.contains(at)):-1; return i<0?null:{note:'loop'+i};
+}
 function hitAt(cx,cy){
-  HIT_PHONE=false;
+  HIT_PHONE=false; if(ME&&cy>=ME.top) return null; if(LOOP&&LOOP.api){ const R=LOOP.el.getBoundingClientRect(); if(cy>=R.top&&cy<R.bottom) return loopHit(cx,cy); }   // the water is in front
   for(const t of targets){ if(t.when&&!t.when()) continue; if(t.hit){ if(t.hit(cx,cy)) return t; continue; }
     if(!t.mask||t.e.el.style.display==='none') continue; const e=t.e;
     const sr=secRect(e.sec);
@@ -1094,16 +1324,44 @@ document.addEventListener('mouseleave',()=>{P.inside=false;cur.classList.remove(
 addEventListener('pointerdown',e=>{ vineBurst(e.clientX,e.clientY); if(e.pointerType==='mouse'){cur.classList.add('down');return;}
   // touch: tap a photo to read its note for a few seconds
   if(SOON.until){ SOON.until=0; showTip(null); }
-  const t=hitAt(e.clientX,e.clientY); if(t){touchTip={x:e.clientX,y:e.clientY,until:performance.now()+2800}; C.tx=e.clientX; C.ty=e.clientY; showTip(t.note);} },{passive:true});
+  const t=hitAt(e.clientX,e.clientY); if(t){touchTip={x:e.clientX,y:e.clientY,until:performance.now()+(t.note.startsWith('loop')?5500:2800)}; C.tx=e.clientX; C.ty=e.clientY; showTip(t.note);} },{passive:true});
 addEventListener('pointerup',()=>cur.classList.remove('down'));
 // phones: tilt moves the camera (iOS asks permission on the first tap)
-function onTilt(e){ if(e.gamma==null) return;
+function onTilt(e){ if(e.gamma==null) return; F.tilt=performance.now(); if(F.on) return;   // the finger wins
   const gx=clamp(e.gamma/22,-1,1), gy=clamp((e.beta-45)/22,-1,1);
   P.x=gx; P.y=gy; P.last=performance.now(); P.src='tilt'; }
 try{ addEventListener('deviceorientation',onTilt); }catch(_){}
 addEventListener('touchend',function ask(){ removeEventListener('touchend',ask);
   try{ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{}); }catch(_){} },{passive:true});
-let touchTip=null, tipNote=null, swapT, tbC=null;
+// touch screens: a finger does what the mouse does (user, 2026-12-24). Drag sideways: the camera follows left and right, up and down still scrolls.
+// Hold for a moment, then drag: it follows every way and the page stays put. Letting go eases back to the middle, or to the phone's tilt
+const HOLD_MS=320, F={on:false,free:false,id:null,x:0,y:0,bx:0,by:0,t:0,moved:0,timer:0,tilt:-1e9,ate:0};
+// iPhone touch lists can't be spread or looped with for...of, so they are read by index
+function fingerIn(list){ for(let i=0;i<list.length;i++) if(list[i].identifier===F.id) return list[i]; return null; }
+function aim(nx,ny){ P.vx+=(nx-P.x)*.6; P.vy+=(ny-P.y)*.6; P.x=nx; P.y=ny; P.last=performance.now(); P.src='touch'; }
+// from where the drag began, about a third of the screen's width is a full turn, so a drag shows wherever it starts
+function dragTo(x,y){ const r=innerWidth*.32; aim(clamp(F.bx+(x-F.x)/r,-1,1),F.free?clamp(F.by+(y-F.y)/r,-1,1):P.y); }
+function dragStart(free,bx,by){ clearTimeout(F.timer); F.on=true; F.free=free; F.bx=bx; F.by=by; }
+function dragMove(x,y,e){ if(F.id===null) return; const dx=x-F.x, dy=y-F.y; F.moved=Math.max(F.moved,Math.hypot(dx,dy));
+  if(!F.on){ if(F.moved<8) return; clearTimeout(F.timer);          // moved before the hold: no hold this time
+    if(Math.abs(dx)<Math.abs(dy)) return;                          // up or down: a normal scroll
+    dragStart(false,CAM.x,CAM.y); }
+  if(e&&e.cancelable) e.preventDefault(); dragTo(x,y); }
+function dragEnd(){ clearTimeout(F.timer); F.id=null; if(!F.on) return; const now=performance.now();
+  if(!(F.free&&F.moved<10&&now-F.t<600)) F.ate=now;                // a drag or a long hold is not a tap
+  F.on=F.free=false; if(now-F.tilt>500){ P.x=P.y=0; } P.last=now; }
+if(!reduce){
+  addEventListener('touchstart',e=>{ if(e.touches.length>1||CASE.el||e.target.closest('#ld')){ dragEnd(); return; }
+    const q=e.touches[0]; clearTimeout(F.timer); Object.assign(F,{on:false,free:false,id:q.identifier,x:q.clientX,y:q.clientY,t:performance.now(),moved:0,ate:0});
+    F.timer=setTimeout(()=>{ if(F.id===null||F.on) return;
+      dragStart(true,clamp(F.x/innerWidth*2-1,-1,1),clamp(F.y/innerHeight*2-1,-1,1)); aim(F.bx,F.by); },HOLD_MS); },{passive:true});
+  addEventListener('touchmove',e=>{ const q=fingerIn(e.changedTouches); if(q) dragMove(q.clientX,q.clientY,e); },{passive:false});
+  addEventListener('touchend',e=>{ if(!e.touches.length||fingerIn(e.changedTouches)) dragEnd(); },{passive:true});
+  addEventListener('touchcancel',dragEnd,{passive:true});
+  addEventListener('click',e=>{ if(F.ate&&performance.now()-F.ate<400){ F.ate=0; e.preventDefault(); e.stopImmediatePropagation(); } },true);
+  addEventListener('contextmenu',e=>{ if(F.id!==null) e.preventDefault(); });
+}
+let touchTip=null, tipNote=null, tipCard=null, swapT, tbC=null;   // tipCard: the note belongs to this card of the AI loop
 const tipB=tip.querySelector('.b');
 function tipBox(){ if(!tbC) tbC={w:tipB.offsetWidth,h:tipB.offsetHeight}; return tbC; }
 /* clicking something that isn't built yet: the note turns red at the cursor (or at the tapped spot) for a few seconds,
@@ -1124,7 +1382,9 @@ function soonOn(now){
 function showTip(note){
   if(note===tipNote) return;
   const was=tipNote; tipNote=note;
+  if(LOOP&&LOOP.api) LOOP.api.boats.forEach((b,i)=>b.over=note==='loop'+i);   // the orange tag moves with the thought
   if(!note){tip.classList.remove('on');return;}
+  tipCard=note.startsWith('loop')?LOOP.api.boats[+note.slice(4)]:null;
   tip.classList.toggle('warn',note.startsWith('soon')); clearTimeout(swapT);
   if(was&&tip.classList.contains('on')){ tipT.classList.add('swap'); swapT=setTimeout(()=>{tipT.innerHTML=NOTES[note];tbC=null;tipT.classList.remove('swap')},200); }
   else{ tipT.innerHTML=NOTES[note]; tipT.classList.remove('swap'); tbC=null; tip.classList.add('on'); }
@@ -1157,7 +1417,8 @@ function mobScene(e){
   return o;
 }
 // where each piece of the phones section is during the swap (offsets from its own resting place)
-function sceneOf(e){
+const sceneOf=e=>LOOP?loopScene(e,sceneBase(e)):sceneBase(e);
+function sceneBase(e){
   if(lay.work.steps) return mobScene(e);
   const W=lay.work, S=W.scene, H=lay.H, o={x:0,y:0,r:0,s:1};
   // one continuous move: phone 3 is already peeking in from below while phones 1 and 2 lift
@@ -1204,33 +1465,45 @@ const HERO_Z={croissant:-480,latte:-200,keychain:-200,Headline:-120,line:-180,o:
 // phone 5, its title and button are my guess too; the tomato vine and paws match the vine and sakura (user, 2026-12-18)
 const WORK_Z={front:-180,back:-240,third:-360,fourth:-420,fifth:-480,head0:-60,head1:-120,head3:-180,head4:-240,head5:-300,btn0:-60,btn1:-120,btn3:-180,btn4:-240,btn5:-300,plants:-640,sakura:-640,tomato:-640,paws:-640}, WORK_S={plants:1.03,sakura:1.15,tomato:1,paws:1};
 let sy=scrollY, t0=performance.now(), last=t0, raf;
+// camera: mouse on desktop, tilt on phones, slow drift when nothing is moving it
+function camStep(now,t){
+  {if(F.on) P.last=now; const idle=now-P.last; let ax=P.x, ay=P.y;
+   if(!finePointer&&idle>2600){const k=Math.min(1,(idle-2600)/2500); ax=P.x*(1-k)+Math.sin(t*.31)*.6*k; ay=P.y*(1-k)+Math.sin(t*.43+1)*.45*k;}
+   if(finePointer&&!P.inside&&!F.on){ax=0;ay=0;}
+   CAM.x+=(ax-CAM.x)*(reduce?1:.055); CAM.y+=(ay-CAM.y)*(reduce?1:.055);
+   if(F.on){ CAM.x+=(ax-CAM.x)*.05; CAM.y+=(ay-CAM.y)*.05; }}
+}
+function navStep(){
+  // the nav sits in the hero's 3D stack at NAV_Z: it turns with the camera on the whole page and in the case study (user, 2026-12-24)
+  { if(!reduce){ const amp=mode==='mob'?.6:1;
+      const Z=NAV_Z*(mode==='mob'?MOB_Z:1), ay=-CAM.x*ORBIT.y*amp, ax=CAM.y*ORBIT.x*amp;
+      nav.style.transformOrigin=`${(ox+lay.W/2*scale).toFixed(1)}px ${(oy+lay.H/2*scale).toFixed(1)}px`;
+      nav.style.transform=`perspective(${(ORBIT.persp*scale).toFixed(1)}px) rotateX(${ax.toFixed(3)}deg) rotateY(${ay.toFixed(3)}deg) translateZ(${(Z*scale).toFixed(2)}px) scale(${((ORBIT.persp-Z)/ORBIT.persp).toFixed(4)})`; }
+    else if(nav.style.transform) nav.style.transform=''; }
+}
 function loop(now){
-  if(CASE.el){ last=now; if(P.inside&&finePointer) curMove();
+  if(CASE.el){ last=now; if(P.inside&&finePointer) curMove(); camStep(now,(now-t0)/1000); navStep(); waterStep();
     if(soonOn(now)&&SOON.mouse){ C.tx+=(P.cx-C.tx)*(reduce?1:.16); C.ty+=(P.cy-C.ty)*(reduce?1:.16); } tipPlace(); raf=requestAnimationFrame(loop); return; }   // resting while the case study is open
   const dt=Math.min(.05,(now-last)/1000); last=now;
   const t=(now-t0)/1000, vh=vhh();
   // phones follow the real scroll directly: smoothing on top of iOS momentum scrolling reads as tiny jumps
   if(reduce||touchUI) sy=scrollY; else sy+=(scrollY-sy)*.085;
-  nav.classList.toggle('scrolled',scrollY>vh*.12);
+  nav.classList.toggle('scrolled',scrollY>vh*.12&&!(ME&&ME.top<vh*.05));   // nothing passes under the nav once the last section is in place
   const D=vh/scale;
   // section progress: 0 when its top meets the top of the viewport
   const rel={hero:(hero.offsetTop-sy)/vh, work:(work.offsetTop-sy)/vh};
   if(GLON){ GLS.ht=hero.offsetTop; GLS.hh=hero.offsetHeight; GLS.wt=work.offsetTop; GLS.wh=work.offsetHeight; GLS.sh=stage.offsetHeight; }
   // case study swap: 0 when the phones section pins, 1 at the end of the page
-  SF=clamp(-rel.work/lay.work.scene.len); {const S=lay.work.scene; SF2=clamp((-rel.work-S.len-S.hold)/S.len2); SF3=clamp((-rel.work-S.len-S.hold-S.len2-S.hold2)/S.len3);} mobStep(-rel.work); V.away=clamp((SF-.04)/.5);
-  // camera: mouse on desktop, tilt on phones, slow drift when nothing is moving it
-  {const idle=now-P.last; let ax=P.x, ay=P.y;
-   if(!finePointer&&idle>2600){const k=Math.min(1,(idle-2600)/2500); ax=P.x*(1-k)+Math.sin(t*.31)*.6*k; ay=P.y*(1-k)+Math.sin(t*.43+1)*.45*k;}
-   if(finePointer&&!P.inside){ax=0;ay=0;}
-   CAM.x+=(ax-CAM.x)*(reduce?1:.055); CAM.y+=(ay-CAM.y)*(reduce?1:.055);}
+  SF=clamp(-rel.work/lay.work.scene.len); {const S=lay.work.scene; SF2=clamp((-rel.work-S.len-S.hold)/S.len2); SF3=clamp((-rel.work-S.len-S.hold-S.len2-S.hold2)/S.len3);} mobStep(-rel.work); V.away=clamp((SF-.04)/.5); if(LOOP){ loopStep(rel.work); V.away=LOOP.past?1:0; }
+  camStep(now,t);
   const camAmp=mode==='mob'?.6:1;
   // skip (and hide) whole sections that are fully off screen: phones can't afford to re-render layers nobody sees
-  const heroOff=rel.hero<-1.3, workOff=rel.work>1.08;
+  const heroOff=rel.hero<-1.3, workOff=rel.work>1.08||(!!ME&&LOOP&&LOOP.past&&ME.top<-2);
   for(const e of els){
     const off=e.sec===hero?heroOff:workOff;
     if(off!==!!e.off){ e.off=off; e.el.style.visibility=off?'hidden':''; }
     if(off) continue;
-    const r=e.sec===hero?rel.hero:Math.max(0,rel.work);
+    const r=e.sec===hero?rel.hero:Math.max(0,LOOP?LOOP.r:rel.work);
     let ty=0,tx=0,rr=0,sc=1;
     if(!reduce){
       // hero pieces linger at different rates, then resolve so nothing is left behind once the hero has scrolled away
@@ -1262,12 +1535,7 @@ function loop(now){
     } else { if(e.gl){ e.G=null; e.G2=[tx,ty,e.r+rr,sc]; } if(!e.gl||e.glk)
     e.el.style.transform=`translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) rotate(${(e.r+rr).toFixed(3)}deg)${sc!==1?` scale(${sc.toFixed(4)})`:''}`; }
   }
-  // the nav sits in the hero's 3D stack at NAV_Z: it turns with the camera, then settles flat as the hero scrolls away
-  { const f=reduce?0:clamp(1-scrollY/vh);
-    if(f>0){ const Z=NAV_Z*(mode==='mob'?MOB_Z:1), ay=-CAM.x*ORBIT.y*camAmp*f, ax=CAM.y*ORBIT.x*camAmp*f;
-      nav.style.transformOrigin=`${(ox+lay.W/2*scale).toFixed(1)}px ${(oy+lay.H/2*scale).toFixed(1)}px`;
-      nav.style.transform=`perspective(${(ORBIT.persp*scale).toFixed(1)}px) rotateX(${ax.toFixed(3)}deg) rotateY(${ay.toFixed(3)}deg) translateZ(${(Z*scale).toFixed(2)}px) scale(${((ORBIT.persp-Z)/ORBIT.persp).toFixed(4)})`; }
-    else if(nav.style.transform) nav.style.transform=''; }
+  navStep(); waterStep(); if(ME) meStep(now);
   vineStep(dt,t); sakuraStep(dt,t); tomatoStep(dt,t); pawsStep(dt,t);
   for(const S of STKS) if(!S.rvfc) S.draw();
   if(lay.work.steps&&now-(vidGate.t||0)>250){ vidGate.t=now; GLON?glVidGate():vidGate(); }
@@ -1295,7 +1563,7 @@ function loop(now){
     if(it.clones) for(const c of it.clones) c.style.transform=it.mv.style.transform;
   }
   // marquee: slow, eases down on hover
-  if(M.setW){ M.v+=((M.hover?.25:1)-M.v)*.05; if(!reduce) M.x-=M.v*(M.setW/40)*dt; if(M.x<=-M.setW) M.x+=M.setW; track.style.transform=`translate3d(${M.x.toFixed(2)}px,0,0) scale(${scale})`; }
+  if(M.setW){ M.v+=((M.hover?.25:1)-M.v)*.05; if(!reduce) M.x-=M.v*(M.setW/40)*dt; if(M.x<=-M.setW) M.x+=M.setW; track.style.transform=`translate3d(${M.x.toFixed(2)}px,0,0) scale(${scale})`; if(LOOP&&LOOP.past) track.style.transform=`translate3d(${(-M.setW-M.x).toFixed(2)}px,0,0) scale(${scale})`; }
   // cursor + notes
   const so=soonOn(now);
   if(P.inside&&finePointer){
@@ -1316,8 +1584,9 @@ function loop(now){
 // keep the note on screen: flip to the other side of the cursor near the edges
 function tipPlace(){
   const tb=tipBox(), m=lay.bw+10; let nx=C.tx+13, ny=C.ty+13;
+  let top=0; if(tipCard){ const a=tipCard.el.getBoundingClientRect(), y=(a.top+a.bottom)/2, r=tipCard.tag.offsetHeight/2+16, t=tipCard.tag0[1]; top=Math.min(a.top,y+(t-r)*tipCard.k); ny=Math.max(a.bottom,y+(t+r)*tipCard.k)+8; }   // clear of the card, so its text stays readable
   const fx=nx+tb.w>innerWidth-m, fy=ny+tb.h>innerHeight-m;
-  if(fx) nx=C.tx-13-tb.w; if(fy) ny=C.ty-13-tb.h;
+  if(fx) nx=C.tx-13-tb.w; if(fy) ny=tipCard?top-8-tb.h:C.ty-13-tb.h;
   nx=clamp(nx,m,Math.max(m,innerWidth-m-tb.w));   // on a narrow phone the flipped note could run off the other edge
   tip.classList.toggle('fx',fx); tip.classList.toggle('fy',fy);
   tip.style.transform=`translate3d(${nx.toFixed(1)}px,${ny.toFixed(1)}px,0)`;
@@ -1436,8 +1705,44 @@ function glTexFrom(src,w,h,mip=true){ const {gl,v2}=GLX; const t=gl.createTextur
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   return {t,w,h}; }
+/* ---------- one dot size everywhere: the matcha latte's (user, 2026-12-25) ----------
+   the other graphics are kept as smooth shades (img/tone-*, half size, made by scripts/tones.py) and printed here
+   in round dots, orange at 45 degrees and purple at 15, spaced like the latte's on the current screen */
+const DOT={file:10.45/800,bulge:1.03,at:0,gl:null};    // the latte file's dot spacing over its width; its bulge toward the viewer makes it print 3% larger
+const dotSize=()=>lay.hero.latte.w*scale*DOT.file;                         // css px between dots, before the bulge
+const dotFlat=()=>dotSize()*DOT.bulge;                                        // for anything flat: strips, water, portrait
+const inkSrc=(name,ink)=>GLON&&name!=='latte'?`img/tone-${name}-${ink}.webp`:`img/${name}-${ink}.webp`;
+// returns a canvas with the shades of im printed as dots, `pitch` canvas px apart
+function printDots(im,w,h,pitch,turn){
+  if(!DOT.gl){ const c=document.createElement('canvas'), gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true}); if(!gl) return null;
+    const S=(k,s)=>{ const o=gl.createShader(k); gl.shaderSource(o,s); gl.compileShader(o); return o; }, P=gl.createProgram();
+    gl.attachShader(P,S(gl.VERTEX_SHADER,'attribute vec2 a; varying vec2 v; void main(){ v=vec2(a.x,1.-a.y); gl_Position=vec4(a*2.-1.,0.,1.); }'));
+    gl.attachShader(P,S(gl.FRAGMENT_SHADER,`precision highp float; varying vec2 v; uniform sampler2D t; uniform vec2 uS; uniform float uP,uR; uniform vec3 uC;
+      void main(){ float c=texture2D(t,v).a, q=min(c,.97), k=min(q,1.-q), m=k*(1.57-1.14*k); m=q<.5?m:1.-m;
+        float s=sin(uR), o=cos(uR); vec2 g=mat2(o,-s,s,o)*(v*uS)*6.28318/uP; float peak=.5+.25*(cos(g.x)+cos(g.y)), aa=1.7/uP;
+        float d=max(smoothstep(-aa,aa,m-(1.-peak))*smoothstep(.01,.05,c),smoothstep(.96,.99,c)); gl_FragColor=vec4(uC*d,d); }`));
+    gl.linkProgram(P); if(!gl.getProgramParameter(P,gl.LINK_STATUS)) return null; gl.useProgram(P);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P,0,'a'); gl.linkProgram(P); gl.useProgram(P); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+    DOT.gl={c,gl,u:n=>gl.getUniformLocation(P,n)}; }
+  const {c,gl,u}=DOT.gl; if(gl.isContextLost()){ DOT.gl=null; return null; }
+  if(c.width!==w) c.width=w; if(c.height!==h) c.height=h; gl.viewport(0,0,w,h);
+  const x=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,x); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,k,v);
+  const or=turn===45; gl.uniform2f(u('uS'),w,h); gl.uniform1f(u('uP'),pitch); gl.uniform1f(u('uR'),turn*Math.PI/180); gl.uniform3f(u('uC'),...(or?[.976,.341,.110]:[.459,.027,.463]));
+  gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); gl.deleteTexture(x); return c; }
+// how many texture px apart the dots of a graphic have to be to land on screen at the shared size (textures are twice the shades' size)
+function dotPitch(name,w){ const H=lay.hero[name]; if(H) return dotSize()*w/(H.w*scale);
+  const e=name==='sakura'?K.e:V.e, art=name==='sakura'?SAKURA.W:VINE.W; return e?dotFlat()*art/(e.w*scale*(e.s3||1)):10; }
+function toneTex(im,key){ const [,name,ink]=im._tone, w=im.naturalWidth*2, h=im.naturalHeight*2, p=dotPitch(name,w); let T=GLX.tex.get(key);
+  if(T&&(Math.abs(T.pitch/p-1)<.01||performance.now()-DOT.at<250)) return T;      // while the window is being resized, wait for it to settle
+  const z=Math.min(4096/Math.max(w,h),clamp(9/p,1,1.5));                          // small dots get a finer texture, so they stay round
+  const c=printDots(im,Math.round(w*z),Math.round(h*z),p*z,ink==='orange'?45:15); if(!c) return T||null; const N=glTexFrom(c,w,h); if(!N) return T||null;
+  if(T) GLX.gl.deleteTexture(T.t); N.pitch=p; GLX.tex.set(key,N); return N; }
 // images become textures the first time they're drawn (once loaded)
-function imgTex(im){ if(!im) return null; const key=im.currentSrc||im.src; let T=GLX.tex.get(key); if(T) return T;
+function imgTex(im){ if(!im) return null; const key=im.currentSrc||im.src;
+  if(im._tone===undefined) im._tone=/img\/tone-(.+)-(orange|purple)\.webp/.exec(key);
+  if(im._tone) return im.complete&&im.naturalWidth?toneTex(im,key):null;
+  let T=GLX.tex.get(key); if(T) return T;
   if(!im.complete||!im.naturalWidth) return null;
   T=glTexFrom(im,im.naturalWidth,im.naturalHeight); if(T) GLX.tex.set(key,T); return T; }
 function canvasTex(c,mip=true){ if(c._T) return c._T; c._T=glTexFrom(c,c.width,c.height,mip); return c._T; }
@@ -1452,7 +1757,7 @@ class FakeCtx{
   rotate(r){ const m=this._m, c=Math.cos(r), s=Math.sin(r), a=m[0], b=m[1], cc=m[2], d=m[3]; m[0]=a*c+cc*s; m[1]=b*c+d*s; m[2]=-a*s+cc*c; m[3]=-b*s+d*c; }
   scale(x,y){ const m=this._m; m[0]*=x; m[1]*=x; m[2]*=y; m[3]*=y; }
   clearRect(){ this.q.length=0; }
-  drawImage(im,...a){ let sx=0,sy=0,sw=im.naturalWidth||im.width,sh=im.naturalHeight||im.height,dx,dy,dw,dh;
+  drawImage(im,...a){ const z=/img\/tone-/.test(im.src)?2:1; let sx=0,sy=0,sw=(im.naturalWidth||im.width)*z,sh=(im.naturalHeight||im.height)*z,dx,dy,dw,dh;
     if(a.length===2){ [dx,dy]=a; dw=sw; dh=sh; } else if(a.length===4){ [dx,dy,dw,dh]=a; } else { [sx,sy,sw,sh,dx,dy,dw,dh]=a; }
     if(this.globalAlpha<=.002) return;
     this.q.push({im,sx,sy,sw,sh,dx,dy,dw,dh,m:this._m.slice(),al:this.globalAlpha}); }
@@ -1765,15 +2070,16 @@ function glDrawItem(e,base,clipBox){
   }
 }
 
-// logo marquee on the bottom edge of the phones stage (drawn in screen px)
-function glMarquee(C,stTop,stH){
+// logo marquee (drawn in screen px): bottom edge of the phones stage, or with yTop set, the one under the water, which runs the other way
+function glMarquee(C,stTop,stH,yTop){
   if(!glShow('marquee')) return; const tt=GT(), mqs=tt?tt.mqScale||1:1, mqo=tt?tt.mqOp:.48;
-  const s=scale*mqs, bw=lay.bw, Wk=lay.work, mh=Wk.cell[1]*s, y0=stTop+stH-bw-mh, x0=bw, x1=GLX.cw-bw;
+  const s=scale*mqs, bw=lay.bw, Wk=lay.work, mh=Wk.cell[1]*s, y0=yTop??stTop+stH-bw-mh, x0=bw, x1=GLX.cw-bw;
   const R=(x,y,w,h,T,mode,op,col)=>glRect(C,x,y,w,h,T,mode,op,'norm',col);
   R(x0,y0,x1-x0,mh,null,4,1,[249/255,246/255,241/255,.88]);
   R(x0,y0,x1-x0,1,null,4,1,[200/255,200/255,200/255,1]);
+  R(x0,y0+mh-1,x1-x0,1,null,4,1,[200/255,200/255,200/255,1]);   // same line along the bottom (user, 2026-12-24)
   const {gl}=GLX, dpr=GLX.dpr; gl.scissor(Math.floor(x0*dpr),Math.floor(GLX.H-(y0+mh)*dpr),Math.ceil((x1-x0)*dpr),Math.ceil(mh*dpr));
-  const cw=Wk.cell[0]*s; let x=x0+M.x;
+  const cw=Wk.cell[0]*s; let x=x0+(yTop===undefined?M.x:-M.setW-M.x);
   for(let i=0;i<LOGOS.length*3;i++,x+=cw){ if(x>x1) break; if(x+cw<x0) continue;
     const [n,lw,lh]=LOGOS[i%LOGOS.length];
     R(x+cw-s,y0,s,mh,null,4,1,[200/255,200/255,200/255,1]);
@@ -1810,10 +2116,12 @@ function glRender(){
   if(hTop<ch&&hTop+GLS.hh>-ch*.3){ const base=secBase(hTop), full=[0,0,W,H]; gl.scissor(0,0,W,H);
     for(const e of els) if(e.gl&&e.sec===hero&&!e.off) glDrawItem(e,base,full); }
   // phones stage (sticky): clipped to the stage, the marquee under the phones
-  const stTop=Math.min(Math.max(GLS.wt-sY,0),GLS.wt+GLS.wh-GLS.sh-sY);
+  const stTop=LOOP?loopStageTop(sY):Math.min(Math.max(GLS.wt-sY,0),GLS.wt+GLS.wh-GLS.sh-sY);
+  const under=LOOP&&LOOP.past;
+  if(under){ const y=stTop-LOOP.mq+lay.bw; if(y<ch&&stTop>0){ gl.scissor(0,0,W,H); glMarquee(C,stTop,GLS.sh,y); } }
   if(stTop<ch&&stTop+GLS.sh>0){ const y0=Math.max(0,Math.floor(H-(stTop+GLS.sh)*dpr)), y1=Math.min(H,Math.ceil(H-stTop*dpr)), clip=[0,y0,W,y1];
     gl.scissor(0,y0,W,y1-y0);
-    glMarquee(C,stTop,GLS.sh); gl.scissor(0,y0,W,y1-y0);
+    if(!under){ glMarquee(C,stTop,GLS.sh); gl.scissor(0,y0,W,y1-y0); }
     const base=secBase(stTop);
     for(const e of els) if(e.gl&&e.sec===work&&!e.off) glDrawItem(e,base,clip); }
   gl.disable(gl.SCISSOR_TEST);

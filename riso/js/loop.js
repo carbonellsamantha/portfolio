@@ -71,7 +71,7 @@ void main(){
   // background fills in Figma order, bottom to top
   vec3 col = CREAM;                                                    // 1 cream
   col = mix(col, ORANGE, dots(p, radians(45.), ink.r));                     // 2 orange ink, 100%
-  col = mix(col, VIOLET, dots(p, radians(15.), ink.g)*.32);                 // 3 purple ink, 32%
+  col = mix(col, VIOLET, dots(p, radians(15.), ink.g)*.56);                 // 3 purple ink, 56%
   col = mix(col, CREAM, min(length((p-uSize*.5)/(uSize*.5)), 1.));     // 4 radial fade to cream
   col *= mix(1., texture2D(tPaper, p/480.).r, .24);                    // 5 paper, multiply 24%
 
@@ -93,22 +93,22 @@ void main(){
   gl_FragColor = vec4(col*al, al);
 }`;
 const CARDS = [
-  // name, text, tag, tag offset from card centre, tag angle, desktop spot (Figma 1440 x 990), the thought shown on hover or tap (user, 2026-12-25)
-  ['Evaluate','Weigh new ideas by value and difficulty, and reflect on how past features did.','Prioritize or archive', 51,-64,-4.63, 393,227,
-   'Not every idea<br>deserves to be built.'],
-  ['Plan','Set the goal and prepare resources to reduce future churn during build.','A clear direction', 10,56,-6.56, 1050,227,
-   'If you can’t point to what<br>good looks like, don’t<br>expect AI to.'],
-  ['Build','Generate at least three options, then evaluate which direction works best.','A working prototype', 89,-45,10.88, 1128,580.5,
+  // name, text, tag, tag offset from card centre, tag angle, desktop spot (Figma 1440 x 900), the thought shown on hover or tap (user, 2026-12-25), the text on phones where Figma has another one
+  ['Evaluate','Weigh new ideas by value and difficulty, and reflect on the status of past features.','Prioritize or archive', 65.1,-67.3,-3.5, 450,202,
+   'Not every idea<br>deserves to be built.','Weigh new ideas by value and difficulty, and reflect on how past features did.'],
+  ['Plan','Set the goal and prepare resources to reduce churn during the build.','A clear direction', 16.6,60.9,-5.4, 990,202,
+   'If you can’t point to what<br>good looks like, don’t<br>expect AI to.','Set the goal and prepare resources to reduce future churn during build.'],
+  ['Build','Generate at least three options, then evaluate which direction works best.','A working prototype', 68.2,-53.9,4.2, 1086,515.5,
    'The more you make, the better<br>the one you end up with.'],
-  ['Refine & validate','Go back and forth, validating each change until it is ready for release.','Release ready', -19,-69,-4.63, 720,850.5,
+  ['Refine & validate','Go back and forth, validating each change until it is ready for release.','Release ready', -.2,-65.5,.6, 720,725.5,
    'AI doesn’t know what to trim, add<br>or change. That takes a lot of<br>back and forth.'],
-  ['Sync','Update design system, documentation, release documents, and Figma files.','Update shared knowledge', -24,74,-4.63, 314,590,
+  ['Sync','Update design system, documentation, release documents, and Figma files.','Update shared knowledge', -26.1,64.2,-2, 354,525,
    'It all comes down to everyone<br>knowing and using the same stuff.'],
 ];
 /* phones: the user's mobile mockup (Figma AI-loop 19:771 and 19:879, 2026-12-24), in its px (393 x 671).
    positions, sizes and depths are the user's from the 3D layer editor (2026-12-24, 21:48): what you see from straight ahead, z = depth, camera at 1700.
    cards 1 to 5: centre x, y, tag offset from the card's centre, tag angle, size, depth. 1 is in front at the bottom, each next one sits behind it; Build (3) runs off the right edge */
-const STACK={w:393,h:671,card:218,top:87,cards:[[131,529,-11,49,3.66,1,8],[199,471,49,-46,-2.38,1,-14],[385.4,345.3,24,-46,5.25,.922,-64],[154,205.2,-55,49,-4.63,.897,-104],[241.3,154.9,33,49,-4.63,.894,-152]],
+const STACK={w:393,h:671,card:218,top:90,cards:[[125,539,-15,48.5,2.7,1,8],[217,474.6,31,-46,-2.4,1,-14],[393.5,344.85,24,-52,5.3,.922,-64],[144.75,184.75,-55,49,1.1,.897,-104],[268.45,134.5,21.8,48.9,-2.5,.894,-152]],
   // word, ink from x to x, baseline, type size, depth for the tilt
   words:[['my',74,190,305,76,-128,'#f00'],['loop',98.5,314.5,393,104,-32,'#0f0'],['AI',188.9,286.9,324,93.1,-88,'#00f']], title:[193,330], tag:4, water:-200};
 // Motion settings
@@ -118,13 +118,14 @@ const RIPPLE = .5;           // wave strength, for drops, clicks and the cursor 
 const WAKE = .12;            // how much the cursor stirs the water (and so the cards), 0 to 1
 const SWAY = 1;              // how much the cards move, 0 to 2
 const TAG = {lift:8, swing:9, grow:.07};   // hovering a card: how far its tag lifts (px), swings (degrees) and grows
+const ENTER = {gap:.5, time:1.3, sweep:95, seen:.55};   // the cards arrive one by one, 1 to 5: seconds between them, seconds each travels, how much of the ring it travels (degrees), how much of the section must show first
 const STEP = 1/120;
 
 host.innerHTML = '<canvas aria-hidden="true"></canvas><h2 class="ttl">my AI<br>loop</h2><ol></ol><canvas class="ink" aria-hidden="true"></canvas>';
 const pond = host, canvas = host.querySelector('canvas'), fleet = host.querySelector('ol'), ink = host.querySelector('.ink');
 fleet.innerHTML = CARDS.map((c,i)=>`<li class="boat"><div class="shade"></div><div class="card"><h3><b>${i+1}</b>${c[0].replace('&','&amp;')}</h3><p>${c[1]}</p></div><span class="tag">${c[2]}</span></li>`).join('');
 const boats = [...fleet.children].map((el,i)=>({el, shade:el.children[0], tag:el.children[2], c:CARDS[i],
-  hx:0,hy:0,w:260,h:130, x:0,y:0,vx:0,vy:0, yaw:0,vyaw:0, tx:0,vtx:0, ty:0,vty:0, z:0,vz:0, t:0,vt:0, over:false,p:0,vp:0, k:1}));
+  hx:0,hy:0,w:260,h:130, x:0,y:0,vx:0,vy:0, yaw:0,vyaw:0, tx:0,vtx:0, ty:0,vty:0, z:0,vz:0, t:0,vt:0, over:false,p:0,vp:0, k:1, in:0}));
 // the spot on the water that shows at x, y on screen, now that the water sits deeper than the cards
 function under(x,y){
   if(!deep&&!stack)return [x,y];
@@ -145,25 +146,25 @@ function layout(){
   pond.classList.toggle('ring',tall); pond.classList.toggle('phone',phone);
   pond.style.height='';
   deep=!tall; stack=0; close(true);
-  boats.forEach((b,i)=>{ b.el.style.zIndex=phone?[9,8,6,5,4][i]:''; if(phone){ b.el.tabIndex=0; b.el.setAttribute('role','button'); } else { b.el.removeAttribute('tabindex'); b.el.removeAttribute('role'); } });
+  boats.forEach((b,i)=>{ b.el.querySelector('.card p').textContent=phone&&b.c[9]||b.c[1]; b.el.style.zIndex=phone?[9,8,6,5,4][i]:9-i; if(phone){ b.el.tabIndex=0; b.el.setAttribute('role','button'); } else { b.el.removeAttribute('tabindex'); b.el.removeAttribute('role'); } });
   if(phone){
     const u=stack=Math.min(W/STACK.w,1.25), k=Math.max(u,.94);
     berth=9; H=Math.max(vh,STACK.h*u); const x0=(W-STACK.w*u)/2; let y0=(H-STACK.h*u)/2;
     const short=opts.top()-12-(y0+STACK.top*u); if(short>0){ y0+=short; H=Math.max(H,y0+(STACK.h-40)*u); }   // the first card stays clear of the nav
     stackAt=[x0,y0];
     boats.forEach((b,i)=>{ const c=STACK.cards[i]; b.el.style.width=STACK.card+'px'; b.k=k*c[5]; b.w=STACK.card*b.k; b.h=b.el.offsetHeight*b.k;
-      b.hx=i===2?W-(STACK.w-c[0])*u:x0+c[0]*u; b.hy=y0+c[1]*u; b.tag0=[c[2],Math.sign(c[3])*(b.h/b.k/2+(c[3]>0?0:3)),c[4]]; });
+      b.hx=i===2?W-(STACK.w-c[0])*u:x0+c[0]*u; b.hy=y0+c[1]*u; b.tag0=[c[2],c[3],c[4]]; });
     const size=104*u; scale=clamp(size/160,.5,1); title={x:x0+STACK.title[0]*u,y:y0+STACK.title[1]*u,size};
     mid=[title.x,title.y]; ring=[W*.46,245*u]; eye=[W/2,title.y+size*.2];
   } else if(!tall){
     H = Math.max(vh, 560);
-    const sx=W/1440, sy=H/990, s=Math.min(sx,sy), k=clamp(s,.86,1.35);
+    const sx=W/1440, sy=H/900, s=Math.min(sx,sy), k=clamp(s,.86,1.35);
     for(const b of boats){ b.el.style.width='260px'; b.k=k; b.w=260*k; b.h=b.el.offsetHeight*k;
       b.hx=720*sx+(b.c[6]-720)*(sx*.45+s*.55); b.hy=b.c[7]*sy;
       b.tag0=[b.c[3],b.c[4],b.c[5]]; }
     // keep cards clear of the frame on short screens
     boats[3].hy=Math.min(boats[3].hy, H-24-boats[3].h/2);
-    scale=s; mid=[W/2, 486*sy]; ring=[497*(sx*.45+s*.55), 381*sy];
+    scale=s; mid=[W/2, 442*sy]; ring=[497*(sx*.45+s*.55), 346*sy];
     title={x:W/2, y:mid[1], size:160*s}; eye=[W/2,H/2];
   } else {
     const pad=36, gap=24;
@@ -259,26 +260,27 @@ function sail(dt){
 const FLOAT=[90,150,70,130,100];                          // tablets: how high each card sits over the water, px
 /* wide screens: the user's own depths from the 3D letter editor (2026-12-24, 17:51). x, y = centre from the middle of the page, z = depth,
    in the editor's px (type 160, camera at 1700). Phones and tablets keep the earlier arrangement in drawTitle */
-const DEPTH={words:[['my',-137.9,-72,-420,'#f00'],['loop',-20.8,51.2,-20,'#0f0'],['AI',66.2,-65.2,240,'#00f']],water:-560,cards:[-40,-40,-30,-20,-30],tag:20};
+const DEPTH={words:[['my',-122.2,-104.7,-420,'#f00',128],['loop',-8.5,31.9,-20,'#0f0',160],['AI',123.7,-73.9,240,'#00f',160]],water:-560,cards:[-40,-40,-30,-20,-30],tag:20};
 let open=null;                                             // the card in the spotlight
 let deep=false;                                            // true on wide screens, set by layout()
 function place(){
   const [ax,ay]=angles(), rad=Math.PI/180, sx=Math.sin(ax*rad), sy=Math.sin(ay*rad);
   const wd=deep||!!stack, u=stack||title.size/160, [ox,oy]=core(), lift=stack?STACK.tag:DEPTH.tag*u, cx=Math.cos(ax*rad), cy=Math.cos(ay*rad), lean=wd?1:.6;
   for(const [i,b] of boats.entries()){
-    let px,py,q=1,tx=0,ty=0;
+    let px,py,q=1,tx=0,ty=0; const at=along(b);
     if(wd){                                                // the card's centre at its depth, turned by the camera and seen from 1700
-      const zc=stack?STACK.cards[i][6]:DEPTH.cards[i], n=stack?(1700-zc)/1700:1;   // phones: sizes and spots are as seen from the front, so they grow with the distance
-      const X=(b.hx-ox)*n, Y=(b.hy-oy)*n, D=zc*u, z1=-X*sy+D*cy; q=1700*u/(1700*u-(Y*sx+z1*cx));
+      const zc=stack?STACK.cards[i][6]:DEPTH.cards[i], n=(1700-zc)/1700;   // sizes and spots are as seen from the front, so they grow with the distance
+      const X=(at.x-ox)*n, Y=(at.y-oy)*n, D=zc*u, z1=-X*sy+D*cy; q=1700*u/(1700*u-(Y*sx+z1*cx));
       px=ox+(X*cy+D*sy)*q; py=oy+(Y*cx-z1*sx)*q; q*=n; const g=under(px,py); b.wx=g[0]-b.hx; b.wy=g[1]-b.hy; tx=lift*sy; ty=-lift*sx;
-    } else { const Z=FLOAT[i]*b.k; px=b.hx+Z*sy; py=b.hy-Z*sx; b.wx=b.wy=0; }   // slides with its height
-    const z=soft(b.z,1), k=b.k*q*(1+z*.05);
-    b.at=[px+soft(b.x,berth),py+soft(b.y,berth*1.5),soft(b.yaw,5),k];
-    b.el.style.transform=`translate(${(px+soft(b.x,berth)).toFixed(2)}px,${(py+soft(b.y,berth*1.5)).toFixed(2)}px) translate(-50%,-50%) perspective(900px) rotateX(${(soft(b.tx,11)+ax*lean).toFixed(3)}deg) rotateY(${(soft(b.ty,11)+ay*lean).toFixed(3)}deg) rotate(${soft(b.yaw,5).toFixed(3)}deg) scale(${k.toFixed(4)})`;
+    } else { const Z=FLOAT[i]*b.k; px=at.x+Z*sy; py=at.y-Z*sx; b.wx=b.wy=0; }   // slides with its height
+    const z=soft(b.z,1), k=b.k*q*(1+z*.05)*at.size, yaw=soft(b.yaw,5)+at.turn;
+    b.el.style.opacity=at.show; b.el.style.pointerEvents=at.show?'':'none';
+    b.at=[px+soft(b.x,berth),py+soft(b.y,berth*1.5),yaw,k];
+    b.el.style.transform=`translate(${(px+soft(b.x,berth)).toFixed(2)}px,${(py+soft(b.y,berth*1.5)).toFixed(2)}px) translate(-50%,-50%) perspective(900px) rotateX(${(soft(b.tx,11)+ax*lean).toFixed(3)}deg) rotateY(${(soft(b.ty,11)+ay*lean).toFixed(3)}deg) rotate(${yaw.toFixed(3)}deg) scale(${k.toFixed(4)})`;
     b.shade.style.transform=`translate(${(-soft(b.ty,11)*.5).toFixed(2)}px,${(z*12+soft(b.tx,11)*.4).toFixed(2)}px)`;
     b.shade.style.opacity=clamp(1-z*.35,.5,1).toFixed(3);
     const t=b.tag0, out=Math.sign(t[1])*TAG.lift*b.p;
-    b.tag.style.transform=`translate(-50%,-50%) translate(${(t[0]+tx).toFixed(2)}px,${(t[1]+ty+out).toFixed(2)}px) rotate(${(t[2]+soft(b.t,12)-Math.sign(t[2])*TAG.swing*b.p).toFixed(3)}deg) scale(${(1+TAG.grow*b.p).toFixed(4)})`;
+    b.tag.style.transform=`translate(-50%,-50%) translate(${(t[0]+tx).toFixed(2)}px,${(t[1]+ty+out).toFixed(2)}px) rotate(${(t[2]+soft(b.t,12)-Math.sign(t[2])*TAG.swing*b.p).toFixed(3)}deg) scale(${((1+TAG.grow*b.p)*at.tag).toFixed(4)})`;
   }
   if(stack)inkPlace(ax,ay);
 }
@@ -292,6 +294,7 @@ function inkDraw(){
   if(opts.grain){ const k=unit(); x.globalCompositeOperation='source-atop'; x.globalAlpha=.42; x.scale(k,k); x.fillStyle=x.createPattern(opts.grain(),'repeat'); x.fillRect(0,0,W/k,H/k); }   // same specks as on the water
 }
 function inkPlace(ax,ay){
+  ink.style.opacity=boats[2].el.style.opacity;
   const b=boats[2], top=title.y-title.size*.4, f=1700*stack, z=STACK.words[1][5]*stack, n=1-z/f, rad=Math.PI/180;
   ink.style.transformOrigin=`${pivot[0]}px ${pivot[1]-top}px`; ink.style.transform=`perspective(${f}px) rotateX(${ax}deg) rotateY(${ay}deg) translateZ(${z}px) scale(${n})`;
   // the card's corners on screen, taken back to the plane of the letters
@@ -301,6 +304,23 @@ function inkPlace(ax,ay){
     const p=turn.transformPoint({x:x*c-y*s,y:x*s+y*c}), q=900/(900-p.z), X=cx+p.x*q-pivot[0], Y=cy+p.y*q-pivot[1];
     const a=n*(M.m11+X*M.m13/f), d=n*(M.m21+X*M.m23/f), e=n*(M.m12+Y*M.m13/f), g=n*(M.m22+Y*M.m23/f), P=X-z*(M.m31+X*M.m33/f), Q=Y-z*(M.m32+Y*M.m33/f), D=a*g-d*e;
     return `${((P*g-d*Q)/D+pivot[0]).toFixed(2)}px ${((a*Q-e*P)/D+pivot[1]-top).toFixed(2)}px`; }).join()+')';
+}
+
+/* ---------- the entrance (user, 2026-12-25): cards 1 to 5 come in one at a time, each riding around the ring into its spot ---------- */
+let since=-1;                                              // seconds since the first card set off, -1 = waiting for the section to show, Infinity = all in
+function enter(dt){
+  if(since===Infinity)return;
+  if(since<0){ const r=pond.getBoundingClientRect(), shown=Math.min(r.bottom,innerHeight)-Math.max(r.top,0); if(shown<Math.min(H,innerHeight)*ENTER.seen)return; since=0; }
+  since+=dt; boats.forEach((b,i)=>b.in=clamp((since-i*ENTER.gap)/ENTER.time,0,1));
+  if(boats[4].in===1)since=Infinity;
+}
+function allIn(){ since=Infinity; for(const b of boats)b.in=1; }
+// where a card is on its way in: around the ring in reading order (clockwise, on phones the stack runs the other way), slowing down as it docks
+function along(b){
+  if(b.in===1)return {x:b.hx,y:b.hy,turn:0,size:1,show:1,tag:1};
+  const [rx,ry]=ring, X=(b.hx-mid[0])/rx, Y=(b.hy-mid[1])/ry, r=Math.hypot(X,Y), way=stack?-1:1, go=1-(1-b.in)**3, left=1-go;
+  const a=Math.atan2(Y,X)-way*left*ENTER.sweep*Math.PI/180, far=r+(Math.max(r,1)-r)*Math.min(1,left*1.6), pop=clamp((b.in-.55)/.35,0,1)-1;
+  return {x:mid[0]+Math.cos(a)*far*rx, y:mid[1]+Math.sin(a)*far*ry, turn:-way*left*14, size:1-left*.18, show:clamp(b.in/.3,0,1), tag:b.in<=.55?0:1+2.4*pop**3+1.4*pop**2};
 }
 
 /* ---------- drawing ---------- */
@@ -350,8 +370,8 @@ function drawTitle(){
   x.scale(dpr,dpr); x.fillStyle='#000'; x.fillRect(0,0,W,H); x.globalCompositeOperation='lighter';   // each word in its own colour channel
   x.textBaseline='alphabetic';
   const wd=deep;
-  if(wd) for(const [word,X,Y,z,ch] of DEPTH.words){        // each word's ink centred on its spot, as big as it looks at its depth
-    const q=1700/(1700-z), f=title.size*q; x.fillStyle=ch; x.font=`700 ${f}px Montserrat, sans-serif`;
+  if(wd) for(const [word,X,Y,z,ch,size] of DEPTH.words){        // each word's ink centred on its spot, size = how big it looks (Figma)
+    const q=1700/(1700-z), f=size*s; x.fillStyle=ch; x.font=`700 ${f}px Montserrat, sans-serif`;
     let a=0,l=1e9,rr=-1e9,up=-1e9,dn=-1e9; const at=[...word].map((c,i)=>{ const m=x.measureText(c), n=word[i+1], here=a;
       l=Math.min(l,a-m.actualBoundingBoxLeft); rr=Math.max(rr,a+m.actualBoundingBoxRight); up=Math.max(up,m.actualBoundingBoxAscent); dn=Math.max(dn,m.actualBoundingBoxDescent);
       a+=(n?x.measureText(c+n).width-x.measureText(n).width:m.width)-.04*f; return here; });
@@ -407,7 +427,7 @@ const angles=()=>{ const a=W<600?.6:1; return [cam.y*4*a,-cam.x*10*a]; };   // [
 
 let hitAt=-9,left=0,last=0,raf=0,seen=false,loaded=false;
 function advance(dt){
-  clock+=dt; left+=dt;
+  clock+=dt; left+=dt; enter(dt);
   if(!falling&&clock>nextDrop){ falling={x:eye[0]+(Math.random()-.5)*60*scale, y:eye[1]+(Math.random()-.5)*50*scale, t:0, rung:false}; }
   if(falling&&!falling.rung&&falling.t+dt>FALL-(opts.lead?opts.lead():0)){ falling.rung=true; if(opts.onDrop)opts.onDrop(false); }
   if(falling&&(falling.t+=dt)>FALL){ hitAt=clock; drop(falling.x,falling.y,1); falling=null; nextDrop=clock+DROP_EVERY; }
@@ -421,6 +441,7 @@ function frame(t){
   raf=requestAnimationFrame(frame);
 }
 function rest(){                                         // reduced motion: one still print with a ring in it
+  allIn();
   for(let i=0;i<110;i++)advance(1/60);
   for(const b of boats)Object.assign(b,{x:0,y:0,yaw:0,tx:0,ty:0,z:0,t:0});
   falling=null; place(); paint();
@@ -459,12 +480,13 @@ function close(now){
 }
 spotEl.addEventListener('click',e=>{ if(open&&!e.target.closest('.fly'))close(); });
 addEventListener('scroll',()=>{ if(open&&Math.abs(scrollY-open.y)>24)close(); },{passive:true});
-addEventListener('keydown',e=>{ if(open&&e.key==='Escape'){ e.stopPropagation(); close(); } else if(stack&&!open&&(e.key==='Enter'||e.key===' ')){ const b=boats.find(b=>b.el===document.activeElement); if(b){ e.preventDefault(); spotlight(b); } } },true);
+addEventListener('keydown',e=>{ if(open&&e.key==='Escape'){ e.stopPropagation(); close(); } else if(stack&&!open&&(e.key==='Enter'||e.key===' ')){ const b=boats.find(b=>b.el===document.activeElement); if(b){ e.preventDefault(); allIn(); place(); spotlight(b); } } },true);
 
 /* ---------- touch the water ---------- */
+if(still.matches)allIn();
 let was=null;
 const spot=e=>{ const r=pond.getBoundingClientRect(); return under(e.clientX-r.left,e.clientY-r.top); };
-pond.addEventListener('click',e=>{ const b=stack&&boats.find(b=>b.el.contains(e.target)); if(b){ spotlight(b); return; } if(!still.matches){ const [x,y]=spot(e); drop(x,y,.8); if(opts.onDrop)opts.onDrop(true); } });
+pond.addEventListener('click',e=>{ const b=stack&&boats.find(b=>b.el.contains(e.target)); if(b){ if(b.in>.5)spotlight(b); return; } if(!still.matches){ const [x,y]=spot(e); drop(x,y,.8); if(opts.onDrop)opts.onDrop(true); } });
 pond.addEventListener('pointermove',e=>{
   if(still.matches)return;
   const [x,y]=spot(e);
@@ -493,5 +515,5 @@ async function load(){
 function refit(){ layout(); place(); if(still.matches&&loaded)rest(); else paint(); }
 layout(); place(); load();
 new IntersectionObserver(es=>show(es[es.length-1].isIntersecting)).observe(pond);
-return {fresh(){ if(!falling&&clock-hitAt>2.5)nextDrop=Math.min(nextDrop,clock+.15); }, cam,refit,advance,place,paint,boats,drop,show};
+return {enter(){ since=-1; for(const b of boats)b.in=0; }, fresh(){ if(!falling&&clock-hitAt>2.5)nextDrop=Math.min(nextDrop,clock+.15); }, cam,refit,advance,place,paint,boats,drop,show};
 }

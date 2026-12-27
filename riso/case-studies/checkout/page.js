@@ -98,10 +98,10 @@ let rCur = -1;
 function rTick() { let c = 0; R.forEach((m, i) => { if (scrollY >= m.y - (m.row >= 0 ? K.seg * .3 : innerHeight * .22)) c = i; }); if (c === rCur) return; rCur = c; R.forEach((m, i) => { m.a.classList.toggle('on', i === c); m.a.classList.toggle('seen', i < c); if (i === c) m.a.setAttribute('aria-current', 'true'); else m.a.removeAttribute('aria-current'); }); }
 
 /* ---------- chicken tenders: an endless strip drifting left to right, some of them spinning, pushed aside by the mouse ---------- */
-const TD = [["03",40.6,254.1,330.7,176.9],["04",414.5,154.8,196,157.5],["05",142.7,326,224.6,200.3],["06",317.7,275.7,286.6,206],["07",-43,40.2,330.1,330.6],["10",589,247.1,139,219],["12",828,244.1,323,151],["14",700,135.1,241,175],["15",1090,155.1,165,264],["16w",1213,338,290,162],["18w",1351,209.1,138,164]];
-const LAP = 1452, SPEED = 34, SPIN = { '04': 15, '10': -19, '15': -16, '18w': 20 };   // design px between repeats, px a second, seconds for one full turn
+const TD = window.STRIP ? STRIP.td : [["03",40.6,254.1,330.7,176.9],["04",414.5,154.8,196,157.5],["05",142.7,326,224.6,200.3],["06",317.7,275.7,286.6,206],["07",-43,40.2,330.1,330.6],["10",589,247.1,139,219],["12",828,244.1,323,151],["14",700,135.1,241,175],["15",1090,155.1,165,264],["16w",1213,338,290,162],["18w",1351,209.1,138,164]];
+const LAP = 1452, SPEED = 34, SPIN = window.STRIP ? STRIP.spin : { '04': 15, '10': -19, '15': -16, '18w': 20 };   // design px between repeats, px a second, seconds for one full turn
 const LAPS = [0, -LAP, LAP], tBox = $('#tenders'), tn = LAPS.flatMap(lap => TD.map((d, i) => [d[0], d[1] + lap, ...d.slice(2), i])).map(([n, x, y, w, h, i]) => {   // the strip repeats, so wide windows and the tilt never reach its end
-  const e = new Image(); e.src = `img/t${n}.webp`; e.alt = ''; e.loading = 'lazy'; e.draggable = false; Object.assign(e.style, { left: x / 10 + 'rem', top: y / 10 + 'rem', width: w / 10 + 'rem', height: h / 10 + 'rem' }); tBox.appendChild(e);
+  const e = new Image(); e.src = `img/${window.STRIP ? n : 't' + n}.webp`; e.alt = ''; e.loading = 'lazy'; e.draggable = false; Object.assign(e.style, { left: x / 10 + 'rem', top: y / 10 + 'rem', width: w / 10 + 'rem', height: h / 10 + 'rem' }); tBox.appendChild(e);
   return { e, i, x0: x + w / 2, x: x + w / 2, spin: SPIN[n] ? 360 / SPIN[n] : 0, y: y + h / 2, r: Math.max(w, h) / 2, d: (i % 2 ? 1 : -1) * (14 + (i * 7) % 18), t: (i % 3 - 1) * 3.2, px: 0, py: 0, a: 0, vx: 0, vy: 0, va: 0 };
 });
 let tShift = 0;
@@ -130,7 +130,7 @@ function tenders(dt) {
 const CAM = { x: 0, y: 0, k: 0 }, P = { x: 0, y: 0, inside: false, last: 0 }, ORBIT = { persp: 1700, x: 4, y: 10 }, NAV_Z = -20;
 const ZL = $$('[data-z]').map(e => ({ e, z: +e.dataset.z, amp: e.closest('#hero,#more') ? 1 : .7, on: null })), halos = $$('.halo').map(e => ({ e, v: e.closest('.vis'), w: e.closest('.wide') ? 6 : 12 }));
 /* the wide soft shadow under the hero layers, which shows as they turn */
-['#hero h1 em', '#hero h1 span'].forEach(s => { const e = $(s), l = ZL.find(l => l.e === (e.closest('[data-z]'))), c = e.cloneNode(true); c.classList.add('shade'); c.removeAttribute('data-z'); c.setAttribute('aria-hidden', 'true'); const b = l.e; b.parentNode.insertBefore(c, b); const m = { e: c, z: l.z - 70, amp: 1, on: null, shade: true, of: e, base: b }; ZL.push(m); c.dataset.z = m.z; });
+['#hero h1 em', '#hero h1 span'].filter(s => $(s)).forEach(s => { const e = $(s), l = ZL.find(l => l.e === (e.closest('[data-z]'))), c = e.cloneNode(true); c.classList.add('shade'); c.removeAttribute('data-z'); c.setAttribute('aria-hidden', 'true'); const b = l.e; b.parentNode.insertBefore(c, b); const m = { e: c, z: l.z - 70, amp: 1, on: null, shade: true, of: e, base: b }; ZL.push(m); c.dataset.z = m.z; });
 function zLayout() {
   for (const l of ZL) if (l.shade) { const o = l.of, x = o.offsetLeft, y = o.offsetTop; Object.assign(l.e.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto' }); }
   for (const l of ZL) { const b = l.e.getBoundingClientRect(); l.x = b.left; l.y = b.top + scrollY - (l.e === K.move ? K.shift || 0 : 0); l.h = b.height; l.on = null; }
@@ -182,7 +182,7 @@ const MUS = { on: false, a: null, f: 0 };
 function fade(to, ms, done) { clearInterval(MUS.f); const v = MUS.a.volume, t0 = performance.now(); MUS.f = setInterval(() => { const k = clamp((performance.now() - t0) / ms); MUS.a.volume = v + (to - v) * k; if (k === 1) { clearInterval(MUS.f); done && done(); } }, 40); }
 $('.snd').addEventListener('click', e => { MUS.on = !MUS.on; if (!MUS.a) { MUS.a = new Audio('media/bg-music-loop.mp4'); MUS.a.loop = true; MUS.a.volume = 0; } $('#nav').classList.toggle('music', MUS.on); e.currentTarget.setAttribute('aria-pressed', MUS.on); if (MUS.on) { MUS.a.play().catch(() => {}); fade(1, 2500); } else fade(0, 700, () => MUS.a.pause()); });
 /* ---------- the TL;DR video: opens over the page with its own voice and music, so the page's music steps aside; it closes itself at the end ---------- */
-{ const F = $('#film'), V = $('video', F), S = $('input', F), P = $('.pp', F), T = $('.tm', F), E = $('.te', F); let held = []; let drag = false, was = false;
+if ($('#film')) { const F = $('#film'), V = $('video', F), S = $('input', F), P = $('.pp', F), T = $('.tm', F), E = $('.te', F); let held = []; let drag = false, was = false;
   const time = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
   const show = () => { const k = V.duration ? V.currentTime / V.duration : 0; if (!drag) S.value = k * 1000; S.style.setProperty('--v', `calc(.9rem + ${S.value / 1000} * (100% - 1.8rem))`); T.textContent = time(V.currentTime); S.setAttribute('aria-valuetext', time(V.currentTime)); };
   const loop = () => { if (!F.open) return; show(); requestAnimationFrame(loop); };
@@ -197,7 +197,7 @@ $('.snd').addEventListener('click', e => { MUS.on = !MUS.on; if (!MUS.a) { MUS.a
   const drop = () => { if (!drag) return; drag = false; if (was) V.play().catch(() => {}); }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   F.addEventListener('cancel', e => { e.preventDefault(); close(); }); F.addEventListener('click', e => { if (e.target === F) close(); });
 }
-document.addEventListener('visibilitychange', () => { if ($('#film').open) return; if (MUS.a && MUS.on) document.hidden ? MUS.a.pause() : MUS.a.play().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if ($('#film')?.open) return; if (MUS.a && MUS.on) document.hidden ? MUS.a.pause() : MUS.a.play().catch(() => {}); });
 
 /* the TL;DR button and the phones play their silent loops while they are on screen */
 $$('#tldr video,.phone video').forEach(v => { v.muted = true; if (!reduce) new IntersectionObserver(([e]) => e.isIntersecting ? v.play().catch(() => {}) : v.pause(), { rootMargin: '80px' }).observe(v.closest('.phone') || v); });
@@ -213,6 +213,9 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/* the end card's phone and title open the next study too, like on the riso home */
+{ const go = $('#more .nx .btn'); if (go && !go.dataset.soon) $$('#more .phone, #more .nx h3').forEach(e => { e.style.cursor = 'pointer'; e.addEventListener('click', () => go.click()); }); }
 
 /* ---------- hero prints in: orange, then purple, then the phone settles ---------- */
 [['.sub .o', .15, '26rem', 0], ['.sub .p', .4, '-14rem', 0], ['.phone', .35, 0, '60rem'], ['h1', .1, 0, '18rem'], ['.intro', .19, 0, '18rem'], ['.tags', .28, 0, '18rem']].forEach(([s, d, x, y]) => { const e = $('#hero ' + s), r = v => v ? parseFloat(v) / 10 + 'rem' : '0px'; if (!reduce) { e.classList.add('print'); e.style.setProperty('--d', d + 's'); e.style.setProperty('--fx', r(x)); e.style.setProperty('--fy', r(y)); } });

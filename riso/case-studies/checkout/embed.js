@@ -11,6 +11,10 @@
   window.__cs = { sound: v => { on = !!v; paint(); } };
   const ready = () => { if (shown) return; shown = true; paint(); tell('riso-ready'); requestAnimationFrame(() => root.classList.remove('hold')); };
   addEventListener('click', e => {
+    const go = e.target.closest && e.target.closest('a[href]'), to = go && go.origin === location.origin && go.pathname.match(/\/case-studies\/([\w-]+)\/(?:index\.html)?$/);
+    if (to && go.pathname !== location.pathname && !(e.metaKey || e.ctrlKey || e.shiftKey)) {   // a link to another case study (the View at the end) opens it inside the home
+      e.preventDefault(); e.stopImmediatePropagation(); try { home.caseGo(to[1]); } catch (_) { tell('riso-go:' + to[1]); } return;
+    }
     const t = e.target.closest && e.target.closest('.back,.snd'); if (!t) return;
     e.preventDefault(); e.stopImmediatePropagation(); if (t.matches('.back')) return back();
     try { home.caseMusic(); } catch (_) { tell('riso-sound'); }

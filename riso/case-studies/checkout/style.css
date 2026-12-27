@@ -237,6 +237,17 @@ dd{font-size:1.4rem;line-height:1.1;margin:0.4rem 0 1.6rem}
 #more .wrap{height:100%}
 #more h2{position:absolute;left:9.4rem;top:12.8rem;font-size:4rem;width:30rem}
 #more .phone{position:absolute;left:42.32rem;top:6.57rem;width:43.6rem}
+/* the "want to see more work" phone grows slightly under the mouse, like the phones on the riso home (user, 2026-12-26). It scales the phone's
+   pieces, not .phone itself, because page.js tilts that. It grows away from the title; --gx and --gy are the point that stays put, in phone widths */
+@media (hover:hover) and (pointer:fine){
+  #more .phone{--w:43.6rem;--gx:.92;--gy:.39;pointer-events:none}
+  #more .phone::after{content:"";position:absolute;inset:0;pointer-events:auto;clip-path:polygon(45% 6.5%,86% 1.5%,93% 3%,95.5% 8%,70% 83.5%,65% 88%,22% 89.5%,14% 87%,12% 82%,38.5% 16.5%)}   /* only the phone's own shape counts, not the empty corners */
+}
+@media (hover:hover) and (pointer:fine) and (max-width:900px){#more .phone{--w:29.95rem;--gx:.54;--gy:.66}}   /* narrow windows: from its middle */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  #more .phone>img,#more .phone .fit,#more .phone::after{transform-origin:0 0;transition:scale .5s cubic-bezier(.22,1,.36,1),translate .5s cubic-bezier(.22,1,.36,1)}
+  #more .phone:hover>img,#more .phone:hover .fit,#more .phone:hover::after{scale:1.04;translate:calc(var(--w)*var(--gx)*-.04) calc(var(--w)*var(--gy)*-.04)}
+}
 #more .nx{position:absolute;left:84.6rem;top:18.6rem;width:24.2rem}
 #more .nx h3{font-size:2.4rem;line-height:1.1;font-weight:800}
 .btn{text-decoration:none;position:relative;display:inline-flex;align-items:center;gap:0.4rem;margin-top:1.6rem;padding:1.5rem 1.75rem;border:1px solid var(--hairline);border-radius:2px;font:500 1.4rem/1.3 var(--sans);letter-spacing:0;overflow:hidden;isolation:isolate;transition:color .55s var(--ease-fill),border-color .55s var(--ease-fill)}

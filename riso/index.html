@@ -150,7 +150,7 @@ html.cursor #ld.ask:not(.go) button{cursor:pointer!important}
 .pre .in,.pre .line span{opacity:0}
 /* loader, same as the spinning phone site */
 #ld{position:fixed;inset:0;z-index:100;pointer-events:all}#ld.go{pointer-events:none}
-/* case study, opened at #checkout: the paper, nav and border stay; the home art fades off and the case study prints in */
+/* case study, opened at #checkout or #nuano: the paper, nav and border stay; the home art fades off and the case study prints in */
 #cs{position:fixed;inset:0;z-index:25;opacity:0;transition:opacity .45s ease}
 #cs.on{opacity:1}
 #cs iframe{display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:light}
@@ -474,7 +474,7 @@ function build(){
     w+=box(k,o.x,o.y,o.w,o.h,`<img class="still" src="img/${src}-still.webp" alt="" draggable="false">`+(GLON?'':canAlphaWebm?`<video muted loop playsinline preload="auto" src="media/${src}.webm" aria-hidden="true"></video>`
       :canStack?(c=>`<video class="stk" muted loop playsinline autoplay preload="auto" src="media/${src}-stack.mp4" aria-hidden="true" style="left:${c[0]/20}%;top:${c[1]/13.33}%;width:${c[2]/20}%;height:${c[3]/13.33}%"></video><canvas class="stk" style="left:${c[0]/20}%;top:${c[1]/13.33}%;width:${c[2]/20}%;height:${c[3]/13.33}%"></canvas>`)(STK[src]):''),'phone');}
   Wk.heads.forEach((o,i)=>{w+=`<div class="pos head${o.r?' r':''}" data-n="head${i}" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`});
-  Wk.btns.forEach((o,i)=>{w+=`<a class="pos btn${o.sm?' sm':''}" data-n="btn${i}" href="${i?'#':'#checkout'}" style="left:${o.x}px;top:${o.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> ${i?'Nuano':'Checkout'} case study</span></a>`});
+  Wk.btns.forEach((o,i)=>{w+=`<a class="pos btn${o.sm?' sm':''}" data-n="btn${i}" href="#${Object.keys(STUDY)[i]||''}" style="left:${o.x}px;top:${o.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> ${i?'Nuano':'Checkout'} case study</span></a>`});
   {const o=Wk.heads3, b=Wk.btn3; w+=`<div class="pos head" data-n="head3" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`;
    w+=`<a class="pos btn${b.sm?' sm':''}" data-n="btn3" href="#" style="left:${b.x}px;top:${b.y}px">View <span class="ar" aria-hidden="true">→</span><span class="sr"> Product size consolidation case study</span></a>`;}
   if(CASES>3){const o=Wk.heads4, b=Wk.btn4; w+=`<div class="pos head${o.r?' r':''}" data-n="head4" style="left:${o.x}px;top:${o.y}px">${o.t.map(t=>`<span>${t}</span>`).join('')}</div>`;
@@ -871,23 +871,28 @@ function windStep(dt){
 // runs after each element's own handler, so "Enter with audio" (which turns sound on) clicks and "without" stays silent
 // phones and case study titles lead into a case study too, so they click like links (user, 2026-12-19)
 document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#ld button,a.btn,#nav a,#nav .snd,.head');
-  if(!t){ if(!booted) return; hitAt(e.clientX,e.clientY); if(!HIT_PHONE) return; if(MUS.on) sfxClick(); if(HIT_PHONE.e.n==='front') location.hash='checkout'; else soon(e); return; }
+  if(!t){ if(!booted) return; hitAt(e.clientX,e.clientY); if(!HIT_PHONE) return; if(MUS.on) sfxClick(); const n=studyOf('phone',HIT_PHONE.e.n); if(n) location.hash=n; else soon(e); return; }
   if(MUS.on||t.classList.contains('snd')) sfxClick();
   // the logo always goes to the top of the riso homepage, from the case study too (user, 2026-12-22); Portfolio returns to where you were
   if(CASE.el&&t.matches('#nav .logo,#nav a.on')){ if(t.matches('.logo')) CASE.y=0; caseBack(); }
   else if(t.matches('#nav .logo,#nav a.on')) scrollTo({top:0,behavior:reduce?'auto':'smooth'});
-  if(t.matches('[data-soon],a.btn[href="#"],.head:not([data-n=head0])')) soon(e,t);
-  if(t.dataset.n==='head0') location.hash='checkout'; });   // the View button is a plain #checkout link
-/* the checkout case study opens in the page at #checkout, so the border and the music never reload and Back
-   returns to the same spot. It is the page made by scripts/case.py, in case-studies/checkout. The canvas and videos rest while it's open */
-const CASE={el:null,win:null,y:0,pushed:false};
+  if(t.matches('[data-soon],a.btn[href="#"],.head')){ const n=studyOf('head',t.dataset.n); if(n) location.hash=n; else soon(e,t); } });   // the View buttons are plain #checkout and #nuano links
+/* a case study opens in the page at #checkout or #nuano, so the border and the music never reload and Back
+   returns to the same spot. The pages are made by scripts/case.py, in case-studies/<name>. The canvas and videos rest while one is open.
+   The View at the end of one study opens the next: it prints in over the old one, which goes once it's covered */
+const STUDY={checkout:{title:'Accelerated Checkout',phone:'front',head:'head0'},nuano:{title:'Nuano',phone:'back',head:'head1'}};   // the ones that are ready, in the homepage's order
+const studyOf=(k,v)=>Object.keys(STUDY).find(n=>STUDY[n][k]===v), studyNow=()=>{ const n=location.hash.slice(1); return Object.hasOwn(STUDY,n)?n:''; };
+const CASE={el:null,name:'',old:null,win:null,y:0,pushed:false};
 function caseSound(){ try{ CASE.win.__cs.sound(MUS.on,MUS.ctx); }catch(_){} }   // its sounds follow the music bars, on the same audio context
-function caseOpen(){
-  if(CASE.el) return; CASE.y=scrollY; SOON.until=0; showTip(null); touchTip=null; cur.classList.remove('cs','dk','photo');
+function caseOpen(name){
+  if(CASE.name===name) return;
+  if(CASE.el){ clearTimeout(CASE.to); if(CASE.film) caseFilm(false); if(CASE.old) CASE.el.remove(); else CASE.old=CASE.el; }   // from one study to the next (a quick second change drops the one that never showed)
+  else CASE.y=scrollY;
+  CASE.name=name; SOON.until=0; showTip(null); touchTip=null; cur.classList.remove('cs','dk','photo');
   document.documentElement.classList.add('incase');
   document.querySelectorAll('video').forEach(v=>v.pause());
   const d=CASE.el=document.createElement('div'); d.id='cs';
-  d.innerHTML='<iframe src="case-studies/checkout/index.html" title="Accelerated Checkout case study" allow="accelerometer; gyroscope; autoplay"></iframe>';
+  d.innerHTML='<iframe src="case-studies/'+name+'/index.html" title="'+STUDY[name].title+' case study" allow="accelerometer; gyroscope; autoplay"></iframe>';
   const f=d.firstChild; document.body.append(d); CASE.win=f.contentWindow; CASE.to=setTimeout(caseShow,9000);
   f.addEventListener('load',()=>{ f.focus({preventScroll:true}); try{ const w=f.contentWindow, D=w.document;
     // a saved "music on" comes back on the first tap in here too
@@ -895,28 +900,31 @@ function caseOpen(){
     w.addEventListener('click',once); w.addEventListener('touchend',once);
   }catch(_){} });
 }
-function caseShow(){ if(!CASE.el) return; clearTimeout(CASE.to); caseSound(); CASE.el.classList.add('on'); document.documentElement.classList.add('cson'); }   // its first scene is ready
+function caseShow(){ if(!CASE.el) return; clearTimeout(CASE.to); caseSound(); CASE.el.classList.add('on'); document.documentElement.classList.add('cson');
+  const o=CASE.old; CASE.old=null; if(o){ o.style.pointerEvents='none'; setTimeout(()=>o.remove(),reduce?0:460); }
+  if(CASE.name==='checkout') setTimeout(()=>{ if(CASE.name==='checkout') casePreload('nuano'); },4000); }   // its first scene is ready
 function caseClose(){
-  const d=CASE.el; if(!d) return; clearTimeout(CASE.to); CASE.el=CASE.win=null; CASE.pushed=false; if(CASE.film) caseFilm(false);
+  const d=CASE.el; if(!d) return; clearTimeout(CASE.to); CASE.el=CASE.win=null; CASE.name=''; CASE.pushed=false; if(CASE.old){ CASE.old.remove(); CASE.old=null; } if(CASE.film) caseFilm(false);
   try{ d.firstChild.contentDocument.documentElement.style.overflow='hidden'; }catch(_){}   // only the home's scrollbar while it fades off
   document.documentElement.classList.remove('incase','cson'); nav.classList.remove('dark');
   scrollTo(0,CASE.y); sy=CASE.y; d.style.pointerEvents='none'; d.classList.remove('on'); setTimeout(()=>d.remove(),reduce?0:460);
 }
-function caseRoute(){ if(!booted) return; location.hash==='#checkout'?caseOpen():caseClose(); }
+function caseRoute(){ if(!booted) return; const n=studyNow(); n?caseOpen(n):caseClose(); }
 // the TL;DR video brings its own voice and music, so the home's music steps aside while it plays
 function caseFilm(on){ if(!MUS.on||!MUS.el||MUS.hidden) return; CASE.film=on; on?musFade(0,400,()=>{ if(CASE.film) MUS.el.pause(); }):musPlay(); }
 window.caseMusic=()=>{ const was=MUS.on; if(was) sfxClick(); setMusic(!was); if(!was) sfxClick(); };   // called straight from the tap in there, because iPhones only start sound inside a tap
 // closes right away, without waiting for the browser's history, which isn't reliable when this page sits inside another one (user, 2026-12-26)
 function caseBack(){ if(!CASE.el) return; const y=CASE.y; caseClose();
   try{ history.replaceState(null,'',location.pathname+location.search); }catch(_){ location.hash=''; }
-  if(location.hash==='#checkout') location.hash=''; scrollTo(0,y); sy=y; }
+  if(studyNow()) location.hash=''; scrollTo(0,y); sy=y; }
+window.caseGo=n=>{ if(CASE.el&&Object.hasOwn(STUDY,n)) location.hash=n; };   // the View at the end of a case study
 window.caseHome=caseBack;   // called straight from the case study's Back patch and Portfolio
-// fetch its first scene while the visitor is looking at the checkout phone, so it opens without a wait
-function casePreload(){ if(casePreload.d||(navigator.connection&&navigator.connection.saveData)) return; casePreload.d=1;
-  fetch('case-studies/checkout/preload.json').then(r=>r.json()).then(l=>l.forEach(u=>fetch('case-studies/checkout/'+u).catch(()=>{}))).catch(()=>{}); }
-addEventListener('hashchange',()=>{ if(location.hash==='#checkout') CASE.pushed=true; caseRoute(); });
+// fetch a study's first scene while the visitor is looking at its phone, so it opens without a wait
+function casePreload(n){ const S=STUDY[n], d='case-studies/'+n+'/'; if(S.got||(navigator.connection&&navigator.connection.saveData)) return; S.got=1;
+  fetch(d+'preload.json').then(r=>r.json()).then(l=>l.forEach(u=>fetch(d+u).catch(()=>{}))).catch(()=>{}); }
+addEventListener('hashchange',()=>{ if(studyNow()) CASE.pushed=true; caseRoute(); });
 addEventListener('message',e=>{ if(!CASE.el||e.source!==CASE.win) return;
-  if(e.data==='riso-ready') caseShow(); else if(e.data==='riso-back') caseBack();
+  if(e.data==='riso-ready') caseShow(); else if(typeof e.data==='string'&&e.data.startsWith('riso-go:')) caseGo(e.data.slice(8)); else if(e.data==='riso-back') caseBack();
   else if(e.data==='riso-sound')caseMusic();   // the music bars in the case study's own nav
   else if(e.data==='riso-film'||e.data==='riso-film-end') caseFilm(e.data==='riso-film'); });
 addEventListener('keydown',e=>{ if(CASE.el&&e.key==='Escape') caseBack(); });
@@ -1363,8 +1371,8 @@ function hitAt(cx,cy){
     if(!t.mask||t.e.el.style.display==='none') continue; const e=t.e;
     const sr=secRect(e.sec);
     const px=(cx-sr.left-ox)/scale, py=(cy-sr.top-oy)/scale;
-    const dx=px-(e.x+e.w/2+e.tx), dy=py-(e.y+e.h/2+e.ty);
-    const a=-(e.r+e.rr)*Math.PI/180, lx=dx*Math.cos(a)-dy*Math.sin(a), ly=dx*Math.sin(a)+dy*Math.cos(a);
+    const dx=px-(e.x+e.w/2+e.tx), dy=py-(e.y+e.h/2+e.ty), hs=e.hs||1;   // a grown phone's hover area grows with it
+    const a=-(e.r+e.rr)*Math.PI/180, lx=(dx*Math.cos(a)-dy*Math.sin(a))/hs, ly=(dx*Math.sin(a)+dy*Math.cos(a))/hs;
     const u=lx/e.w+.5, v=ly/e.h+.5; if(u<0||u>1||v<0||v>1) continue;
     const {a:A,MW,MH}=t.mask; const ix=Math.min(MW-1,u*MW|0), iy=Math.min(MH-1,v*MH|0);
     // phones count their soft shadow as see-through
@@ -1373,6 +1381,17 @@ function hitAt(cx,cy){
   return null;
 }
 
+/* ---------- a phone grows slightly while the cursor is on it (user, 2026-12-26) ---------- */
+// size = how much bigger, speed = how quickly it eases in and out. On desktop it grows away from its own title, so the two never touch
+const GROW={size:1.04,speed:8};
+const growAt=e=>{ const c=STK[e.n], d=mode==='desk', l=e.n==='back'; return [((c[0]+c[2]*(d?(l?.03:.97):.5))/2000-.5)*e.w,((c[1]+c[3]*(d?(l?.75:.25):.5))/1333-.5)*e.h]; };   // the point that stays put, from the middle of the phone's box
+function phoneGrow(e,dt,sc,rot){
+  const on=finePointer&&!reduce&&P.inside&&HIT_PHONE&&HIT_PHONE.e===e;
+  e.hv=(e.hv||0)+((on?1:0)-(e.hv||0))*(1-Math.exp(-dt*GROW.speed)); if(!on&&e.hv<.001) e.hv=0;
+  e.hs=1+(GROW.size-1)*e.hv; if(e.hs===1) return {x:0,y:0,s:1};
+  const [px,py]=growAt(e), a=rot*Math.PI/180, k=sc*(e.s3||1)*(1-e.hs);
+  return {x:(px*Math.cos(a)-py*Math.sin(a))*k,y:(px*Math.sin(a)+py*Math.cos(a))*k,s:e.hs};
+}
 /* ---------- brightness of the phone screen under the cursor (for the arrow circle) ---------- */
 const LUM={t:0,dark:false,c:null,x:null};
 function lumUnder(h){
@@ -1401,7 +1420,7 @@ addEventListener('pointermove',e=>{ if(e.pointerType==='mouse') ptrMove(e); },{p
 function ptrMove(e){
   setPointer(e.clientX,e.clientY,'mouse');
   if(!P.inside){P.inside=true; C.rx=C.tx=e.clientX; C.ry=C.ty=e.clientY; cur.classList.add('vis');}
-  cur.classList.toggle('link',!!e.target.closest('a,button,.head[data-n=head0]'));
+  cur.classList.toggle('link',!!e.target.closest('a,button,.head[data-n=head0],.head[data-n=head1]'));
 }
 document.addEventListener('mouseleave',()=>{P.inside=false;cur.classList.remove('vis');P.cx=P.cy=-999;SOON.until=0;showTip(null);});
 addEventListener('pointerdown',e=>{ vineBurst(e.clientX,e.clientY); sakuraBurst(e.clientX,e.clientY); if(e.pointerType==='mouse'){cur.classList.add('down');return;}
@@ -1598,7 +1617,7 @@ function loop(now){
       if(e.n==='front'){rr=-r*1.6; ty+=Math.sin(t*.48+e.ph)*4;}
       if(e.n==='third'||e.n==='fourth'||e.n==='fifth'){ty+=Math.sin(t*.5+e.ph)*4;}
     }
-    if(e.sec===work){ const o=sceneOf(e); tx+=o.x; ty+=o.y; rr+=o.r; sc=o.s; }
+    if(e.sec===work){ const o=sceneOf(e); tx+=o.x; ty+=o.y; rr+=o.r; sc=o.s; if(STK[e.n]){ const g=phoneGrow(e,dt,sc,e.r+rr); tx+=g.x; ty+=g.y; sc*=g.s; } }
     e.tx=tx; e.ty=ty; e.rr=rr;
     if(e.z!==null){
       // orbit camera: every plane sits at its own depth and the whole stack turns around the middle of the hero,
@@ -1625,7 +1644,7 @@ function loop(now){
   for(const S of STKS) if(!S.rvfc) S.draw();
   if(lay.work.steps&&now-(vidGate.t||0)>250){ vidGate.t=now; GLON?glVidGate():vidGate(); }
   // headlines print in as the work section arrives, scrubbed by scroll
-  const arrive=1-clamp(rel.work,0,1); if(arrive>.85) casePreload();
+  const arrive=1-clamp(rel.work,0,1); if(arrive>.85){ casePreload('checkout'); if(-rel.work>.4) casePreload('nuano'); }
   heads.forEach((e,i)=>{const sp=e.el.children, late=e.n==='head3'||e.n==='head4'||e.n==='head5', LF=e.n==='head5'?SF3:e.n==='head4'?SF2:SF;
     [...sp].forEach((s,j)=>{const md=lay.work.steps&&e.n!=='head0'?MOB_I[e.n]-MS:null, p=md!==null?ease(clamp((1-md-.6-j*.07)/.26)):late?ease(clamp((LF-.62-j*.07)/.24)):reduce?1:ease(clamp((arrive-.42-i*.08-j*.06)/.32));
       s.style.clipPath=`inset(-10% ${((1-p)*100).toFixed(1)}% -10% 0)`; s.style.transform=`translateX(${((1-p)*-14).toFixed(2)}px)`; if(!j) e.el.style.pointerEvents=p<.02?'none':'';});});   // a title that hasn't printed yet can't take clicks from the one showing in its place
@@ -2280,7 +2299,7 @@ async function boot(){
 }
 
 
-if(location.hash==='#checkout') document.documentElement.classList.add('incase');   // a direct link goes from the entry screen straight to the case study
+if(studyNow()) document.documentElement.classList.add('incase');   // a direct link goes from the entry screen straight to the case study
 boot();
 }
 </script>

@@ -226,8 +226,7 @@ function kDepth(cx, cy) {
 }
 function tilt(dt, now) {
   if (reduce) return;
-  let ax = P.x, ay = P.y; const idle = now - P.last;
-  if (!fine && idle > 2600) { const k = Math.min(1, (idle - 2600) / 2500), t = now / 1000; ax = P.x * (1 - k) + Math.sin(t * .31) * .6 * k; ay = P.y * (1 - k) + Math.sin(t * .43 + 1) * .45 * k; }
+  let ax = P.x, ay = P.y;   // mouse, tilt or a finger only: the page never drifts by itself (user, 2026-12-28)
   if (fine && !P.inside) ax = ay = 0;
   if (CAM.k < 1) { if (now > 1500) CAM.k = Math.min(1, CAM.k + dt * .72); const c = CAM.k * CAM.k * (3 - 2 * CAM.k); ax *= c; ay *= c; }   // still while the hero prints
   const s = 1 - Math.exp(-dt * 3.4); CAM.x += (ax - CAM.x) * s; CAM.y += (ay - CAM.y) * s;

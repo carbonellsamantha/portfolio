@@ -107,8 +107,8 @@ const CARDS = [
 ];
 /* phones: the user's mobile mockup (Figma AI-loop 19:771 and 19:879, 2026-12-24), in its px (393 x 671).
    positions, sizes and depths are the user's from the 3D layer editor (2026-12-24, 21:48): what you see from straight ahead, z = depth, camera at 1700.
-   cards 1 to 5: centre x, y, tag offset from the card's centre, tag angle, size, depth. 1 is in front at the bottom, each next one sits behind it; Build (3) runs off the right edge */
-const STACK={w:393,h:671,card:218,top:90,cards:[[125,539,-15,48.5,2.7,1,8],[217,474.6,31,-46,-2.4,1,-14],[393.5,344.85,24,-52,5.3,.922,-64],[144.75,184.75,-55,49,1.1,.897,-104],[268.45,134.5,36,48.9,-2.5,.894,-152]],
+   cards 1 to 5: centre x, y, tag offset from the card's centre, tag angle, size, depth. 1 to 5 run clockwise from the top. Spots measured from the user's own mockup (2026-12-28 17:03, picked 17:06), overlaps included: 2 lies over 1, 5 over 4, 3 runs off the right edge */
+const STACK={w:393,h:671,card:218,top:84,cards:[[144.7,128.8,-46,49,1.1,0.897,-152],[264.6,168.4,8,48,-2,0.897,-104],[393.9,318,24,-52,5.3,0.922,-64],[253.2,481.6,44,-49,-2.4,1,-14],[125,539,-22,48.5,2.7,1,8]],
   // word, ink from x to x, baseline, type size, depth for the tilt
   words:[['my',117.5,191.1,305,48,-128,'#f00'],['loop',71.8,297.4,383.7,120,-32,'#0f0'],['AI',188.9,280.1,315.1,93.1,-88,'#00f']], title:[193,330], tag:4, water:-200};
 // Motion settings
@@ -146,7 +146,7 @@ function layout(){
   pond.classList.toggle('ring',tall); pond.classList.toggle('phone',phone);
   pond.style.height='';
   deep=!tall; stack=0; close(true);
-  boats.forEach((b,i)=>{ b.el.querySelector('.card p').textContent=phone&&b.c[9]||b.c[1]; b.el.style.zIndex=phone?[9,8,6,5,4][i]:9-i; if(phone){ b.el.tabIndex=0; b.el.setAttribute('role','button'); } else { b.el.removeAttribute('tabindex'); b.el.removeAttribute('role'); } });
+  boats.forEach((b,i)=>{ b.el.querySelector('.card p').textContent=phone&&b.c[9]||b.c[1]; b.el.style.zIndex=phone?[4,5,6,8,9][i]:9-i; if(phone){ b.el.tabIndex=0; b.el.setAttribute('role','button'); } else { b.el.removeAttribute('tabindex'); b.el.removeAttribute('role'); } });
   if(phone){
     const u=stack=Math.min(W/STACK.w,1.25), k=Math.max(u,.94);
     berth=9; H=Math.max(vh,STACK.h*u); const x0=(W-STACK.w*u)/2; let y0=(H-STACK.h*u)/2;
@@ -317,10 +317,10 @@ function enter(dt){
   if(boats[4].in===1)since=Infinity;
 }
 function allIn(){ since=Infinity; for(const b of boats)b.in=1; }
-// where a card is on its way in: around the ring in reading order (clockwise, on phones the stack runs the other way), slowing down as it docks
+// where a card is on its way in: around the ring in reading order (clockwise), slowing down as it docks
 function along(b){
   if(b.in===1)return {x:b.hx,y:b.hy,turn:0,size:1,show:1,tag:1};
-  const [rx,ry]=ring, X=(b.hx-mid[0])/rx, Y=(b.hy-mid[1])/ry, r=Math.hypot(X,Y), way=stack?-1:1, go=1-(1-b.in)**3, left=1-go;
+  const [rx,ry]=ring, X=(b.hx-mid[0])/rx, Y=(b.hy-mid[1])/ry, r=Math.hypot(X,Y), way=1, go=1-(1-b.in)**3, left=1-go;
   const a=Math.atan2(Y,X)-way*left*ENTER.sweep*Math.PI/180, far=r+(Math.max(r,1)-r)*Math.min(1,left*1.6), tag=clamp((b.in-.5)/.5,0,1);
   return {x:mid[0]+Math.cos(a)*far*rx, y:mid[1]+Math.sin(a)*far*ry, turn:-way*left*14, size:1-left*.18, show:clamp(b.in/.3,0,1), tag:tag*tag*(3-2*tag)};
 }

@@ -396,7 +396,7 @@ const L={
     work:{
       plants:{x:-208.5,y:180,w:1857,h:560,d:.2,dx:.14},
       back:{x:7,y:18,w:1340,h:893,d:.1},front:{x:59,y:28,w:1340,h:893,d:-.1},
-      heads:[{x:1022,y:187.3,t:['checkout','conversions','2min faster'],d:.14},{x:232,y:575.3,t:['concept to','beta launch','in 3 months'],r:1,d:.06}],
+      heads:[{x:1022,y:187.3,t:['checkout','conversions','2 min faster'],d:.14},{x:232,y:575.3,t:['concept to','beta launch','in 3 months'],r:1,d:.06}],
       btns:[{x:1022,y:276,d:.14},{x:331,y:664,d:.06}],
       // 3rd case study (Figma 2275:36289): phone 1 leaves up, Nuano grows into its place, a 3rd phone rises in, sakura blow in
       third:{x:59,y:28,w:1340,h:893,d:.1},
@@ -424,7 +424,7 @@ const L={
       // mobile shows one case study per screen (user, 2026-12-19): text and phone switch sides every step and the next phone peeks in below.
       // checkout-style phones (1, 3, 5) sit top right, Nuano-style phones (2, 4) top left. Bases here are each phone's on-screen spot.
       back:{x:-242,y:-54,w:920,h:613,d:.08},front:{x:-287,y:86,w:920,h:613,d:-.08},
-      heads:[{x:46,y:181,t:['checkout','conversions','2min faster'],d:.12},{x:160,y:181,t:['concept to','beta launch','in 3 months'],r:1,d:.12}],
+      heads:[{x:46,y:181,t:['checkout','conversions','2 min faster'],d:.12},{x:160,y:181,t:['concept to','beta launch','in 3 months'],r:1,d:.12}],
       btns:[{x:46,y:254,d:.1,sm:1},{x:277,y:254,d:.1,sm:1}],
       steps:{seg:1.2,hold:.3,botR:[7,329.5],botL:[-7,329.5],peek:.965},
       // zig zag on mobile too (user, 2026-12-18): Nuano/phone 4 sit high on the left, phones 3/5 low on the right, the button under Nuano
@@ -1535,6 +1535,13 @@ function mobStep(x){
   let s=0; for(let k=0;k<CASES-1;k++){ s=k+clamp((x-k*(M.seg+M.hold))/M.seg); if(s<k+1) break; }
   MS=s; SF=clamp(s-1); SF2=clamp(s-2); SF3=clamp(s-3);
 }
+// the case study titles' print: seconds per line, between lines, and for the View button
+const TITLE={line:.6,gap:.12,btn:.4};
+function titleOn(e,rel,vh){
+  const i=MOB_I[e.n], late=i>1; if(LOOP&&LOOP.past&&!late){ e.on=true; return; } if(LOOP&&!LOOP.past&&late){ e.on=false; return; }   // the other side's titles wait out of sight
+  if(lay.work.steps?i===1||(late&&!LOOP):late&&!LOOP){ const k=lay.work.steps?1-(i-MS):[SF,SF2,SF3][i-2]; e.on=k>(e.on?.36:.43); return; }   // swaps in place: once the title before it has left the spot
+  const y=(LOOP?LOOP.r:rel)+(oy+e.y*scale)/vh; e.on=y<(e.on?1:.9);
+}
 const MOB_I={front:0,head0:0,btn0:0,back:1,head1:1,btn1:1,third:2,head3:2,btn3:2,fourth:3,head4:3,btn4:3,fifth:4,head5:4,btn5:4};
 function mobScene(e){
   const o={x:0,y:0,r:0,s:1}, i=MOB_I[e.n]; if(i===undefined) return o;
@@ -1672,12 +1679,15 @@ function loop(now){
   vineStep(dt,t); sakuraStep(dt,t); tomatoStep(dt,t); pawsStep(dt,t); windStep(dt);
   for(const S of STKS) if(!S.rvfc) S.draw();
   if(lay.work.steps&&now-(vidGate.t||0)>250){ vidGate.t=now; GLON?glVidGate():vidGate(); }
-  // headlines print in as the work section arrives, scrubbed by scroll
+  // a title starts to print once its spot is on the screen and always runs to the end by itself, so stopping mid-scroll never leaves half a title (user, 2026-12-28).
+  // It only un-prints after it has left the screen again. The View button follows its title
   const arrive=1-clamp(rel.work,0,1); if(arrive>.85){ casePreload('checkout'); if(-rel.work>.4) casePreload('nuano'); }
-  heads.forEach((e,i)=>{const sp=e.el.children, late=e.n==='head3'||e.n==='head4'||e.n==='head5', LF=e.n==='head5'?SF3:e.n==='head4'?SF2:SF;
-    [...sp].forEach((s,j)=>{const md=lay.work.steps&&e.n!=='head0'?MOB_I[e.n]-MS:null, p=md!==null?ease(clamp((1-md-.6-j*.07)/.26)):late?ease(clamp((LF-.62-j*.07)/.24)):reduce?1:ease(clamp((arrive-.42-i*.08-j*.06)/.32));
-      s.style.clipPath=`inset(-10% ${((1-p)*100).toFixed(1)}% -10% 0)`; s.style.transform=`translateX(${((1-p)*-14).toFixed(2)}px)`; if(!j) e.el.style.pointerEvents=p<.02?'none':'';});});   // a title that hasn't printed yet can't take clicks from the one showing in its place
-  btns.forEach((e,i)=>{const md=lay.work.steps&&e.n!=='btn0'?MOB_I[e.n]-MS:null, p=md!==null?ease(clamp((1-md-.75)/.2)):e.n==='btn3'?ease(clamp((SF-.74)/.2)):e.n==='btn4'?ease(clamp((SF2-.74)/.2)):e.n==='btn5'?ease(clamp((SF3-.74)/.2)):reduce?1:ease(clamp((arrive-.6-i*.08)/.3)); e.el.style.opacity=p; e.el.style.visibility=p<.02?'hidden':''; e.el.style.translate=`0 ${((1-p)*12).toFixed(2)}px`;});
+  const tdt=Math.min(.25,(now-(TITLE.now||now))/1000); TITLE.now=now;   // real time, so a slow computer prints just as fast
+  const line=(e,at,len)=>reduce?+!!e.on:ease(clamp((e.pt-at)/len));   // e.pt = seconds of printing so far
+  heads.forEach(e=>{ titleOn(e,rel.work,vh); const sp=e.el.children, all=TITLE.line+TITLE.gap*(sp.length-1); e.pt=clamp((e.pt||0)+(e.on?tdt:-tdt*2),0,all+TITLE.btn);
+    [...sp].forEach((s,j)=>{ const p=line(e,j*TITLE.gap,TITLE.line);
+      s.style.clipPath=`inset(-10% ${((1-p)*100).toFixed(1)}% -10% 0)`; s.style.transform=`translateX(${((1-p)*-14).toFixed(2)}px)`; if(!j) e.el.style.pointerEvents=p<.02?'none':''; }); });   // a title that hasn't printed yet can't take clicks from the one showing in its place
+  btns.forEach(e=>{ const h=heads.find(h=>h.n==='head'+e.n.slice(3)); if(!h) return; const p=line(h,TITLE.gap*(h.el.children.length-1)+TITLE.line*.6,TITLE.btn); e.el.style.opacity=p; e.el.style.visibility=p<.02?'hidden':''; e.el.style.translate=`0 ${((1-p)*12).toFixed(2)}px`; });
   // orange ink drift with the mouse (subtle), never lockstep
   const idleFor=now-P.last; let tx=P.x, ty=P.y;
   if(idleFor>2600){const k=Math.min(1,(idleFor-2600)/2000); tx=P.x*(1-k)+Math.sin(t*.37)*.55*k; ty=P.y*(1-k)+Math.sin(t*.53+1)*.4*k;}

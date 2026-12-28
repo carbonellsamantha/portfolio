@@ -97,7 +97,8 @@ const SCENES = (() => {
 
   /* a piece of the finished app, filmed from the user's own hi-fi prototype. The story's clock leads, the video follows, so a story can pause, rest and start over at any point */
   const REEL = [];
-  function reel(P, name) { const v = el('l', P.scr, 'video'); Object.assign(v, { src: `media/${name}.mp4`, poster: `img/${name}.webp`, muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.style.cssText = `width:187px;height:405.4px;object-fit:fill;background:#361416 url(img/${name}.webp) 0 0/100% 100%`; v.seen = -1e9; v.want = 0; REEL.push(v); return v; }
+  function reel(P, name) { const v = el('l', P.scr, 'video'); Object.assign(v, { src: `media/${name}.mp4`, poster: `img/${name}.webp`, muted: true, playsInline: true, preload: 'none' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.style.cssText = `width:187px;height:405.4px;object-fit:fill;background:#361416 url(img/${name}.webp) 0 0/100% 100%`; v.seen = -1e9; v.want = 0; REEL.push(v);
+    const near = new IntersectionObserver(([n]) => { if (n.isIntersecting) { near.disconnect(); v.preload = 'auto'; } }, { rootMargin: '200% 0px' }); near.observe(P.scr); return v; }   // fetched two screens ahead, not when the page opens
   const seek = (v, t) => { v.want = t; if (Math.abs(v.currentTime - t) > .02) v.currentTime = t; };
   gsap.ticker.add(() => { const now = performance.now(); REEL.forEach(v => { if (!v.paused && now - v.seen > 180) { v.pause(); seek(v, v.want); } else if (v.paused && v.readyState > 1 && !v.seeking && now - v.seen > 180) seek(v, v.want); }); });
   function roll(tl, v, at, from, to) {

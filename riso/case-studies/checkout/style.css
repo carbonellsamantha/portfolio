@@ -242,8 +242,8 @@ dd{font-size:1.4rem;line-height:1.1;margin:0.4rem 0 1.6rem}
 /* ---- end card ---- */
 #more{position:relative;height:71.2rem;overflow:hidden}
 #more .vine{position:absolute;left:-40%;right:-40%;top:18rem;height:56rem;mix-blend-mode:multiply}
-#more .vine i{position:absolute;inset:0;background:url(img/vo.webp) 50% 0/185.7rem 56rem repeat-x}
-#more .vine i+i{background-image:url(img/vp.webp)}
+#more .vine i{position:absolute;inset:0;background:50% 0/185.7rem 56rem repeat-x}#more .vine.flat i{background-image:url(img/vo.webp)}
+#more .vine.flat i+i{background-image:url(img/vp.webp)}
 #more .vine canvas{position:absolute;left:50%;top:0}#more .vine.live i{display:none}
 #more .grad{position:absolute;left:0;right:0;top:28.4rem;bottom:0;background:linear-gradient(rgba(114,59,125,0),var(--purple));mix-blend-mode:multiply;pointer-events:none}
 #more .wrap{height:100%}

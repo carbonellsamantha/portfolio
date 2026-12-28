@@ -36,10 +36,11 @@ const VINES = (() => {
     gl.uniform2f(u('uS'), w, h); gl.uniform1f(u('uP'), PITCH * ZOOM); gl.uniform1f(u('uR'), turn * Math.PI / 180); gl.uniform3f(u('uC'), ...(turn === 45 ? [.976, .341, .110] : [.459, .027, .463]));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(c, 0, 0); gl.deleteTexture(t); return o;
   }
-  /* the shades load when the page gets near its end; until then, and without WebGL, the flat print shows */
+  /* the shades load when the page gets near its end. Only when they can't be printed (no WebGL) is the flat picture of the vine fetched */
+  const flat = () => box.classList.add('flat');
   function load() {
     Promise.all(['stem', 'leaves'].flatMap(n => ['orange', 'purple'].map(k => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok([n + k, im, k]); im.onerror = no; im.src = `img/tone-vine-${n}-${k}.webp`; }))))
-      .then(all => { for (const [n, im, k] of all) if (!(V.art[n] = print(im, k === 'orange' ? 45 : 15))) return; G.gl.getExtension('WEBGL_lose_context')?.loseContext(); G = null; box.appendChild(cv); V.on = true; draw(); box.classList.add('live'); }).catch(() => {});
+      .then(all => { for (const [n, im, k] of all) if (!(V.art[n] = print(im, k === 'orange' ? 45 : 15))) return flat(); G.gl.getExtension('WEBGL_lose_context')?.loseContext(); G = null; box.appendChild(cv); V.on = true; draw(); box.classList.add('live'); }).catch(flat);
   }
   const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); load(); } }, { rootMargin: '1800px' }); near.observe(box);
   new IntersectionObserver(([e]) => { V.vis = e.isIntersecting; }, { rootMargin: '60px' }).observe($('#more'));

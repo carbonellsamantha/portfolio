@@ -12,7 +12,7 @@ const narrow = () => innerWidth <= 900;
 /* ---------- "Want to see more work?" leads to Accelerated Checkout until the visitor has seen it, then to the next study they haven't seen (user, 2026-12-28) ----------
    Seen = scrolled through the first quarter. Kept in this browser only ('riso-seen'); if storage is blocked, for as long as the home stays open. All seen: the card written in the page. */
 { const L = {   // in the homepage's order, with the homepage's titles
-    checkout: ['checkout<br>conversions<br>2min faster', 'Accelerated Checkout', 'The redesigned checkout playing on a phone'],
+    checkout: ['checkout<br>conversions<br>2 min faster', 'Accelerated Checkout', 'The redesigned checkout playing on a phone'],
     nuano: ['concept to<br>beta launch<br>in 3 months', 'Nuano', 'The Nuano website playing on a phone'],
     size: ['Simplified<br>Size Selection', 'Simplified Size Selection', 'The catering menu and its size picker playing on a phone'],
     order: ['Order ahead<br>menu', 'Order ahead menu', 'The order ahead menu playing on a phone'],
@@ -299,6 +299,9 @@ if ($('#film')) { const F = $('#film'), V = $('video', F), S = $('input', F), P 
 document.addEventListener('visibilitychange', () => { if ($('#film')?.open) return; if (MUS.a && MUS.on) document.hidden ? MUS.a.pause() : MUS.a.play().catch(() => {}); });
 
 /* the TL;DR button and the phones play their silent loops while they are on screen */
+/* a video far down the page is fetched when the visitor is about two screens away from it, not when the page opens (user, 2026-12-28) */
+const soon = (e, go) => { const o = new IntersectionObserver(([n]) => { if (n.isIntersecting) { o.disconnect(); go(); } }, { rootMargin: '200% 0px' }); o.observe(e); };
+$$('#more .phone video').forEach(v => soon(v.closest('.phone'), () => { v.preload = 'auto'; }));
 $$('#tldr video,.phone video').forEach(v => { v.muted = true; if (!reduce) new IntersectionObserver(([e]) => e.isIntersecting ? v.play().catch(() => {}) : v.pause(), { rootMargin: '80px' }).observe(v.closest('.phone') || v); });
 
 /* ---------- layout and the one frame loop ---------- */

@@ -416,7 +416,7 @@ const L={
       croissant:{c:[744.5,433],w:754,h:500,r:0,d:.16},
       latte:{c:[112.7,846],w:381.8,h:532.7,r:6,d:-.22},
       // 愛 keychain (Figma 2277:36675): large screens only, hangs off the top, kept the same distance past the screen's right edge
-      keychain:{c:[1412,120.4],w:307.6,h:522,r:17,d:.16,past:-27.9,minW:1312},
+      keychain:{c:[1412,120.4],w:307.6,h:522,r:17,d:.16,past:-27.9,minW:700},
       letters:[{k:'desk',ids:{w:.2,r:.34,o:.27,k:.4}},{k:'deskmy',ids:{Headline:.15}}],
       lines:[[176,164.8,.24],[1022,505.8,.3],[552,700.8,.36]],font:28},
     work:{
@@ -1010,9 +1010,9 @@ function setupVine(){
 // the keychain only shows when the screen is wide enough, and always hangs the same way off the right edge
 function fitKeychain(){
   const K=lay.hero.keychain; if(!K) return;
-  const on=innerWidth>=K.minW, x=lay.W+ox/scale+K.past-K.w/2;
-  for(const e of els) if(e.n==='keychain'||e.of==='keychain'){ e.el.style.display=on?'':'none'; e.el.style.left=x+'px'; e.x=x; }
-  cvH.querySelectorAll('[data-n^="keychain"]').forEach(el=>{el.style.display=on?'':'none'; el.style.left=x+'px';});
+  const on=innerWidth>=K.minW, x=lay.W+ox/scale+K.past-K.w/2, y=K.c[1]-K.h/2-oy/scale;   // tall windows center the scene, so it moves up by the same amount and still hangs off the top
+  for(const e of els) if(e.n==='keychain'||e.of==='keychain'){ e.el.style.display=on?'':'none'; e.el.style.left=x+'px'; e.x=x; e.el.style.top=y+'px'; e.y=y; }
+  cvH.querySelectorAll('[data-n^="keychain"]').forEach(el=>{el.style.display=on?'':'none'; el.style.left=x+'px'; el.style.top=y+'px';});
 }
 /* ---------- endless strips: the drawn strip is repeated past both ends with soft crossfades ---------- */
 const EXT=.4, XO=.07, extTmp=document.createElement('canvas');

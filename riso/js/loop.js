@@ -94,30 +94,30 @@ void main(){
 }`;
 const CARDS = [
   // name, text, tag, tag offset from card centre, tag angle, desktop spot (Figma 1440 x 900), the thought shown on hover or tap (user, 2026-12-25), the text on phones where Figma has another one
-  ['Evaluate','Weigh new ideas by value and difficulty, and reflect on the status of past features.','Prioritize or archive', 65.1,-67.3,-3.5, 450,202,
+  ['Evaluate','Weigh new ideas by value and difficulty, and reflect on the status of past features.','Prioritize or archive', 65.1,-71,-3.5, 450,202,
    'Not every idea<br>deserves to be built.','Weigh new ideas by value and difficulty, and reflect on how past features did.'],
   ['Plan','Set the goal and prepare resources to reduce churn during the build.','A clear direction', 16.6,60.9,-5.4, 990,202,
    'If you can’t point to what<br>good looks like, don’t<br>expect AI to.','Set the goal and prepare resources to reduce future churn during build.'],
   ['Build','Generate at least three options, then evaluate which direction works best.','A working prototype', 68.2,-53.9,4.2, 1086,515.5,
    'The more you make, the better<br>the one you end up with.'],
-  ['Refine & validate','Go back and forth, validating each change until it is ready for release.','Release ready', -.2,-65.5,.6, 720,725.5,
+  ['Refine & validate','Go back and forth, validating each change until it is ready for release.','Release ready', -.2,-70.5,.6, 720,725.5,
    'AI doesn’t know what to trim, add<br>or change. That takes a lot of<br>back and forth.'],
-  ['Sync','Update design system, documentation, release documents, and Figma files.','Update shared knowledge', -26.1,64.2,-2, 354,525,
+  ['Sync','Update design system, documentation, release documents, and Figma files.','Update shared knowledge', -14,68,-2, 354,525,
    'It all comes down to everyone<br>knowing and using the same stuff.'],
 ];
 /* phones: the user's mobile mockup (Figma AI-loop 19:771 and 19:879, 2026-12-24), in its px (393 x 671).
    positions, sizes and depths are the user's from the 3D layer editor (2026-12-24, 21:48): what you see from straight ahead, z = depth, camera at 1700.
    cards 1 to 5: centre x, y, tag offset from the card's centre, tag angle, size, depth. 1 is in front at the bottom, each next one sits behind it; Build (3) runs off the right edge */
-const STACK={w:393,h:671,card:218,top:90,cards:[[125,539,-15,48.5,2.7,1,8],[217,474.6,31,-46,-2.4,1,-14],[393.5,344.85,24,-52,5.3,.922,-64],[144.75,184.75,-55,49,1.1,.897,-104],[268.45,134.5,21.8,48.9,-2.5,.894,-152]],
+const STACK={w:393,h:671,card:218,top:90,cards:[[125,539,-15,48.5,2.7,1,8],[217,474.6,31,-46,-2.4,1,-14],[393.5,344.85,24,-52,5.3,.922,-64],[144.75,184.75,-55,49,1.1,.897,-104],[268.45,134.5,36,48.9,-2.5,.894,-152]],
   // word, ink from x to x, baseline, type size, depth for the tilt
-  words:[['my',74,190,305,76,-128,'#f00'],['loop',98.5,314.5,393,104,-32,'#0f0'],['AI',188.9,286.9,324,93.1,-88,'#00f']], title:[193,330], tag:4, water:-200};
+  words:[['my',117.5,191.1,305,48,-128,'#f00'],['loop',71.8,297.4,383.7,120,-32,'#0f0'],['AI',188.9,280.1,315.1,93.1,-88,'#00f']], title:[193,330], tag:4, water:-200};
 // Motion settings
 const DROP_EVERY = 7;        // seconds between drops in the middle, long enough for the water to go still
 const FALL = .55;            // seconds a drop takes to fall
 const RIPPLE = .5;           // wave strength, for drops, clicks and the cursor wake
 const WAKE = .12;            // how much the cursor stirs the water (and so the cards), 0 to 1
 const SWAY = 1;              // how much the cards move, 0 to 2
-const TAG = {lift:8, swing:9, grow:.07};   // hovering a card: how far its tag lifts (px), swings (degrees) and grows
+const TAG = {lift:2.5, turn:.8, sway:1.2, rise:5};   // quiet on purpose (user, 2026-12-28: the earlier swing and bounce were childish). Hovering a card: its tag lifts (px) and straightens (degrees); sway = the most it trails its card (degrees); rise = how far it drifts up as it fades in (px)
 const ENTER = {gap:.5, time:1.3, sweep:95, seen:.55};   // the cards arrive one by one, 1 to 5: seconds between them, seconds each travels, how much of the ring it travels (degrees), how much of the section must show first
 const STEP = 1/120;
 
@@ -181,7 +181,7 @@ function layout(){
     const spots=[[-near,y1],[near,y1],[far,y3],[0,y4],[-far,y3]];
     boats.forEach((b,i)=>{ b.hx=W/2+spots[i][0]; b.hy=spots[i][1];
       const tagW=b.tag.offsetWidth, room=Math.max(0,b.w/2-tagW/2+14);
-      b.tag0=[clamp(i===3?-b.c[3]:b.c[3],-room,room), Math.sign(b.c[4])*(b.h/2+2), b.c[5]*(i==2?.55:1)]; });
+      b.tag0=[clamp(i===3?-b.c[3]:b.c[3],-room,room), Math.sign(b.c[4])*(b.h/2+7), b.c[5]*(i==2?.55:1)]; });
     scale=clamp(size/160,.5,1);
     mid=[W/2,(y1+y4)/2]; ring=[Math.max(far+cw*.18,W*.36),(y4-y1)/2];
     title={x:W/2, y:(y1+top/2+y3-low/2)/2, size}; eye=[W/2,title.y+size*.2];
@@ -251,16 +251,18 @@ function sail(dt){
     b.vtx+=((-sy*46*SWAY-b.tx)*26-b.vtx*3)*dt; b.tx+=b.vtx*dt;
     b.vty+=((sx*46*SWAY-b.ty)*26-b.vty*3)*dt; b.ty+=b.vty*dt;
     b.vz+=((lift*SWAY-b.z)*30-b.vz*3.4)*dt; b.z+=b.vz*dt;
-    // tag hangs loose and lags behind its card
-    b.vt+=(-(b.vyaw*1.6)-ax*.06-b.t*42-b.vt*2.4)*dt; b.t+=b.vt*dt;
-    // pointed at: the tag pops off its card and swings the other way, with a little bounce (user, 2026-12-25). The page sets over while the card's thought shows
-    b.vp+=(((b.over?1:0)-b.p)*150-b.vp*8.5)*dt; b.p+=b.vp*dt;
+    // the tag trails its card a touch and settles without swinging back
+    b.vt+=(-(b.vyaw*.6)-ax*.02-b.t*30-b.vt*11)*dt; b.t+=b.vt*dt;
+    // pointed at: the tag eases up slightly, no bounce. The page sets over while the card's thought shows
+    b.vp+=(((b.over?1:0)-b.p)*70-b.vp*16.8)*dt; b.p+=b.vp*dt;
   }
 }
+// "loop" is Libre Bodoni Bold Italic, "my" and "AI" Montserrat Bold (the user's Figma, 2026-12-28)
+const wordFont=(word,f)=>word==='loop'?`italic 700 ${f}px "Libre Bodoni", serif`:`700 ${f}px Montserrat, sans-serif`, track=word=>word==='loop'?.02:.04;
 const FLOAT=[90,150,70,130,100];                          // tablets: how high each card sits over the water, px
 /* wide screens: the user's own depths from the 3D letter editor (2026-12-24, 17:51). x, y = centre from the middle of the page, z = depth,
    in the editor's px (type 160, camera at 1700). Phones and tablets keep the earlier arrangement in drawTitle */
-const DEPTH={words:[['my',-122.2,-104.7,-420,'#f00',128],['loop',-8.5,31.9,-20,'#0f0',160],['AI',123.7,-73.9,240,'#00f',160]],water:-560,cards:[-40,-40,-30,-20,-30],tag:20};
+const DEPTH={words:[['my',-59.6,-67.4,-420,'#f00',72],['loop',-10.5,24.5,-20,'#0f0',200],['AI',76.2,-101,240,'#00f',160]],water:-560,cards:[-40,-40,-30,-20,-30],tag:20};
 let open=null;                                             // the card in the spotlight
 let deep=false;                                            // true on wide screens, set by layout()
 function place(){
@@ -279,8 +281,8 @@ function place(){
     b.el.style.transform=`translate(${(px+soft(b.x,berth)).toFixed(2)}px,${(py+soft(b.y,berth*1.5)).toFixed(2)}px) translate(-50%,-50%) perspective(900px) rotateX(${(soft(b.tx,11)+ax*lean).toFixed(3)}deg) rotateY(${(soft(b.ty,11)+ay*lean).toFixed(3)}deg) rotate(${yaw.toFixed(3)}deg) scale(${k.toFixed(4)})`;
     b.shade.style.transform=`translate(${(-soft(b.ty,11)*.5).toFixed(2)}px,${(z*12+soft(b.tx,11)*.4).toFixed(2)}px)`;
     b.shade.style.opacity=clamp(1-z*.35,.5,1).toFixed(3);
-    const t=b.tag0, out=Math.sign(t[1])*TAG.lift*b.p;
-    b.tag.style.transform=`translate(-50%,-50%) translate(${(t[0]+tx).toFixed(2)}px,${(t[1]+ty+out).toFixed(2)}px) rotate(${(t[2]+soft(b.t,12)-Math.sign(t[2])*TAG.swing*b.p).toFixed(3)}deg) scale(${((1+TAG.grow*b.p)*at.tag).toFixed(4)})`;
+    const t=b.tag0, out=-TAG.lift*b.p+(1-at.tag)*TAG.rise; b.tag.style.opacity=at.tag;
+    b.tag.style.transform=`translate(-50%,-50%) translate(${(t[0]+tx).toFixed(2)}px,${(t[1]+ty+out).toFixed(2)}px) rotate(${(t[2]+soft(b.t,TAG.sway)-Math.sign(t[2])*TAG.turn*b.p).toFixed(3)}deg)`;
   }
   if(stack)inkPlace(ax,ay);
 }
@@ -319,8 +321,8 @@ function allIn(){ since=Infinity; for(const b of boats)b.in=1; }
 function along(b){
   if(b.in===1)return {x:b.hx,y:b.hy,turn:0,size:1,show:1,tag:1};
   const [rx,ry]=ring, X=(b.hx-mid[0])/rx, Y=(b.hy-mid[1])/ry, r=Math.hypot(X,Y), way=stack?-1:1, go=1-(1-b.in)**3, left=1-go;
-  const a=Math.atan2(Y,X)-way*left*ENTER.sweep*Math.PI/180, far=r+(Math.max(r,1)-r)*Math.min(1,left*1.6), pop=clamp((b.in-.55)/.35,0,1)-1;
-  return {x:mid[0]+Math.cos(a)*far*rx, y:mid[1]+Math.sin(a)*far*ry, turn:-way*left*14, size:1-left*.18, show:clamp(b.in/.3,0,1), tag:b.in<=.55?0:1+2.4*pop**3+1.4*pop**2};
+  const a=Math.atan2(Y,X)-way*left*ENTER.sweep*Math.PI/180, far=r+(Math.max(r,1)-r)*Math.min(1,left*1.6), tag=clamp((b.in-.5)/.5,0,1);
+  return {x:mid[0]+Math.cos(a)*far*rx, y:mid[1]+Math.sin(a)*far*ry, turn:-way*left*14, size:1-left*.18, show:clamp(b.in/.3,0,1), tag:tag*tag*(3-2*tag)};
 }
 
 /* ---------- drawing ---------- */
@@ -348,7 +350,7 @@ function setupGL(){
 }
 function upload(unit,src){ gl.activeTexture(gl.TEXTURE0+unit); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src); }
 function word(x,[text,from,to,base,type]){                // one word of the mockup's title: its ink runs from x to x on its baseline
-  const f=type*stack; x.font=`700 ${f}px Montserrat, sans-serif`; x.textBaseline='alphabetic';
+  const f=type*stack; x.font=wordFont(text,f); x.textBaseline='alphabetic';
   let a=0; const at=[...text].map((c,i)=>{ const here=a, n=text[i+1]; a+=n?x.measureText(c+n).width-x.measureText(n).width:0; return here; }), n=text.length-1;
   const l=x.measureText(text[0]).actualBoundingBoxLeft, r=x.measureText(text[n]).actualBoundingBoxRight, gap=((to-from)*stack-(at[n]+r+l))/n;
   [...text].forEach((c,i)=>x.fillText(c,stackAt[0]+from*stack+l+at[i]+gap*i,stackAt[1]+base*stack));
@@ -371,19 +373,19 @@ function drawTitle(){
   x.textBaseline='alphabetic';
   const wd=deep;
   if(wd) for(const [word,X,Y,z,ch,size] of DEPTH.words){        // each word's ink centred on its spot, size = how big it looks (Figma)
-    const q=1700/(1700-z), f=size*s; x.fillStyle=ch; x.font=`700 ${f}px Montserrat, sans-serif`;
+    const q=1700/(1700-z), f=size*s; x.fillStyle=ch; x.font=wordFont(word,f);
     let a=0,l=1e9,rr=-1e9,up=-1e9,dn=-1e9; const at=[...word].map((c,i)=>{ const m=x.measureText(c), n=word[i+1], here=a;
       l=Math.min(l,a-m.actualBoundingBoxLeft); rr=Math.max(rr,a+m.actualBoundingBoxRight); up=Math.max(up,m.actualBoundingBoxAscent); dn=Math.max(dn,m.actualBoundingBoxDescent);
-      a+=(n?x.measureText(c+n).width-x.measureText(n).width:m.width)-.04*f; return here; });
+      a+=(n?x.measureText(c+n).width-x.measureText(n).width:m.width)-track(word)*f; return here; });
     const x0=W/2+X*s*q-(l+rr)/2, y0=H/2+Y*s*q+(up-dn)/2; [...word].forEach((c,i)=>x.fillText(c,x0+at[i],y0));
   }
-  // phones and tablets: the lockup from the 3D letter editor (user, 2026-12-24) seen from straight above: one type size, "my" far back (looks .8), "AI" close (looks 1.2).
+  // phones and tablets: the lockup from the 3D letter editor (user, 2026-12-24) seen from straight above: sizes and spots now as in Figma (2026-12-28).
   // [word, centre x, y, how big it looks], measured from the middle of the loop (ink centre on phones)
   const inRing=pond.classList.contains('ring'), ox=inRing?6.5:0, oy=inRing?18:0;
   if(stack) for(const w of STACK.words){ x.fillStyle=w[6]; word(x,w); }
-  else if(!wd) for(const [word,wx,wy,k,ch] of [['my',-91.4,-100,.8,'#f00'],['loop',0,29,1,'#0f0'],['AI',112.4,-77,1.2,'#00f']]){ x.fillStyle=ch;
-    const f=title.size*k; x.font=`700 ${f}px Montserrat, sans-serif`;
-    const adv=[...word].map((ch,i)=>(i<word.length-1?x.measureText(ch+word[i+1]).width-x.measureText(word[i+1]).width:x.measureText(ch).width)-.04*f);
+  else if(!wd) for(const [word,wx,wy,k,ch] of [['my',-46.9,-117.4,.45,'#f00'],['loop',3.1,6.6,1.25,'#0f0'],['AI',97.2,-107.4,1,'#00f']]){ x.fillStyle=ch;
+    const f=title.size*k; x.font=wordFont(word,f);
+    const adv=[...word].map((ch,i)=>(i<word.length-1?x.measureText(ch+word[i+1]).width-x.measureText(word[i+1]).width:x.measureText(ch).width)-track(word)*f);
     let px=title.x+(wx-ox)*s-adv.reduce((a,b)=>a+b)/2;
     [...word].forEach((l,i)=>{ x.fillText(l,px,title.y+(wy+oy)*s+.3585*title.size); px+=adv[i]; });
   }
@@ -506,7 +508,7 @@ canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); ready=false;
 canvas.addEventListener('webglcontextrestored',()=>{ loadGL(); drawTitle(); });
 
 async function load(){
-  await Promise.race([Promise.all([document.fonts.load('700 160px Montserrat','myAIloop'),document.fonts.load('400 14px Montserrat')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
+  await Promise.race([Promise.all([document.fonts.load('700 160px Montserrat','myAI'),document.fonts.load('italic 700 160px "Libre Bodoni"','loop'),document.fonts.load('400 14px Montserrat')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
   layout(); place();
   try{ pics=await Promise.all([image('img/loop-water.webp'),image('img/loop-paper.jpg')]); if(gl){ loadGL(); drawTitle(); } }
   catch(err){ console.warn('loop: plain background',err); }

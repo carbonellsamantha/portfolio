@@ -302,52 +302,6 @@ const SCENES = (() => {
     tl.addLabel('still', 5); return over(tl, 7);
   };
 
-  /* Design system: one variable changes, and the website, the app and the email follow; below, the check that stops a value that isn't in the system */
-  S.system = st => {
-    const tl = T(), C = ['#ec8460', '#aed97c', '#f9d85c', '#ec8460'], tok = html('tok', st, '<i></i><span class="mono">bg/primary</span>', {}), cur = html('hqcur big', st, '<svg viewBox="0 0 14 18"><path d="M1 1v13.200l3.500-3.100 2.300 5.300 2.300-1-2.300-5.200h4.700z"/></svg>');
-    const L = lines(st, 336, 400, ['M130 52V64H76V80', 'M206 52V64H270V104', 'M150 52V72H164V204'], 'ln grey');
-    const web = html('srf web', st, '<u></u><div><i></i><img src="img/sys-web.webp" alt=""></div>'), mail = html('srf mail', st, '<div><i></i><img src="img/sys-mail.webp" alt=""></div>'), app = html('srf appx', st, '<i></i><img src="img/sys-app.webp" alt="">');
-    const F = [web, app, mail].map(e => e.querySelector('div>i') || e.querySelector('i')), sw = tok.firstChild; gsap.set([sw, ...F], { backgroundColor: C[0] }); gsap.set(cur, { x: 250, y: 90 });
-    const G = html('guard mono', st, '<span>padding:</span><b><em>13px</em><em>space/12</em></b><strong><em>Check failed</em><em>Check passed</em></strong>'), [v1, v2] = G.querySelectorAll('b em'), [c1, c2] = G.querySelectorAll('strong em'); gsap.set(G, { y: 70 }); gsap.set([v2, c1, c2], { opacity: 0 });
-    L.forEach(p => stroke(tl, p, .2, .5)); tl.to(cur, { x: 118, y: 36, duration: .7, ease: OUT }, .5);
-    const flip = (n, t) => { tl.to(cur, { scale: .82, duration: .1, yoyo: true, repeat: 1 }, t).to(sw, { backgroundColor: C[n], duration: .25 }, t + .12).fromTo(sw, { scale: 1 }, { scale: 1.25, duration: .2, yoyo: true, repeat: 1, immediateRender: false }, t + .12); F.forEach((f, i) => { const k = t + .35 + i * .18, e = [web, app, mail][i]; tl.to(f, { backgroundColor: C[n], duration: .45, ease: 'power1.inOut' }, k).to(e, { scale: 1.03, duration: .3, ease: 'power2.out' }, k).to(e, { scale: 1, duration: .4 }, k + .3); }); };
-    flip(1, 1.3); flip(2, 3); flip(3, 4.7); tl.addLabel('still', 2.5).to(cur, { opacity: 0, duration: .3 }, 5.6);
-    tl.to(G, { y: 0, duration: .6, ease: OUT }, 5.9).to(c1, { opacity: 1, duration: .2 }, 6.8).to(G, { borderColor: '#c9532c', duration: .2 }, 6.8).to(G, { keyframes: [{ x: -4, duration: .07 }, { x: 4, duration: .09 }, { x: 0, duration: .08 }] }, 6.8)
-      .to([v1, c1], { opacity: 0, duration: .25 }, 8).to([v2, c2], { opacity: 1, duration: .25 }, 8.2).to(G, { borderColor: '#5f8f2e', duration: .3 }, 8.2);
-    return over(tl, 9.8);
-  };
-
-  /* Token grid 1: the names stay, the values behind them change with the mode (values from Nuano's figma-tokens.css) */
-  S.tokens = st => {
-    const tl = T(), M = html('modes', st, '<i></i><span>Zinc</span><span>Black</span><span>Peach</span><span>Blue</span>'), pill = M.firstChild, tabs = [...M.querySelectorAll('span')], card = html('mini', st, '<b lang="ja">かける</b><span>to hang up</span><em>Reveal</em>'), [w, m, bt] = card.children;
-    const V4 = [['bg/primary', ['zinc/100', '#F1E7C5'], ['zinc/900', '#1B1916'], ['peach/400', '#EC8460'], ['blue/300', '#B9CDE8']], ['text/primary', ['zinc/950', '#10100D'], ['zinc/100', '#F1E7C5'], ['peach/950', '#180D09'], ['blue/950', '#0B0F14']], ['text/secondary', ['zinc/600', '#656153'], ['zinc/400', '#A7A088'], ['peach/800', '#3C1F15'], ['blue/700', '#2E4361']], ['bg/inverted', ['zinc/950', '#10100D'], ['zinc/100', '#F1E7C5'], ['peach/950', '#180D09'], ['blue/950', '#0B0F14']]], INV = ['#F1E7C5', '#10100D', '#FDF1ED', '#DFE8F4'];
-    const R = V4.map((v, i) => html('trow mono', st, `<span>${v[0]}</span><i></i>` + v.slice(1).map(x => `<em>${x[0]}</em>`).join(''), px({ top: 160 + i * 37 }))), sw = R.map(r => r.querySelector('i')), em = R.map(r => [...r.querySelectorAll('em')]);
-    const put = [[card, 'backgroundColor'], [w, 'color'], [m, 'color'], [bt, 'backgroundColor']]; put.forEach(([e, k], i) => gsap.set(e, { [k]: V4[i][1][1] })); sw.forEach((e, i) => gsap.set(e, { backgroundColor: V4[i][1][1] })); gsap.set(bt, { color: INV[0] }); em.forEach(e => gsap.set(e.slice(1), { opacity: 0 })); gsap.set(tabs[0], { color: '#fff' });
-    const go = (n, at) => { const p = (n + 3) % 4; tl.to(pill, { x: n * 75, duration: .4, ease: OUT }, at).to(tabs[p], { color: '#444', duration: .2 }, at).to(tabs[n], { color: '#fff', duration: .2 }, at + .1);
-      R.forEach((r, i) => { const t = at + .25 + i * .12; tl.to(sw[i], { backgroundColor: V4[i][n + 1][1], duration: .25 }, t).fromTo(sw[i], { scale: 1 }, { scale: 1.3, duration: .18, yoyo: true, repeat: 1, immediateRender: false }, t).to(em[i][p], { opacity: 0, duration: .15 }, t).to(em[i][n], { opacity: 1, duration: .2 }, t + .12).to(put[i][0], { [put[i][1]]: V4[i][n + 1][1], duration: .3 }, t + .05); }); tl.to(bt, { color: INV[n], duration: .3 }, at + .66); };
-    go(1, 1.3); go(2, 3.6); go(3, 5.9); tl.addLabel('still', 5.2); return over(tl, 8.2);
-  };
-  /* Token grid 2: every dot runs at its token's real speed, with the app's own curves */
-  const bez = (x1, y1, x2, y2) => { const f = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3; return x => { if (x <= 0) return 0; if (x >= 1) return 1; let a = 0, b = 1; for (let i = 0; i < 22; i++) { const c = (a + b) / 2; f(x1, x2, c) < x ? a = c : b = c; } return f(y1, y2, (a + b) / 2); }; };
-  S.motion = st => {
-    const tl = T(), D = [['quick/150', .15], ['default/300', .3], ['moderate/500', .5], ['dramatic/800', .8], ['ambient/1500', 1.5]], std = bez(.2, .8, .2, 1);
-    const K = D.map((d, i) => html('trk mono', st, `<span>${d[0]}</span><u></u><i></i>`, px({ top: 20 + i * 33 })).querySelector('i'));
-    [.7, 2.7, 4.7, 6.7].forEach((t, n) => K.forEach((k, i) => tl.to(k, { x: n % 2 ? 0 : 156, duration: D[i][1], ease: std }, t)));
-    [['standard', .2, .8, .2, 1], ['morph', .65, 0, .25, 1], ['spring-soft', .3, 1.25, .45, 1]].forEach((c, i) => { const X = p => 15 + p * 60, Y = p => 68 - p * 48, e = bez(...c.slice(1)), b = html('crv', st, `<svg viewBox="0 0 90 82"><path pathLength="100" d="M${X(0)} ${Y(0)}C${X(c[1])} ${Y(c[2])} ${X(c[3])} ${Y(c[4])} ${X(1)} ${Y(1)}"/><circle r="4.500"/></svg><span class="mono">${c[0]}</span>`, px({ left: 18 + i * 104 })), p = b.querySelector('path'), dot = b.querySelector('circle'), o = { p: 0 }, put = () => { dot.setAttribute('cx', X(o.p)); dot.setAttribute('cy', Y(e(o.p))); };
-      put(); gsap.set(p, { strokeDasharray: '100 110', strokeDashoffset: 102 }); tl.to(p, { strokeDashoffset: 0, duration: .7, ease: 'power2.inOut' }, .5 + i * .2); [2.7, 4.7, 6.7].forEach(t => tl.fromTo(o, { p: 0 }, { p: 1, duration: 1.2, ease: 'none', immediateRender: false, onUpdate: put }, t)); });
-    tl.addLabel('still', 5); return over(tl, 8.6);
-  };
-  /* Token grid 3: the app's real snackbar, measured (docs: radius 8, padding 12 / 16, Undo fully round) */
-  S.space = st => {
-    const tl = T(), B = html('snk', st, '<p>Added to your list</p><b>Undo</b>'), pad = o => { const e = html('pad', B, '', px(o)); gsap.set(e, { opacity: 0 }); return e; };
-    const P12 = [pad({ left: 0, top: 0, width: 300, height: 12 }), pad({ left: 0, top: 50, width: 300, height: 12 })], P16 = [pad({ left: 0, top: 0, width: 16, height: 62 }), pad({ left: 284, top: 0, width: 16, height: 62 })]; P12[0].style.borderRadius = '8px 8px 0 0'; P12[1].style.borderRadius = '0 0 8px 8px'; P16[0].style.borderRadius = '8px 0 0 8px'; P16[1].style.borderRadius = '0 8px 8px 0';
-    const c8 = html('cor', B, '', px({ left: -1.5, top: -1.5, width: 303, height: 65, borderRadius: 9.5 })), cf = html('cor', B, '', px({ left: 200.5, top: 8.5, width: 87, height: 45, borderRadius: 23 })), tag = (t, l, y) => { const e = html('tg mono', st, t, px({ left: l, top: y })); gsap.set(e, { opacity: 0, y: 6 }); return e; }; gsap.set([c8, cf], { opacity: 0 });
-    const N = [1, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48, 64, 96], sc = html('scl mono', st, N.map((n, i) => `<i style="left:${i * 19.2}px;height:${Math.max(1.5, n * .78)}px"></i><span style="left:${i * 19.2 - 4}px">${n}</span>`).join('')), bar = n => sc.querySelectorAll('i')[N.indexOf(n)];
-    const show = (els, t, at, hot) => { tl.to(els, { opacity: 1, duration: .25 }, at).to(t, { opacity: 1, y: 0, duration: .35, ease: OUT }, at + .1); if (hot) tl.to(bar(hot), { backgroundColor: '#ec8460', duration: .25 }, at + .1).fromTo(bar(hot), { scaleY: 1 }, { scaleY: 1.7, transformOrigin: '50% 100%', duration: .22, yoyo: true, repeat: 1, immediateRender: false }, at + .1); tl.to([].concat(els, t), { opacity: 0, duration: .25 }, at + 1.55); if (hot) tl.to(bar(hot), { backgroundColor: '#cdbdd1', duration: .25 }, at + 1.55); };
-    show(P12, tag('space/12', 130, 134), .8, 12); show(P16, tag('space/16', 18, 134), 2.6, 16); show([c8], tag('radius/8', 18, 24), 4.4, 0); show([cf], tag('radius/full', 210, 134), 6.2, 0);
-    tl.addLabel('still', 3.4); return over(tl, 8.3);
-  };
-
   /* Results: one confirmed report turns into a rule, and the next sentences have to pass it */
   S.quality = st => {
     const tl = T(), card = (jp, en, y, c = '') => html('qc ' + c, st, `<p class="jp">${jp}</p><small>${en}</small><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d=""/></svg>`, px({ top: y }));
@@ -365,15 +319,20 @@ const SCENES = (() => {
 
   /* the review card a visitor can use: listen, guess, reveal, rate; the same word comes back in a new sentence */
   const PLAY = [['hang', 'to hang up; to let hang', '壁に絵を<b>かけた</b>。', 'I <b>hung</b> a picture on the wall.', 118.9, 'A'], ['spend', 'to spend (time, money); to expend; to use', 'この仕事にはかなり<br>時間を<b>かけた</b>。', 'I <b>spent</b> quite a lot of time on this<br>work.', 138.1, 'E'], ['call', 'to make (a call)', '昨日の夜、友達に<br>電話を<b>かけた</b>。', 'I <b>called</b> my friend last night.', 138.1, 'D']];
-  function play(host, done) {
-    const st = el('stage', host); img('halo', st, 'halo'); const cast = el('cast', st), P = phone(cast, 61, -52); P.ring.remove(); P.dot.remove();
+  /* the recorded sentences go through Web Audio, like every other short sound on the site: an <audio> element stays silent in some places (previews, iPhones on silent) */
+  const VOX = { ctx: null, buf: {}, now: null, load(n) { return VOX.buf[n] = VOX.buf[n] || fetch(`media/${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((ok, no) => VOX.ctx.decodeAudioData(a, ok, no))).catch(() => { VOX.buf[n] = null; }); },
+    wake() { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (!VOX.ctx) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {} VOX.ctx = new C(); PLAY.forEach(p => VOX.load(p[0])); } if (VOX.ctx.state !== 'running') VOX.ctx.resume(); },   // call it inside a tap
+    stop() { VOX.id = (VOX.id || 0) + 1; if (VOX.now) { try { VOX.now.pause ? VOX.now.pause() : VOX.now.stop(); } catch (_) {} VOX.now = null; } },
+    async say(n) { VOX.stop(); VOX.wake(); const id = VOX.id, b = VOX.ctx && await VOX.load(n); if (id !== VOX.id) return; if (b) { const s = VOX.now = VOX.ctx.createBufferSource(); s.buffer = b; s.connect(VOX.ctx.destination); s.start(); } else { const a = VOX.now = new Audio(`media/${n}.mp3`); a.play().catch(() => {}); } } };
+  function play(host, done, own) {   // own = { scr, mute }: play inside a screen that is already there (the final design), and hand over after the last card
+    let st, cast, P; if (own) { P = { scr: own.scr }; P.scr.textContent = ''; } else { st = el('stage', host); img('halo', st, 'halo'); cast = el('cast', st); P = phone(cast, 61, -52); P.ring.remove(); P.dot.remove(); }
     const btn = (par, label, x, y, w, h, fn, cls = '') => { const b = el('hit ' + cls, par, 'button'); b.type = 'button'; b.setAttribute('aria-label', label); Object.assign(b.style, px({ left: x, top: y, width: w, height: h })); b.addEventListener('click', fn); return b; };
-    let n = 0, snd = null, W; const stop = () => { if (snd) { snd.pause(); snd = null; } };
-    const clip = () => { stop(); snd = new Audio(`media/${PLAY[n][0]}.mp3`); if (W) { gsap.killTweensOf(W.children); gsap.to(W.children, { scaleY: 1, opacity: 1, duration: .16, yoyo: true, repeat: 1, stagger: 2.3 / W.children.length }); } snd.play().catch(() => {}); };
+    let n = 0, W; const stop = () => VOX.stop();
+    const clip = () => { stop(); if (W) { gsap.killTweensOf(W.children); gsap.to(W.children, { scaleY: 1, opacity: 1, duration: .16, yoyo: true, repeat: 1, stagger: 2.3 / W.children.length }); } if (!(own && own.mute())) VOX.say(PLAY[n][0]); };
     const exit = () => { stop(); done(); }, front = () => {
       const g = el('l rev', P.scr); g.style.height = '405px'; img('n-front', g); W = null;
       html('rp ask', g, n ? 'The same word is back.<br>What does <b>かける</b> mean now?' : 'Listen for <b>かける</b> (kakeru).<br>What do you think it means?'); const w = html('rp showtext', g, ''); W = bars(w, 30, 1.1); gsap.set(W.children, { scaleY: .3, opacity: .35 });
-      let heard = false; const p = btn(g, 'Play the sentence', 74, 159, 39, 39, () => { clip(); if (!heard) { heard = true; p.classList.remove('beat'); setTimeout(() => r.classList.add('beat'), 2200); } }, 'round beat'), r = btn(g, 'Reveal the answer', 8, 356, 171, 27, () => back(g)); btn(g, 'Close the demo', 158, 21, 27, 27, exit, 'round'); return g;
+      let heard = false; const p = btn(g, 'Play the sentence', 74, 159, 39, 39, () => { clip(); if (!heard) { heard = true; p.classList.remove('beat'); setTimeout(() => r.classList.add('beat'), 2200); } }, 'round beat'), r = btn(g, 'Reveal the answer', 8, 356, 171, 27, () => back(g)); btn(g, 'Close the demo', 158, 21, 27, 27, exit, 'round'); if (own && !own.mute()) setTimeout(() => { if (g.isConnected && !heard) p.click(); }, 800); return g;   // with audio on, the sentence starts by itself
     };
     const back = f => {
       const [, m, jp, en, y, k] = PLAY[n], g = el('l rev', P.scr); g.style.height = '405px'; img('n-back', g); html('rp jpx', g, jp).lang = 'ja'; html('rp enx', g, en, px({ top: y })); html('rp abc', g, k); html('rp mean', g, m); html('rp dots', g, [0, 1, 2, 3].map(i => `<i class="${i < n ? 'on' : i === n ? 'now' : ''}"></i>`).join(''));
@@ -381,9 +340,9 @@ const SCENES = (() => {
       ['Again', 'Hard', 'Knew it', 'Easy'].forEach((t, i) => btn(g, t, 8 + i * 42.75, 351, 42.75, 32, () => leave(g), i === 0 ? 'lft' : i === 3 ? 'rgt' : ''));
       gsap.set(g, { opacity: 0 }); gsap.timeline().set([f, g], { transformPerspective: 620 }).to(f, { rotationY: 90, duration: .28, ease: 'power2.in' }).set(f, { opacity: 0 }).set(g, { opacity: 1, rotationY: -90 }).to(g, { rotationY: 0, duration: .45, ease: 'power3.out' }).add(() => { f.remove(); g.querySelector('.lft').focus({ preventScroll: true }); }); clip();
     };
-    const leave = g => { stop(); g.style.pointerEvents = 'none'; n++; const next = n < PLAY.length ? front() : end(); P.scr.insertBefore(next, g); gsap.to(g, { x: -235, rotation: -9, duration: .6, ease: 'power2.in', onComplete: () => { g.remove(); (next.querySelector('.beat') || next.querySelector('button')).focus({ preventScroll: true }); } }); };
+    const leave = g => { stop(); g.style.pointerEvents = 'none'; n++; if (own && n >= PLAY.length) return done(); const next = n < PLAY.length ? front() : end(); P.scr.insertBefore(next, g); gsap.to(g, { x: -235, rotation: -9, duration: .6, ease: 'power2.in', onComplete: () => { g.remove(); (next.querySelector('.beat') || next.querySelector('button')).focus({ preventScroll: true }); } }); };
     const end = () => { const g = el('l rev fin', P.scr); g.style.height = '405px'; img('n-front', g); html('rp fintx', g, '<h6>One word,<br>three meanings</h6><p><b lang="ja">かけた</b> hung</p><p><b lang="ja">かけた</b> spent</p><p><b lang="ja">かけた</b> called</p>'); const b = btn(g, 'Play again', 8, 356, 171, 27, () => { n = 0; const x = front(); P.scr.insertBefore(x, g); gsap.to(g, { opacity: 0, duration: .3, onComplete: () => g.remove() }); x.querySelector('.beat').focus({ preventScroll: true }); }, 'lab'); b.textContent = 'Play again'; btn(g, 'Close the demo', 158, 21, 27, 27, exit, 'round'); return g; };
-    const g = front(); gsap.from(cast, { opacity: 0, duration: .35 }); g.querySelector('.beat').focus({ preventScroll: true }); return () => { stop(); st.remove(); };
+    const g = front(); if (cast) gsap.from(cast, { opacity: 0, duration: .35 }); g.querySelector('.beat').focus({ preventScroll: true }); return () => { stop(); if (st) st.remove(); };
   }
   function build(host) {
     const st = el('stage', host); if (!host.dataset.nohalo) img('halo', st, 'halo');
@@ -395,5 +354,5 @@ const SCENES = (() => {
     }
     return tl;
   }
-  return { build, play };
+  return { build, play, VOX };
 })();

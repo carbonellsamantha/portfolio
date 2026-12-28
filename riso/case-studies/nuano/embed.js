@@ -6,17 +6,19 @@
   const s = document.createElement('style');
   s.textContent = 'html.hold *,html.hold *::before,html.hold *::after{animation-play-state:paused!important}html{overscroll-behavior:none}';
   document.head.append(s); root.classList.add('hold');   // the hero prints in once the page is really on screen
+  const click = () => { try { home.caseClick(); } catch (_) {} };   // the home's own click sound
   let on = false, shown = false;
   const paint = () => { const n = document.querySelector('#nav'), b = document.querySelector('.snd'); if (n) { n.classList.toggle('music', on); b.setAttribute('aria-pressed', on); } };
   window.__cs = { sound: v => { on = !!v; paint(); } };
-  const ready = () => { if (shown) return; shown = true; paint(); tell('riso-ready'); requestAnimationFrame(() => root.classList.remove('hold')); };
+  const ready = () => { if (shown) return; shown = true; scrollTo({ top: 0, behavior: 'instant' }); paint();   // always opens at the top, even if the mouse was still scrolling
+    tell('riso-ready'); requestAnimationFrame(() => root.classList.remove('hold')); };
   addEventListener('click', e => {
     const go = e.target.closest && e.target.closest('a[href]'), to = go && go.origin === location.origin && go.pathname.match(/\/case-studies\/([\w-]+)\/(?:index\.html)?$/);
     if (to && go.pathname !== location.pathname && !(e.metaKey || e.ctrlKey || e.shiftKey)) {   // a link to another case study (the View at the end) opens it inside the home
-      e.preventDefault(); e.stopImmediatePropagation(); try { home.caseGo(to[1]); } catch (_) { tell('riso-go:' + to[1]); } return;
+      e.preventDefault(); e.stopImmediatePropagation(); click(); try { home.caseGo(to[1]); } catch (_) { tell('riso-go:' + to[1]); } return;
     }
     const t = e.target.closest && e.target.closest('.back,.snd'); if (!t) return;
-    e.preventDefault(); e.stopImmediatePropagation(); if (t.matches('.back')) return back();
+    e.preventDefault(); e.stopImmediatePropagation(); if (t.matches('.back')) { click(); return back(); }
     try { home.caseMusic(); } catch (_) { tell('riso-sound'); }
   }, true);
   addEventListener('keydown', e => { const f = document.querySelector('#film'); if (e.key === 'Escape' && !(f && f.open)) back(); });

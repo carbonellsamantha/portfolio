@@ -1,4 +1,7 @@
 /* Case study page behaviour: scale, scenes, scroll-opened decisions, ruler, tenders, tooltip, cursor, music */
+/* a case study always opens at its top, from any link, the back button or a reload: the browser must not bring back an old scroll spot */
+try { history.scrollRestoration = 'manual'; } catch (_) {}
+{ const top = () => scrollTo({ top: 0, left: 0, behavior: 'instant' }); top(); let moved = false; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(e => addEventListener(e, () => moved = true, { once: true, passive: true })); addEventListener('load', () => moved || top()); addEventListener('pageshow', e => e.persisted && top()); }
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -6,11 +9,35 @@ root.classList.add('js');
 let U = 1;                                   // one design pixel on this screen
 const narrow = () => innerWidth <= 900;
 
+/* ---------- "Want to see more work?" leads to Accelerated Checkout until the visitor has seen it, then to the next study they haven't seen (user, 2026-12-28) ----------
+   Seen = scrolled through the first quarter. Kept in this browser only ('riso-seen'); if storage is blocked, for as long as the home stays open. All seen: the card written in the page. */
+{ const L = {   // in the homepage's order, with the homepage's titles
+    checkout: ['checkout<br>conversions<br>2min faster', 'Accelerated Checkout', 'The redesigned checkout playing on a phone'],
+    nuano: ['concept to<br>beta launch<br>in 3 months', 'Nuano', 'The Nuano website playing on a phone'],
+    size: ['Simplified<br>Size Selection', 'Simplified Size Selection', 'The catering menu and its size picker playing on a phone'],
+    order: ['Order ahead<br>menu', 'Order ahead menu', 'The order ahead menu playing on a phone'],
+    reset: ['Voice-first<br>AI coach', 'Reset', 'A voicemail from Ester playing on a phone'] }, K = Object.keys(L);
+  const me = location.pathname.split('/').slice(-2)[0], held = () => { try { return parent.risoSeen = parent.risoSeen || {}; } catch (_) { return {}; } };
+  const seen = () => { let s = {}; try { s = JSON.parse(localStorage.getItem('riso-seen')) || {}; } catch (_) {} return { ...held(), ...s }; };
+  const mark = () => { const s = seen(); s[me] = 1; try { held()[me] = 1; } catch (_) {} try { localStorage.setItem('riso-seen', JSON.stringify(s)); } catch (_) {} };
+  const at = K.indexOf(me), s = seen(), next = at < 0 ? '' : ['checkout', ...K.slice(at + 1), ...K.slice(0, at)].find(k => k !== me && !s[k]), go = $('#more .nx .btn');
+  if (next && go.getAttribute('href') !== `../${next}/index.html`) {
+    const [title, name, label] = L[next], v = $('#more video'); $('#more .nx h3').innerHTML = title; go.setAttribute('href', `../${next}/index.html`); go.removeAttribute('data-soon'); $('.sr', go).textContent = ` the ${name} case study`;
+    $('#more .phone').setAttribute('aria-label', label); v.poster = `../${next}/img/demo-${next}.webp`; v.src = `../${next}/media/demo-${next}.mp4`; }
+  window.risoNext = (go.getAttribute('href').match(/^\.\.\/(\w+)\//) || [])[1] || '';   // the home fetches its first scene early
+  if (at >= 0) { const look = () => { if (scrollY > (root.scrollHeight - innerHeight) * .25) { mark(); removeEventListener('scroll', look); } }; addEventListener('scroll', look, { passive: true }); } }
+
 /* ---------- scenes play only while they are on screen ---------- */
 const TL = new Map();
 $$('.vis').forEach(v => { const tl = SCENES.build(v); TL.set(v, tl); if (reduce) tl.pause('still'); });
 const playing = new Set();
-function run(v, on) { if (reduce) return; const tl = TL.get(v); if (on && !playing.has(v)) { playing.add(v); tl.play(); } else if (!on && playing.has(v)) { playing.delete(v); tl.pause(); } }
+/* each visual tells its story twice, then rests on its last picture; pointing at it or tapping it plays it once more */
+TL.forEach((tl, v) => {
+  if (reduce) return; const end = tl.over ? tl.over + .44 : tl.labels.still; let pass = 0; tl.rest = false;
+  tl.eventCallback('onRepeat', () => pass++).eventCallback('onUpdate', () => { if (pass && !tl.rest && tl.time() >= end) { tl.rest = true; tl.pause(end); } });
+  const again = () => { if (tl.rest && playing.has(v)) { tl.rest = false; pass = 0; tl.play(); } }; v.addEventListener('pointerenter', again); v.addEventListener('click', again);
+});
+function run(v, on) { if (reduce) return; const tl = TL.get(v); if (on && !playing.has(v)) { playing.add(v); if (!tl.rest) tl.play(); } else if (!on && playing.has(v)) { playing.delete(v); tl.pause(); } }
 const io = new IntersectionObserver(es => es.forEach(e => run(e.target, e.isIntersecting)), { threshold: .35 });
 $$('.vis').forEach(v => { if (!v.closest('.row')) io.observe(v); });
 const rise = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rise.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
@@ -47,6 +74,7 @@ function kLayout() {
   }
   K.move.style.top = P + 'px'; K.move.style.height = listH + 'px';
   K.box.style.height = listH + K.span + pad + padB + 'px'; K.box.style.marginBottom = -K.travel + 'px';
+  const list = $('.rows', K.move); K.rowsX = list.offsetLeft; K.rowsY = list.offsetTop + 1; K.visX = $('.vis', K.rows[0]).offsetLeft; K.visY = K.rows.map(r => $('.vis', r).offsetTop);   // where the layers lie inside the list, for their depth
   K.top = K.box.getBoundingClientRect().top + scrollY + pad - P; K.ks = clamp(scrollY - K.top, 0, K.span); kPlace(K.ks);
 }
 function svh() { const d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;height:100svh;visibility:hidden'; document.body.appendChild(d); const h = d.offsetHeight; d.remove(); return h || innerHeight; }   // the screen with the browser's bars showing
@@ -88,7 +116,7 @@ const go = y => scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
 
 /* ---------- ruler: long ticks are sections, short ones what is inside them ---------- */
 const ruler = $('#ruler'), R = [];
-$$('[data-mark]').forEach(e => {
+$$('[data-mark]:not(li)').forEach(e => {   // numbered points in a list get no tick (user, 2026-12-28)
   const big = !e.dataset.sub, a = document.createElement('a'); a.href = '#' + (e.id || ''); a.className = big ? 'big' : ''; a.innerHTML = `<i></i><span class="sr">${e.dataset.mark}</span>`;
   a.dataset.tip = e.dataset.mark; ruler.appendChild(a); const m = { e, a, row: K.rows.indexOf(e), y: 0 }; R.push(m);
   a.addEventListener('click', ev => { ev.preventDefault(); go(m.y + 2); });
@@ -97,13 +125,16 @@ function rLayout() { R.forEach(m => { m.y = m.row >= 0 ? kGoto(m.row) : m.e.id =
 let rCur = -1;
 function rTick() { let c = 0; R.forEach((m, i) => { if (scrollY >= m.y - (m.row >= 0 ? K.seg * .3 : innerHeight * .22)) c = i; }); if (c === rCur) return; rCur = c; R.forEach((m, i) => { m.a.classList.toggle('on', i === c); m.a.classList.toggle('seen', i < c); if (i === c) m.a.setAttribute('aria-current', 'true'); else m.a.removeAttribute('aria-current'); }); }
 
-/* ---------- chicken tenders: an endless strip drifting left to right, some of them spinning, pushed aside by the mouse ---------- */
+/* ---------- the pictures between two sections (tenders, flashcards, ...): an endless strip drifting left to right, some of them spinning, pushed aside by the mouse ---------- */
 const TD = window.STRIP ? STRIP.td : [["03",40.6,254.1,330.7,176.9],["04",414.5,154.8,196,157.5],["05",142.7,326,224.6,200.3],["06",317.7,275.7,286.6,206],["07",-43,40.2,330.1,330.6],["10",589,247.1,139,219],["12",828,244.1,323,151],["14",700,135.1,241,175],["15",1090,155.1,165,264],["16w",1213,338,290,162],["18w",1351,209.1,138,164]];
-const LAP = 1452, SPEED = 34, SPIN = window.STRIP ? STRIP.spin : { '04': 15, '10': -19, '15': -16, '18w': 20 };   // design px between repeats, px a second, seconds for one full turn
+const LAP = window.STRIP && STRIP.lap || 1452, SPEED = 34, SPIN = window.STRIP ? STRIP.spin : { '04': 15, '10': -19, '15': -16, '18w': 20 }, TILT = window.STRIP && STRIP.tilt || {}, CALM = window.STRIP && STRIP.calm || 1;   // design px between repeats, px a second, seconds for one full turn, resting angle
 const LAPS = [0, -LAP, LAP], tBox = $('#tenders'), tn = LAPS.flatMap(lap => TD.map((d, i) => [d[0], d[1] + lap, ...d.slice(2), i])).map(([n, x, y, w, h, i]) => {   // the strip repeats, so wide windows and the tilt never reach its end
   const e = new Image(); e.src = `img/${window.STRIP ? n : 't' + n}.webp`; e.alt = ''; e.loading = 'lazy'; e.draggable = false; Object.assign(e.style, { left: x / 10 + 'rem', top: y / 10 + 'rem', width: w / 10 + 'rem', height: h / 10 + 'rem' }); tBox.appendChild(e);
-  return { e, i, x0: x + w / 2, x: x + w / 2, spin: SPIN[n] ? 360 / SPIN[n] : 0, y: y + h / 2, r: Math.max(w, h) / 2, d: (i % 2 ? 1 : -1) * (14 + (i * 7) % 18), t: (i % 3 - 1) * 3.2, px: 0, py: 0, a: 0, vx: 0, vy: 0, va: 0 };
+  return { e, i, x0: x + w / 2, x: x + w / 2, spin: SPIN[n] ? 360 / SPIN[n] : 0, rest: TILT[n] || 0, half: (h * Math.cos((TILT[n] || 0) * Math.PI / 180) + w * Math.abs(Math.sin((TILT[n] || 0) * Math.PI / 180))) / 2, y: y + h / 2, r: Math.max(w, h) / 2, d: (i % 2 ? 1 : -1) * (14 + (i * 7) % 18), t: (i % 3 - 1) * 3.2, px: 0, py: 0, a: 0, vx: 0, vy: 0, va: 0 };
 });
+/* the band is exactly as tall as its pictures (a spinning one counts as its circle), so the same space above and below it puts it halfway between two sections */
+{ const hs = tn.map(t => t.spin ? t.r * .92 : t.half), top = Math.min(...tn.map((t, n) => t.y - hs[n])), end = Math.max(...tn.map((t, n) => t.y + hs[n]));
+  tBox.style.height = (end - top) / 10 + 'rem'; tn.forEach(t => { t.y -= top; t.e.style.top = parseFloat(t.e.style.top) - top / 10 + 'rem'; }); }
 let tShift = 0;
 const M = { x: -9e3, y: -9e3, vx: 0, vy: 0 };
 function tenders(dt) {
@@ -111,7 +142,7 @@ function tenders(dt) {
   const p = clamp((innerHeight - b.top) / (innerHeight + b.height)) - .5, [mx, my] = unproject(ZL.find(l => l.e === tBox), M.x, M.y).map(v => v / U), reach = innerWidth / U * (narrow() ? 1.2 : .72); dt = Math.min(dt, .04);
   if (!reduce) tShift = (tShift + SPEED * dt) % (LAP * 3); const now = performance.now() / 1000;
   for (const t of tn) {
-    t.x = (t.x0 + tShift + LAP) % (LAP * 3) - LAP; const go = t.x - t.x0, bob = reduce ? 0 : Math.sin(now * .5 + t.i * 1.9) * (t.spin ? 9 : 5), turn = reduce ? 0 : t.spin ? now * t.spin % 360 : Math.sin(now * .37 + t.i * 2.3) * 5;
+    t.x = (t.x0 + tShift + LAP) % (LAP * 3) - LAP; const go = t.x - t.x0, bob = reduce ? 0 : Math.sin(now * .5 + t.i * 1.9) * (t.spin ? 9 : 5) * CALM, turn = reduce ? t.rest : t.spin ? now * t.spin % 360 : t.rest + Math.sin(now * .37 + t.i * 2.3) * 5 * CALM;
     const off = Math.abs(t.x - 720) - t.r > reach; if (off !== t.off) { t.off = off; t.e.style.display = off ? 'none' : ''; } if (off) continue;
     if (!reduce) {
       const dx = t.x + t.px - mx, dy = t.y + t.py - my, q = Math.hypot(dx, dy) / (t.r + 34);
@@ -119,49 +150,103 @@ function tenders(dt) {
       t.vx += (-34 * t.px - 6.2 * t.vx) * dt; t.vy += (-34 * t.py - 6.2 * t.vy) * dt; t.va += (-30 * t.a - 5.6 * t.va) * dt;
       t.px += t.vx * dt; t.py += t.vy * dt; t.a = clamp(t.a + t.va * dt, -16, 16);
     }
-    const y = reduce ? 0 : p * t.d * 3.2 + bob;
+    const y = reduce ? 0 : p * t.d * 3.2 * CALM + bob;
     t.e.style.transform = `translate3d(${((go + t.px) * U).toFixed(2)}px,${((y + t.py) * U).toFixed(2)}px,0) rotate(${(turn + t.a).toFixed(2)}deg)`;
   }
   M.vx *= .86; M.vy *= .86;
 }
 
+/* ---------- the phones to try: an arrow draws in at the thing to tap, right when the phone comes into view, and again whenever someone has stopped for a while (user, 2026-12-28) ----------
+   proto.js gives every phone a next(): what to tap now, or nothing. The arrow is the user's own from Figma, tip at 0,0. */
+const TAP = { first: 900, idle: 4500, again: 9000 }; let tapped = -1e9;   // milliseconds: after it comes into view, after the last tap or scroll in the phone, before an untouched arrow draws once more
+$$('.dev').forEach((dev, n) => {
+  if (!dev.next) return; const app = $('.app', dev), a = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); a.setAttribute('class', 'tapa' + (/^(page|express)$/.test(dev.dataset.proto) ? '' : ' dk')); a.setAttribute('aria-hidden', 'true');
+  const d = ['M41.6-45.3C71.6-34.8 45.1 0 0 0', 'M0 0 9.5-10', 'M0 0 11.5 9.5'], g = c => `<g class="${c}">${d.map((p, i) => `<path class="${i ? 'h' : 's'}" pathLength="100" d="${p}"/>`).join('')}</g>`; a.innerHTML = g('o') + g('i'); $('.in', dev).appendChild(a);
+  let on = null, since = 0, last = 0, seen = false, used = false, auto = 0;
+  const hide = () => { on = null; a.classList.remove('on'); }, act = () => { last = tapped = performance.now(); used = true; hide(); };
+  const where = el => { const A = app.getBoundingClientRect(), k = 375 / A.width; let r = el.getBoundingClientRect(), x = r.right, y = r.top + r.height / 2; if (el.ownerDocument !== document) { const f = $('iframe', app).getBoundingClientRect(), q = f.width / 393; x = f.left + x * q; y = f.top + y * q; } return [(x - A.left) * k, (y - A.top) * k, r.width]; };
+  const put = el => { const [x, y, w] = where(el), c = el.matches('.cv'); a.style.left = x - (c ? w * .4 : 5) + 'px'; a.style.top = y + 'px'; };
+  const draw = el => { a.classList.remove('on'); put(el); void a.getBoundingClientRect(); a.classList.add('on'); on = el; since = performance.now(); };
+  dev.addEventListener('pointerdown', act); dev.addEventListener('keydown', act); app.addEventListener('scroll', () => { const t = performance.now(); if (t < auto) return; last = t; hide(); }, { capture: true, passive: true });
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && !seen) last = performance.now() + n * 700; seen = e.isIntersecting; if (!seen) hide(); }, { threshold: .45 }).observe(dev);
+  setInterval(() => {
+    if (!seen || document.hidden) return; const t = performance.now(), el = dev.next();
+    if (on) { if (el !== on) { hide(); last = t; } else if (t - since > TAP.again && t - tapped > TAP.again && !reduce) draw(el); else put(el); return; }
+    if (!el || t < auto || t - last < (used ? TAP.idle : TAP.first)) return;
+    /* first bring it into the phone's own view, never moving the page */
+    const [x, y] = where(el), sc = el.closest('.sc'), row = el.closest('.circ2'), how = reduce ? 'auto' : 'smooth';
+    if (row && x > 380) { auto = t + 800; row.scrollTo({ left: 1e4, behavior: how }); return; }
+    if (sc && (y < 70 || y > 712)) { auto = t + 800; sc.scrollTo({ top: sc.scrollTop + y - 400, behavior: how }); if (Math.abs(sc.scrollTop - Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, sc.scrollTop + y - 400))) > 2) return; }
+    draw(el);
+  }, 200);
+});
+
 /* ---------- depth tilt, the riso home's camera: 1700 deep, 10 degrees sideways, 4 up and down ----------
    Every [data-z] layer turns around the middle of the window; deeper layers travel further. At rest nothing moves. */
-const CAM = { x: 0, y: 0, k: 0 }, P = { x: 0, y: 0, inside: false, last: 0 }, ORBIT = { persp: 1700, x: 4, y: 10 }, NAV_Z = -20;
-const ZL = $$('[data-z]').map(e => ({ e, z: +e.dataset.z, amp: e.closest('#hero,#more') ? 1 : .7, on: null })), halos = $$('.halo').map(e => ({ e, v: e.closest('.vis'), w: e.closest('.wide') ? 6 : 12 }));
+const CAM = { x: 0, y: 0, k: 0 }, P = { x: 0, y: 0, inside: false, last: 0 }, ORBIT = { persp: 1700, x: 4, y: 10 }, NAV_Z = -8, RULER_Z = -20,   // the ruler's depth, the same in every section
+  zs = l => l.zm !== null && narrow() ? l.zm : l.z * (narrow() ? .68 : 1),   // phones: two thirds of the desktop depth, like the riso home; data-zm sets a phone depth of its own
+  touch = () => fine && !narrow() ? 1 : .6;
+/* every section title sits at -100 and what shares its block keeps the block's own depth. The wavy lines float at 8 */
+$$('section h2').forEach(h => { const t = h.parentNode; if (!t.dataset.z || t.matches('.move')) return; [...t.children].forEach(c => { c.dataset.z = c === h ? -100 : t.dataset.z; }); t.removeAttribute('data-z'); });
+$('#more h2').dataset.z = -100;
+$$('.wave').forEach(w => { w.dataset.z = -100; });
+$$('#hero .intro').forEach(e => { e.dataset.z = -100; }); $$('#hero .tags').forEach(e => { e.dataset.z = -180; });
+/* two cards side by side: the pictures of both cards at -180, their titles at -80 and their words at -60 */
+$$('.pair').forEach(p => {
+  [...p.children].forEach(b => { [...b.children].forEach(c => { c.dataset.z = c.matches('h3') ? -80 : c.matches('.t') ? -60 : -180; }); b.removeAttribute('data-z'); });
+});
+const ZL = $$('[data-z]').map(e => ({ e, z: +e.dataset.z, zm: e.dataset.zm ? +e.dataset.zm : null, amp: e.closest('#hero,#more') ? 1 : .7, on: null })), halos = $$('.halo').map(e => ({ e, v: e.closest('.vis'), w: e.closest('.wide') ? 6 : 12 }));
 /* the wide soft shadow under the hero layers, which shows as they turn */
-['#hero h1 em', '#hero h1 span'].filter(s => $(s)).forEach(s => { const e = $(s), l = ZL.find(l => l.e === (e.closest('[data-z]'))), c = e.cloneNode(true); c.classList.add('shade'); c.removeAttribute('data-z'); c.setAttribute('aria-hidden', 'true'); const b = l.e; b.parentNode.insertBefore(c, b); const m = { e: c, z: l.z - 70, amp: 1, on: null, shade: true, of: e, base: b }; ZL.push(m); c.dataset.z = m.z; });
+['#hero h1 em', '#hero h1 span'].filter(s => $(s)).forEach(s => { const e = $(s), l = ZL.find(l => l.e === (e.closest('[data-z]'))), c = e.cloneNode(true); c.classList.add('shade'); c.removeAttribute('data-z'); c.setAttribute('aria-hidden', 'true'); const b = l.e; b.parentNode.insertBefore(c, b); const m = { e: c, z: l.z - 70, zm: null, amp: 1, on: null, shade: true, of: e, base: b }; ZL.push(m); c.dataset.z = m.z; });
 function zLayout() {
   for (const l of ZL) if (l.shade) { const o = l.of, x = o.offsetLeft, y = o.offsetTop; Object.assign(l.e.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto' }); }
-  for (const l of ZL) { const b = l.e.getBoundingClientRect(); l.x = b.left; l.y = b.top + scrollY - (l.e === K.move ? K.shift || 0 : 0); l.h = b.height; l.on = null; }
+  for (const l of ZL) { const b = l.e.getBoundingClientRect(); l.x = b.left; l.y = b.top + scrollY - (l.e === K.move ? K.shift || 0 : 0); l.h = b.height; l.q = +getComputedStyle(l.e).zoom || 1; l.on = null; }
 }
 const camera = amp => { const r = Math.PI / 180, ay = -CAM.x * ORBIT.y * amp, ax = CAM.y * ORBIT.x * amp; return { ax, ay, sx: Math.sin(ax * r), cx: Math.cos(ax * r), sy: Math.sin(ay * r), cy: Math.cos(ay * r) }; };
 const zTop = l => l.y - scrollY + (l.e === K.move ? K.shift : 0);
 /* where a point of the window lands on a tilted layer, in that layer's own pixels */
 function unproject(l, X, Y) {
-  const c = camera(l.amp), Q = ORBIT.persp * U, z = l.z * U, k = (Q - z) / Q, u = X - innerWidth / 2, v = Y - innerHeight / 2;
+  const c = camera(l.amp * touch()), Q = ORBIT.persp * U, z = zs(l) * U, k = (Q - z) / Q, u = X - innerWidth / 2, v = Y - innerHeight / 2;
   const a = k * (Q * c.cy - u * c.cx * c.sy), b = k * u * c.sx, e = u * Q - z * (Q * c.sy + u * c.cx * c.cy);
   const d = k * (Q * c.sx * c.sy - v * c.cx * c.sy), f = k * (Q * c.cx + v * c.sx), g = v * Q - z * (-Q * c.sx * c.cy + v * c.cx * c.cy), D = a * f - b * d;
   return [(e * f - b * g) / D + innerWidth / 2 - l.x, (a * g - e * d) / D + innerHeight / 2 - zTop(l)];
 }
+/* Key design decisions: the list is one plane at -60 (its lines) and the rows clip what is inside them, so a deeper layer cannot simply get
+   its own depth. Each one gets the flat matrix that lands it on the window exactly where a layer of that depth would be. */
+const KZ = { h2: -100, words: -80, vis: -180 }, KL = { l: ZL.find(l => l.e === K.move), h2: $('h2', K.move), rows: K.rows.map(r => ({ h3: $('h3', r), d: $('.d', r), vis: $('.vis', r) })) };
+if (!reduce) K.rows.forEach(r => { r.style.overflow = 'visible'; r.style.contain = 'layout'; r.style.clipPath = 'inset(0 -40px)'; });   // room at the sides, so a picture that slides is not cut off
+/* window point = plane(z) x point on the layer, both measured from the middle of the window */
+function plane(z, c) { const Q = ORBIT.persp * U, k = (Q - z) / Q, m = [k * c.cy, 0, z * c.sy, k * c.sx * c.sy, k * c.cx, -z * c.sx * c.cy]; return [...m, k * c.cx * c.sy / Q, -k * c.sx / Q, 1 - z * c.cx * c.cy / Q]; }
+function kDepth(cx, cy) {
+  const l = KL.l; if (!l.on) return;
+  const c = camera(l.amp * touch()), s = narrow() ? .68 : 1, [a, b, d, e, f, g, h, i, j] = plane(zs(l) * U, c), x0 = cx - l.x, y0 = cy - zTop(l);
+  const V = [f * j - g * i, d * i - b * j, b * g - d * f, g * h - e * j, a * j - d * h, d * e - a * g, e * i - f * h, b * h - a * i, a * f - b * e];   // the way back from the window to the list's own plane
+  const to = z => { const m = plane(z * s * U, c), H = [0, 1, 2].flatMap(r => [0, 1, 2].map(q => V[r * 3] * m[q] + V[r * 3 + 1] * m[q + 3] + V[r * 3 + 2] * m[q + 6])).map((v, _, A) => v / A[8]), n = v => +v.toFixed(8); return `matrix3d(${[H[0], H[3], 0, H[6], H[1], H[4], 0, H[7], 0, 0, 1, 0, H[2], H[5], 0, 1].map(n)})`; };
+  const put = (e, x, y, m) => { e.style.transformOrigin = `${(x0 - x).toFixed(1)}px ${(y0 - y).toFixed(1)}px`; e.style.transform = m; };
+  const m3 = to(KZ.words), mv = to(KZ.vis); put(KL.h2, KL.h2.offsetLeft, KL.h2.offsetTop, to(KZ.h2));
+  let y = K.rowsY; KL.rows.forEach((r, n) => { const v = +K.o[n].split(/true|false/)[0] || 0, t = (K.closed - K.titleH[n]) / 2; const top = y + t + (K.txH[n] - t) * v; put(r.h3, K.rowsX, top, m3); if (v > .002) { put(r.d, K.rowsX, top + r.d.offsetTop, m3); put(r.vis, K.rowsX + K.visX, y + K.visY[n], mv); } y += K.closed + (K.openH[n] - K.closed) * v + 1; });
+}
 function tilt(dt, now) {
-  if (reduce || narrow()) return;
+  if (reduce) return;
   let ax = P.x, ay = P.y; const idle = now - P.last;
   if (!fine && idle > 2600) { const k = Math.min(1, (idle - 2600) / 2500), t = now / 1000; ax = P.x * (1 - k) + Math.sin(t * .31) * .6 * k; ay = P.y * (1 - k) + Math.sin(t * .43 + 1) * .45 * k; }
   if (fine && !P.inside) ax = ay = 0;
   if (CAM.k < 1) { if (now > 1500) CAM.k = Math.min(1, CAM.k + dt * .72); const c = CAM.k * CAM.k * (3 - 2 * CAM.k); ax *= c; ay *= c; }   // still while the hero prints
   const s = 1 - Math.exp(-dt * 3.4); CAM.x += (ax - CAM.x) * s; CAM.y += (ay - CAM.y) * s;
-  const cx = innerWidth / 2, cy = innerHeight / 2, Q = ORBIT.persp, touch = fine ? 1 : .6, mag = clamp(Math.hypot(CAM.x, CAM.y) * 1.4 * touch);
-  const T = (z, amp) => { const c = camera(amp * touch); return `perspective(${(Q * U).toFixed(1)}px) rotateX(${c.ax.toFixed(3)}deg) rotateY(${c.ay.toFixed(3)}deg) translateZ(${(z * U).toFixed(2)}px) scale(${((Q - z) / Q).toFixed(4)})`; };
+  const cx = innerWidth / 2, cy = innerHeight / 2, Q = ORBIT.persp, tk = touch(), mag = clamp(Math.hypot(CAM.x, CAM.y) * 1.4 * tk);
+  const T = (z, amp, u = U) => { const c = camera(amp * tk); return `perspective(${(Q * u).toFixed(1)}px) rotateX(${c.ax.toFixed(3)}deg) rotateY(${c.ay.toFixed(3)}deg) translateZ(${(z * u).toFixed(2)}px) scale(${((Q - z) / Q).toFixed(4)})`; };
   for (const l of ZL) {
     const y = zTop(l), on = y < innerHeight + 260 && y + l.h > -260; if (!on) { if (l.on !== false) { l.on = false; l.e.style.transform = 'none'; } continue; } l.on = true;
-    l.e.style.transformOrigin = `${(cx - l.x).toFixed(1)}px ${(cy - y).toFixed(1)}px`; l.e.style.transform = T(l.z, l.amp);
+    l.e.style.transformOrigin = `${((cx - l.x) / l.q).toFixed(1)}px ${((cy - y) / l.q).toFixed(1)}px`; l.e.style.transform = T(zs(l), l.amp, U / l.q);   // l.q: the tenders are zoomed out on phones
     if (l.shade) l.e.style.opacity = ((.07 + .1 * mag) * CAM.k).toFixed(3);
   }
-  const n = $('#nav').style, r = ruler.style, t = T(NAV_Z, 1); n.transformOrigin = `${cx}px ${cy}px`; n.transform = t; r.transformOrigin = `${(cx - ruler.offsetLeft).toFixed(1)}px ${(cy - ruler.offsetTop).toFixed(1)}px`; r.transform = t;
+  kDepth(cx, cy);
+  const n = $('#nav').style, r = ruler.style, t = T(NAV_Z, 1); n.transformOrigin = `${cx}px ${cy}px`; n.transform = t; r.transformOrigin = `${(cx - ruler.offsetLeft).toFixed(1)}px ${(cy - ruler.offsetTop).toFixed(1)}px`; r.transform = T(RULER_Z, 1);
   for (const h of halos) if (playing.has(h.v)) h.e.style.translate = `${(CAM.x * h.w).toFixed(2)}px ${(CAM.y * 5).toFixed(2)}px`;   // the halftone sits a little deeper than the phone, inside its box
 }
 try { addEventListener('deviceorientation', e => { if (e.gamma == null) return; P.x = clamp(e.gamma / 22, -1, 1); P.y = clamp((e.beta - 45) / 22, -1, 1); P.last = performance.now(); }); } catch (_) {}
+/* an iPhone asks for permission to read its tilt, on the first tap */
+addEventListener('touchend', function ask() { removeEventListener('touchend', ask); try { if (!reduce && window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (_) {} }, { passive: true });
 
 /* ---------- tooltip and cursor ---------- */
 const tip = $('#tip'), tb = $('#tip .b'), cur = $('#cur'), fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -170,12 +255,26 @@ function showTip(text) { if (text) { if (tb.textContent !== text) tb.textContent
 function placeTip() { const w = tb.offsetWidth, h = tb.offsetHeight; let x = M.x + 14, y = M.y + 14; if (x + w > innerWidth - 20) x = M.x - w - 14; if (y + h > innerHeight - 20) y = M.y - h - 14; tip.style.transform = `translate3d(${x}px,${y}px,0)`; }
 addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse') return; M.vx = clamp(e.clientX - M.x, -60, 60) || 0; M.vy = clamp(e.clientY - M.y, -60, 60) || 0; M.x = e.clientX; M.y = e.clientY; P.x = e.clientX / innerWidth * 2 - 1; P.y = e.clientY / innerHeight * 2 - 1; P.inside = true; P.last = performance.now();
-  if (fine) { root.classList.add('mouse'); cur.classList.add('vis2'); cur.classList.toggle('link', !!e.target.closest('a,button')); }
+  if (fine) { root.classList.add('mouse'); cur.classList.add('vis2'); const go = e.target.closest('#more .phone'), l = !!e.target.closest('a,button,#more .nx h3'); cur.classList.toggle('link', l); cur.classList.toggle('cs', !!go && !$('#more .nx .btn').dataset.soon); }
   if (performance.now() > tipT) hoverTip(e.target); placeTip();
 }, { passive: true });
 function hoverTip(t) { const a = t.closest && t.closest('[data-tip]'); if (a) return showTip(a.dataset.tip); const v = $('#more .vine').getBoundingClientRect(); showTip(t.closest && t.closest('#more') && M.y > v.top + 90 * U && !t.closest('.phone,.nx,h2') ? 'I’m a huge plant lover,\nI have 20+ plants...' : ''); }
 root.addEventListener('mouseleave', () => { P.inside = false; M.x = M.y = -9e3; cur.classList.remove('vis2'); showTip(''); });
 $$('[data-soon]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); const r = b.getBoundingClientRect(); if (!e.clientX) { M.x = r.left + r.width / 2; M.y = r.bottom - 8; } showTip(b.dataset.soon); placeTip(); tipT = performance.now() + 1800; setTimeout(() => showTip(''), 1900); }));
+
+addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') cur.classList.add('down'); }); addEventListener('pointerup', () => cur.classList.remove('down'));
+if (fine) $('.snd').dataset.tip = 'Chill beats are how I find my flow.\nPress play and join me.';   // the home's note on the music bars
+
+/* ---------- click sound, the same as the riso home: every link and button clicks, only while the sound is on ----------
+   inside the home, the home plays it (caseClick), on its own; opened alone, the page plays media/click.mp3 itself. Not inside app screens or the video player */
+const SFX = { vol: .16, ctx: null, buf: null };
+async function sfxClick() {
+  if (window.__cs) { try { parent.caseClick(); } catch (_) {} return; }
+  if (!MUS.on) return; try { SFX.ctx = SFX.ctx || new (window.AudioContext || window.webkitAudioContext)(); const c = SFX.ctx; c.resume(); if (!SFX.buf) SFX.buf = await c.decodeAudioData(await (await fetch('media/click.mp3')).arrayBuffer()); const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX.buf; g.gain.value = SFX.vol; s.connect(g); g.connect(c.destination); s.start(); } catch (_) {}
+}
+let clickOff = false;   // so turning the sound off still clicks, as on the home
+addEventListener('click', e => { if (e.target.closest('.snd')) clickOff = MUS.on; }, true);
+addEventListener('click', e => { const t = e.target.closest && e.target.closest('a,button'); if (!t || t.closest('.app,.play,#film')) return; if (clickOff && !MUS.on) { clickOff = false; MUS.on = true; sfxClick(); MUS.on = false; return; } sfxClick(); });
 
 /* ---------- music, the same faint loop as the riso home ---------- */
 const MUS = { on: false, a: null, f: 0 };
@@ -215,7 +314,9 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 /* the end card's phone and title open the next study too, like on the riso home */
-{ const go = $('#more .nx .btn'); if (go && !go.dataset.soon) $$('#more .phone, #more .nx h3').forEach(e => { e.style.cursor = 'pointer'; e.addEventListener('click', () => go.click()); }); }
+/* the next study's title: each line gets the riso home's hover, a pale orange Libre Bodoni echo that slides in behind it (style.css, .nx .ln) */
+{ const h = $('#more .nx h3'); if (h) h.innerHTML = h.innerHTML.split(/<br[^>]*>/).map(t => `<span class="ln" data-t="${t.trim()}">${t.trim()} </span>`).join(''); }
+{ const go = $('#more .nx .btn'); if (go) $$('#more .phone, #more .nx h3').forEach(e => { e.style.cursor = 'pointer'; e.addEventListener('click', () => go.click()); }); }
 
 /* ---------- hero prints in: orange, then purple, then the phone settles ---------- */
 [['.sub .o', .15, '26rem', 0], ['.sub .p', .4, '-14rem', 0], ['.phone', .35, 0, '60rem'], ['h1', .1, 0, '18rem'], ['.intro', .19, 0, '18rem'], ['.tags', .28, 0, '18rem']].forEach(([s, d, x, y]) => { const e = $('#hero ' + s), r = v => v ? parseFloat(v) / 10 + 'rem' : '0px'; if (!reduce) { e.classList.add('print'); e.style.setProperty('--d', d + 's'); e.style.setProperty('--fx', r(x)); e.style.setProperty('--fy', r(y)); } });

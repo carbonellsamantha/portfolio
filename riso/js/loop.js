@@ -101,7 +101,7 @@ const CARDS = [
   ['Build','Generate at least three options, then evaluate which direction works best.','A working prototype', 68.2,-53.9,4.2, 1086,515.5,
    'The more you make, the better<br>the one you end up with.'],
   ['Refine & validate','Go back and forth, validating each change until it is ready for release.','Release ready', -.2,-70.5,.6, 720,725.5,
-   'AI doesn’t know what to trim, add<br>or change. That takes a lot of<br>back and forth.'],
+   'AI doesn’t know what to trim, add,<br>or change. That takes a lot of<br>back and forth.'],
   ['Sync','Update design system, documentation, release documents, and Figma files.','Update shared knowledge', -14,68,-2, 354,525,
    'It all comes down to everyone<br>knowing and using the same stuff.'],
 ];

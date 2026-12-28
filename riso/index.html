@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Riso concept</title>
+<title>Smashley's Design Portfolio</title>
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon-touch.png">
+<script>/* the same Google Analytics tag as the rest of smashley.net; stays off in previews and tests */
+if(/(^|\.)smashley\.net$/.test(location.hostname)){ const s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id=G-THN55RTWZT'; document.head.append(s);
+  window.dataLayer=window.dataLayer||[]; window.gtag=function(){dataLayer.push(arguments);}; gtag('js',new Date()); gtag('config','G-THN55RTWZT'); }</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Smashley's Design Portfolio">
 <meta property="og:title" content="Smashley's Design Portfolio">
@@ -13,7 +18,6 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The words my work printed in purple over an orange croissant, with a latte and a kanji keychain">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="A riso-print style portfolio homepage prototype: a 'my Work' hero with a halftone croissant and latte, then a case study section with two phones playing app demos over a band of halftone plants and a scrolling client logo marquee. Hovering a photo shows a personal note, with a custom ring cursor and scroll parallax. The checkout phone, title and View button open its scrolling case study.">
 <link rel="preload" href="fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/libre-bodoni-bold-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -333,6 +337,7 @@ html.gl .pos.head{mix-blend-mode:normal}
 </svg>
 <nav id="nav" aria-label="Main"></nav>
 <main>
+  <h1 class="sr">Smashley's Design Portfolio</h1>
   <section class="sec" id="hero" aria-label="my Work. Obsessed with the little things, curious about every problem, and proud of every decision."><div class="cv"></div></section>
   <section class="sec" id="work" aria-label="Selected work"><div id="pin"><div class="stage"><div class="cv"></div><div class="marquee" aria-label="Brands I've designed for"><div class="track"></div></div></div></div><div id="loop" role="group" aria-label="My AI loop" hidden></div></section>
   <section class="sec" id="me" aria-label="About me" hidden>
@@ -931,12 +936,13 @@ document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closes
    The View at the end of one study opens the next: it prints in over the old one, which goes once it's covered */
 const STUDY={checkout:{title:'Accelerated checkout',phone:'front',head:'head0'},nuano:{title:'Nuano',phone:'back',head:'head1'},size:{title:'Simplified size selection',phone:'third',head:'head3'}};   // the ones that are ready, in the homepage's order
 const studyOf=(k,v)=>Object.keys(STUDY).find(n=>STUDY[n][k]===v), studyNow=()=>{ const n=location.hash.slice(1); return Object.hasOwn(STUDY,n)?n:''; };
-const CASE={el:null,name:'',old:null,win:null,y:0,pushed:false};
+const HOME_TITLE=document.title, CASE={el:null,name:'',old:null,win:null,y:0,pushed:false};
 function caseSound(){ try{ CASE.win.__cs.sound(MUS.on,MUS.ctx); }catch(_){} }   // its sounds follow the music bars, on the same audio context
 function caseOpen(name){
   if(CASE.name===name) return;
   if(CASE.el){ clearTimeout(CASE.to); if(CASE.film) caseFilm(false); if(CASE.old) CASE.el.remove(); else CASE.old=CASE.el; }   // from one study to the next (a quick second change drops the one that never showed)
   else CASE.y=scrollY;
+  document.title=STUDY[name].title+' — Smashley\'s Portfolio'; if(window.gtag) gtag('event','case_study_open',{case_study:name});   // the tab's name and one count in Analytics
   CASE.name=name; SOON.until=0; showTip(null); touchTip=null; cur.classList.remove('cs','dk','photo');
   document.documentElement.classList.add('incase');
   document.querySelectorAll('video').forEach(v=>v.pause());
@@ -953,7 +959,7 @@ function caseShow(){ if(!CASE.el) return; clearTimeout(CASE.to); caseSound(); CA
   const o=CASE.old; CASE.old=null; if(o){ o.style.pointerEvents='none'; setTimeout(()=>o.remove(),reduce?0:460); }
   { const o=CASE.name, k=Object.keys(STUDY), nx=k[k.indexOf(o)+1]; setTimeout(()=>{ if(CASE.name!==o) return; let n=nx; try{ n=CASE.win.risoNext??nx; }catch(_){} if(Object.hasOwn(STUDY,n||'')) casePreload(n); },4000); } }   // its first scene is ready
 function caseClose(){
-  const d=CASE.el; if(!d) return; clearTimeout(CASE.to); CASE.el=CASE.win=null; CASE.name=''; CASE.pushed=false; if(CASE.old){ CASE.old.remove(); CASE.old=null; } if(CASE.film) caseFilm(false);
+  const d=CASE.el; if(!d) return; document.title=HOME_TITLE; clearTimeout(CASE.to); CASE.el=CASE.win=null; CASE.name=''; CASE.pushed=false; if(CASE.old){ CASE.old.remove(); CASE.old=null; } if(CASE.film) caseFilm(false);
   try{ d.firstChild.contentDocument.documentElement.style.overflow='hidden'; }catch(_){}   // only the home's scrollbar while it fades off
   document.documentElement.classList.remove('incase','cson'); nav.classList.remove('dark');
   scrollTo(0,CASE.y); sy=CASE.y; d.style.pointerEvents='none'; d.classList.remove('on'); setTimeout(()=>d.remove(),reduce?0:460);

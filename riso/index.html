@@ -124,7 +124,7 @@ canvas.relief{position:absolute;left:-8%;top:-8%;width:116%;height:116%;pointer-
 #nav ul a,#nav .snd{transition:color .5s}
 #nav.dark ul a,#nav.dark .snd{color:#e6d6ec}
 /* marquee */
-.marquee{position:absolute;left:0;right:0;bottom:0;overflow:hidden;background:linear-gradient(rgba(249,243,234,.88),rgba(249,243,234,.88)),url(img/paper.jpg) center/700px fixed;border-top:1px solid #c8c8c8;z-index:5}
+.marquee{position:absolute;left:0;right:0;bottom:0;overflow:hidden;border-top:1px solid #c8c8c8;z-index:5}
 .marquee .track{display:flex;width:max-content;will-change:transform}
 .marquee .cell{flex:none;display:grid;place-items:center;border-right:1px solid #c8c8c8}
 .marquee img{display:block;opacity:.48}
@@ -2274,7 +2274,7 @@ function glMarquee(C,stTop,stH,yTop,same){
   if(!glShow('marquee')) return; const tt=GT(), mqs=tt?tt.mqScale||1:1, mqo=tt?tt.mqOp:.48;
   const s=scale*mqs, bw=lay.bw, Wk=lay.work, mh=Wk.cell[1]*s, y0=yTop??stTop+stH-bw-mh, x0=bw, x1=GLX.cw-bw;
   const R=(x,y,w,h,T,mode,op,col)=>glRect(C,x,y,w,h,T,mode,op,'norm',col);
-  R(x0,y0,x1-x0,mh,null,4,1,[249/255,243/255,234/255,.88]);
+  // no fill: the page's paper shows through (user, 2026-12-28)
   R(x0,y0,x1-x0,1,null,4,1,[200/255,200/255,200/255,1]);
   R(x0,y0+mh-1,x1-x0,1,null,4,1,[200/255,200/255,200/255,1]);   // same line along the bottom (user, 2026-12-24)
   const {gl}=GLX, dpr=GLX.dpr; gl.scissor(Math.floor(x0*dpr),Math.floor(GLX.H-(y0+mh)*dpr),Math.ceil((x1-x0)*dpr),Math.ceil(mh*dpr));

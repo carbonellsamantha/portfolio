@@ -214,7 +214,7 @@ $$('.dev').forEach((dev, n) => {
    Every [data-z] layer turns around the middle of the window; deeper layers travel further. At rest nothing moves. */
 const CAM = { x: 0, y: 0, k: 0 }, P = { x: 0, y: 0, inside: false, last: 0 }, ORBIT = { persp: 1700, x: 4, y: 10 }, NAV_Z = -8, RULER_Z = -20,   // the ruler's depth, the same in every section
   zs = l => l.zm !== null && narrow() ? l.zm : l.z * (narrow() ? .68 : 1),   // phones: two thirds of the desktop depth, like the riso home; data-zm sets a phone depth of its own
-  touch = () => fine && !narrow() ? 1 : .6;
+  touch = () => fine && !narrow() ? 1 : .85;
 /* every section title sits at -100 and what shares its block keeps the block's own depth. The wavy lines float at 8 */
 $$('section h2').forEach(h => { const t = h.parentNode; if (!t.dataset.z || t.matches('.move')) return; [...t.children].forEach(c => { c.dataset.z = c === h ? -100 : t.dataset.z; }); t.removeAttribute('data-z'); });
 $('#more h2').dataset.z = -100;
@@ -300,10 +300,10 @@ const EDGE = (() => {
 /* ----- end edges ----- */
 function tilt(dt, now) {
   if (reduce) return EDGE.step(0, 0, 1);
-  let ax = P.x, ay = P.y;   // mouse, tilt or a finger only: the page never drifts by itself (user, 2026-12-28)
+  phoneTilt(); let ax = P.x, ay = P.y;   // mouse, tilt or a finger only: the page never drifts by itself (user, 2026-12-28)
   if (fine && !P.inside) ax = ay = 0;
   if (CAM.k < 1) { if (now > 1500) CAM.k = Math.min(1, CAM.k + dt * .72); const c = CAM.k * CAM.k * (3 - 2 * CAM.k); ax *= c; ay *= c; }   // still while the hero prints
-  const s = 1 - Math.exp(-dt * 3.4); CAM.x += (ax - CAM.x) * s; CAM.y += (ay - CAM.y) * s;
+  const s = 1 - Math.exp(-dt * (P.tilt ? 5.2 : 3.4)); CAM.x += (ax - CAM.x) * s; CAM.y += (ay - CAM.y) * s;
   const cx = innerWidth / 2, cy = innerHeight / 2, Q = ORBIT.persp, tk = touch(), mag = clamp(Math.hypot(CAM.x, CAM.y) * 1.4 * tk);
   const T = (z, amp, u = U) => { const c = camera(amp * tk); return `perspective(${(Q * u).toFixed(1)}px) rotateX(${c.ax.toFixed(3)}deg) rotateY(${c.ay.toFixed(3)}deg) translateZ(${(z * u).toFixed(2)}px) scale(${((Q - z) / Q).toFixed(4)})`; };
   for (const l of ZL) {
@@ -316,9 +316,24 @@ function tilt(dt, now) {
   const n = $('#nav').style, r = ruler.style, t = T(NAV_Z, 1); n.transformOrigin = `${cx}px ${cy}px`; n.transform = t; r.transformOrigin = `${(cx - ruler.offsetLeft).toFixed(1)}px ${(cy - ruler.offsetTop).toFixed(1)}px`; r.transform = T(RULER_Z, 1);
   for (const h of halos) if (playing.has(h.v)) h.e.style.translate = `${(CAM.x * h.w).toFixed(2)}px ${(CAM.y * 5).toFixed(2)}px`;   // the halftone sits a little deeper than the phone, inside its box
 }
-try { addEventListener('deviceorientation', e => { if (e.gamma == null) return; P.x = clamp(e.gamma / 22, -1, 1); P.y = clamp((e.beta - 45) / 22, -1, 1); P.last = performance.now(); }); } catch (_) {}
-/* an iPhone asks for permission to read its tilt, on the first tap */
-addEventListener('touchend', function ask() { removeEventListener('touchend', ask); try { if (!reduce && window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (_) {} }, { passive: true });
+/* phone tilt, the same code on the home and in every case study (user, 2026-12-30: "barely noticeable" on phones). About 11 degrees is a full turn, measured from
+   the way the phone is being held, not from a fixed angle. The resting angle follows only while the hand really moves, so nothing drifts by itself */
+const LEAN=window.LEAN={x:0,y:0,t:0,full:11,bx:null,by:0,lx:0,ly:0};
+function readTilt(e){
+  if(e.beta==null||e.gamma==null) return false; const r=Math.PI/180, b=e.beta*r, g=e.gamma*r, a=((screen.orientation&&screen.orientation.angle)||window.orientation||0)+360, T=LEAN;
+  let gx=Math.cos(b)*Math.sin(g), gy=-Math.sin(b), q=Math.round(a/90)%4; const gz=-Math.cos(b)*Math.cos(g);   // which way is down, as the screen sees it (also sideways)
+  if(q===1) [gx,gy]=[-gy,gx]; else if(q===2) [gx,gy]=[-gx,-gy]; else if(q===3) [gx,gy]=[gy,-gx];
+  const X=Math.atan2(gx,Math.hypot(gz,.4))/r, Y=Math.atan2(-gy,-gz)/r, turn=d=>((d+540)%360)-180, lim=v=>Math.max(-1,Math.min(1,v));
+  if(T.bx===null||T.q!==q){ T.bx=T.lx=X; T.by=T.ly=Y; T.q=q; }
+  const k=Math.min(1,Math.max(0,Math.abs(X-T.lx)+Math.abs(turn(Y-T.ly))-.25)*.03); T.lx=X; T.ly=Y; T.bx+=(X-T.bx)*k; T.by+=turn(Y-T.by)*k;
+  let dx=X-T.bx, dy=turn(Y-T.by); const far=T.full*1.4; if(Math.abs(dx)>far){ T.bx=X-Math.sign(dx)*far; dx=X-T.bx; } if(Math.abs(dy)>far){ T.by=Y-Math.sign(dy)*far; dy=turn(Y-T.by); }
+  T.x=lim(dx/T.full); T.y=lim(dy/T.full); T.t=Date.now(); return true; }
+try { addEventListener('deviceorientation', readTilt); } catch (_) {}
+/* inside the home, the home's own reading is used, so opening a study never changes the resting angle */
+function phoneTilt() { let T = LEAN; if (window.__cs) try { if (parent.LEAN && parent.LEAN.t >= T.t) T = parent.LEAN; } catch (_) {} if (Date.now() - T.t < 1000) { P.x = T.x; P.y = T.y; P.tilt = true; } }
+/* an iPhone asks for permission to read its tilt on a tap; a first touch that was a scroll cannot ask, so the next one tries again */
+let tiltAsk=false; addEventListener('touchend',()=>{ if(tiltAsk||reduce) return; tiltAsk=true;
+  try{ if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(()=>{ tiltAsk=false; }); }catch(_){} },{passive:true});
 
 /* ---------- tooltip and cursor ---------- */
 const tip = $('#tip'), tb = $('#tip .b'), cur = $('#cur'), fine = matchMedia('(hover:hover) and (pointer:fine)').matches;

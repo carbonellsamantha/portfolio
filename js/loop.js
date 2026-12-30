@@ -414,7 +414,7 @@ function paint(){
   const [ax,ay]=angles().map(d=>d*Math.PI/180), cx=Math.cos(ax), sx=Math.sin(ax), cy=Math.cos(ay), sy=Math.sin(ay);
   gl.uniformMatrix3fv(U.uTurn,false,[cy,0,sy, sx*sy,cx,-sx*cy, -cx*sy,sx,cx*cy]);      // columns of the inverse of rotateX(ax) rotateY(ay)
   gl.uniform2f(U.uPivot,...pivot);
-  { const mag=clamp(Math.hypot(cam.x,cam.y)*(W<600?.6:1)*1.4,0,1);   // the hero's numbers
+  { const mag=clamp(Math.hypot(cam.x,cam.y)*(W<600?.85:1)*1.4,0,1);   // the hero's numbers
     gl.uniform1f(U.uSpeck,opts.grain?unit():0); gl.uniform1f(U.uSoft,unit()); gl.uniform1f(U.uShade,.07+.1*mag); }
   if(deep){ gl.uniform1f(U.uUnit,title.size/160); gl.uniform1f(U.uWater,DEPTH.water); gl.uniform3f(U.uZ,...DEPTH.words.map(w=>w[3])); gl.uniform2f(U.uReach,title.size*2.8,title.size*2); }
   else if(stack){ gl.uniform1f(U.uUnit,stack); gl.uniform1f(U.uWater,STACK.water); gl.uniform3f(U.uZ,...STACK.words.map(w=>w[5])); gl.uniform2f(U.uReach,title.size*1.75,title.size*1.35); }
@@ -426,7 +426,7 @@ function paint(){
 /* ---------- the camera: the hero's (10 degrees left and right, 4 up and down), from the mouse or the tilt of a phone ---------- */
 let pivot=[0,0]; const cam={x:0,y:0};                    // -1 to 1 each way
 function look(){ const c=opts.cam(); cam.x=c.x; cam.y=c.y; }                 // the home page's own camera
-const angles=()=>{ const a=W<600?.6:1; return [cam.y*4*a,-cam.x*10*a]; };   // [up and down, left and right], degrees
+const angles=()=>{ const a=W<600?.85:1; return [cam.y*4*a,-cam.x*10*a]; };   // [up and down, left and right], degrees
 
 let hitAt=-9,left=0,last=0,raf=0,seen=false,loaded=false;
 function advance(dt){

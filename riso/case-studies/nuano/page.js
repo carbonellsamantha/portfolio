@@ -137,7 +137,7 @@ let tShift = 0;
 const M = { x: -9e3, y: -9e3, vx: 0, vy: 0 };
 function tenders(dt) {
   const b = tBox.getBoundingClientRect(); if (b.bottom < -80 || b.top > innerHeight + 80) return;
-  const p = clamp((innerHeight - b.top) / (innerHeight + b.height)) - .5, [mx, my] = unproject(ZL.find(l => l.e === tBox), M.x, M.y).map(v => v / U), reach = innerWidth / U * (narrow() ? 1.2 : .72); dt = Math.min(dt, .04);
+  const p = clamp((innerHeight - b.top) / (innerHeight + b.height)) - .5, [mx, my] = unproject(ZL.find(l => l.e === tBox), EDGE.out(M.x, M.y) ? -9e3 : M.x, M.y).map(v => v / U), reach = innerWidth / U * (narrow() ? 1.2 : .72); dt = Math.min(dt, .04);
   if (!reduce) tShift = (tShift + SPEED * dt) % (LAP * 3); const now = performance.now() / 1000;
   for (const t of tn) {
     t.x = (t.x0 + tShift + LAP) % (LAP * 3) - LAP; const go = t.x - t.x0, bob = reduce ? 0 : Math.sin(now * .5 + t.i * 1.9) * (t.spin ? 9 : 5) * CALM, turn = reduce ? t.rest : t.spin ? now * t.spin % 360 : t.rest + Math.sin(now * .37 + t.i * 2.3) * 5 * CALM;
@@ -193,7 +193,7 @@ $$('#hero .intro').forEach(e => { e.dataset.z = -100; }); $$('#hero .tags').forE
 $$('.pair').forEach(p => {
   [...p.children].forEach(b => { [...b.children].forEach(c => { c.dataset.z = c.matches('h3') ? -80 : c.matches('.t') ? -60 : -180; }); b.removeAttribute('data-z'); });
 });
-const ZL = $$('[data-z]').map(e => ({ e, z: +e.dataset.z, zm: e.dataset.zm ? +e.dataset.zm : null, amp: e.closest('#hero,#more') ? 1 : .7, on: null })), halos = $$('.halo').map(e => ({ e, v: e.closest('.vis'), w: e.closest('.wide') ? 6 : 12 }));
+const ZL = $$('[data-z]').map(e => ({ e, z: +e.dataset.z, zm: e.dataset.zm ? +e.dataset.zm : null, amp: e.closest('#hero,#more,#foot') ? 1 : .7, on: null })), halos = $$('.halo').map(e => ({ e, v: e.closest('.vis'), w: e.closest('.wide') ? 6 : 12 }));
 /* the wide soft shadow under the hero layers, which shows as they turn */
 ['#hero h1 em', '#hero h1 span'].filter(s => $(s)).forEach(s => { const e = $(s), l = ZL.find(l => l.e === (e.closest('[data-z]'))), c = e.cloneNode(true); c.classList.add('shade'); c.removeAttribute('data-z'); c.setAttribute('aria-hidden', 'true'); const b = l.e; b.parentNode.insertBefore(c, b); const m = { e: c, z: l.z - 70, zm: null, amp: 1, on: null, shade: true, of: e, base: b }; ZL.push(m); c.dataset.z = m.z; });
 function zLayout() {
@@ -224,8 +224,49 @@ function kDepth(cx, cy) {
   const m3 = to(KZ.words), mv = to(KZ.vis); put(KL.h2, KL.h2.offsetLeft, KL.h2.offsetTop, to(KZ.h2));
   let y = K.rowsY; KL.rows.forEach((r, n) => { const v = +K.o[n].split(/true|false/)[0] || 0, t = (K.closed - K.titleH[n]) / 2; const top = y + t + (K.txH[n] - t) * v; put(r.h3, K.rowsX, top, m3); if (v > .002) { put(r.d, K.rowsX, top + r.d.offsetTop, m3); put(r.vis, K.rowsX + K.visX, y + K.visY[n], mv); } y += K.closed + (K.openH[n] - K.closed) * v + 1; });
 }
+/* ----- edges: made by riso-footer/footer.py from edges.js ----- */
+/* The sheet's side edges (user, 2026-12-30): on wide screens the paper is narrower than the window and lies on the footer's cream.
+   Everything is printed on the sheet, only the purple frame is not. The last piece of edge, with the corners, belongs to the footer's rip. */
+const EDGE = (() => {
+  const TH = 1600, HALF = 740, OUT = 44, INN = 20, TILE = 480, root = document.documentElement, mk = (p, c) => { const e = document.createElement('div'); e.className = c; p.append(e); return e; };
+  const S = { on: false, t: 1, half: innerWidth / 2 }; let box, sheet, table, run, foot, tear, ends, cam = null, W = 0, H = 0, hid = null, m = 0;
+  function make() {
+    foot = document.getElementById('foot'); tear = foot.querySelector('.ft-tear');
+    box = mk(document.body, ''); box.id = 'edges'; box.setAttribute('aria-hidden', 'true'); sheet = mk(box, 'es');
+    table = ['l', 'r'].map(k => mk(mk(sheet, 'tb ' + k), 'tx')); run = mk(sheet, 'rn');
+    for (const k of ['l', 'r']) { for (const n of [1, 2]) mk(run, 'pc ' + k).style.top = `calc(${-TH * n}*var(--et))`; mk(tear, 'pc end ' + k); }
+    ends = [...tear.querySelectorAll('.pc.end')];
+  }
+  S.fit = () => {
+    W = innerWidth; H = innerHeight; S.t = Math.max(.8, Math.min(W / 1440, H / 900)); const on = W >= 1800 && W / 2 - HALF * S.t >= 56;   // laptops and phones: the sheet fills the window, as before
+    S.half = on ? HALF * S.t : W / 2; if (on !== S.on) { S.on = on; root.classList.toggle('edges', on); } if (!on) { cam = null; return; }
+    if (!box) make(); root.style.setProperty('--et', S.t + 'px'); hid = null;
+    const w = Math.ceil(W / 2 - S.half + W * .16), gap = (OUT - 10) * S.t; m = parseFloat(getComputedStyle(foot).marginTop) * -1 - 60 * S.t;   // the footer's --m
+    table.forEach((e, i) => { const b = e.parentNode.style; b.width = w + 'px'; b[i ? 'left' : 'right'] = `calc(50% + ${S.half + gap}px)`; const x = i ? S.half + gap : -S.half - gap - w; e.style.backgroundPosition = `${-TILE / 2 - x}px 0`; });
+  };
+  /* ax, ay: the camera in degrees; p: its distance; far: the last section's calmer camera { py, amp }, met on the way to the corners */
+  S.step = (ax, ay, p, far) => {
+    if (W !== innerWidth || H !== innerHeight) S.fit(); if (!S.on) return;
+    const Y = foot.getBoundingClientRect().top; let py = H / 2, a = 1;
+    if (far) { let q = Math.min(1, Math.max(0, (1.8 * H - Y) / (.6 * H))); q = q * q * (3 - 2 * q); py += (far.py - py) * q; a += (far.amp - 1) * q; }
+    sheet.style.transformOrigin = `50% ${py.toFixed(1)}px`; sheet.style.transform = ax || ay ? `perspective(${p.toFixed(1)}px) rotateX(${(ax * a).toFixed(3)}deg) rotateY(${(ay * a).toFixed(3)}deg)` : 'none';
+    const r = Math.PI / 180, u = ax * a * r, v = ay * a * r; cam = { py, p, sx: Math.sin(u), cx: Math.cos(u), sy: Math.sin(v), cy: Math.cos(v) };
+    const th = TH * S.t, far1 = 1.2 * H, y = Y > far1 ? far1 + (Y - far1) % th : Y, own = Y < H + 100;   // near the end the footer carries the edge itself, so the corners never lag behind the scroll
+    if (own !== hid) { hid = own; run.style.visibility = own ? 'hidden' : ''; for (const e of ends) e.style.visibility = own ? '' : 'hidden'; }   // only ever one of the two
+    if (!own) run.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
+    const ph = (((Y + 74 * S.t + m) % TILE) + TILE) % TILE; for (const e of table) e.style.transform = `translate3d(0,${ph.toFixed(1)}px,0)`;
+  };
+  /* is this point of the window past the paper's side edge? Notes and hovers stop there (user, 2026-12-30) */
+  S.out = (x, y) => {
+    if (!S.on || !cam) return false; const { p, sx, cx, sy, cy } = cam, dx = x - W / 2, dy = y - cam.py;   // the point, put back onto the tilted sheet
+    const A = cy * p - dx * sy * cx, B = dx * sx, C = sy * sx * p - dy * sy * cx, D = cx * p + dy * sx; return Math.abs((dx * p * D - B * dy * p) / (A * D - B * C)) > S.half;
+  };
+  S.right = () => S.on ? W / 2 + S.half : innerWidth;   // notes turn to the left before they would hang over the edge
+  return S;
+})();
+/* ----- end edges ----- */
 function tilt(dt, now) {
-  if (reduce) return;
+  if (reduce) return EDGE.step(0, 0, 1);
   let ax = P.x, ay = P.y;   // mouse, tilt or a finger only: the page never drifts by itself (user, 2026-12-28)
   if (fine && !P.inside) ax = ay = 0;
   if (CAM.k < 1) { if (now > 1500) CAM.k = Math.min(1, CAM.k + dt * .72); const c = CAM.k * CAM.k * (3 - 2 * CAM.k); ax *= c; ay *= c; }   // still while the hero prints
@@ -238,6 +279,7 @@ function tilt(dt, now) {
     if (l.shade) l.e.style.opacity = ((.07 + .1 * mag) * CAM.k).toFixed(3);
   }
   kDepth(cx, cy);
+  { const c = camera(tk); EDGE.step(c.ax, c.ay, Q * U, null); if (P.inside && performance.now() > tipT && EDGE.out(M.x, M.y)) showTip(''); }   // the sheet's side edges
   const n = $('#nav').style, r = ruler.style, t = T(NAV_Z, 1); n.transformOrigin = `${cx}px ${cy}px`; n.transform = t; r.transformOrigin = `${(cx - ruler.offsetLeft).toFixed(1)}px ${(cy - ruler.offsetTop).toFixed(1)}px`; r.transform = T(RULER_Z, 1);
   for (const h of halos) if (playing.has(h.v)) h.e.style.translate = `${(CAM.x * h.w).toFixed(2)}px ${(CAM.y * 5).toFixed(2)}px`;   // the halftone sits a little deeper than the phone, inside its box
 }
@@ -249,13 +291,13 @@ addEventListener('touchend', function ask() { removeEventListener('touchend', as
 const tip = $('#tip'), tb = $('#tip .b'), cur = $('#cur'), fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
 let tipT = 0; const C = { x: 0, y: 0, rx: 0, ry: 0 };
 function showTip(text) { if (text) { if (tb.textContent !== text) tb.textContent = text; tip.classList.add('on'); } else tip.classList.remove('on'); }
-function placeTip() { const w = tb.offsetWidth, h = tb.offsetHeight; let x = M.x + 14, y = M.y + 14; if (x + w > innerWidth - 20) x = M.x - w - 14; if (y + h > innerHeight - 20) y = M.y - h - 14; tip.style.transform = `translate3d(${x}px,${y}px,0)`; }
+function placeTip() { const w = tb.offsetWidth, h = tb.offsetHeight; let x = M.x + 14, y = M.y + 14; if (x + w > EDGE.right() - 20) x = M.x - w - 14; if (y + h > innerHeight - 20) y = M.y - h - 14; tip.style.transform = `translate3d(${x}px,${y}px,0)`; }
 addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse') return; M.vx = clamp(e.clientX - M.x, -60, 60) || 0; M.vy = clamp(e.clientY - M.y, -60, 60) || 0; M.x = e.clientX; M.y = e.clientY; P.x = e.clientX / innerWidth * 2 - 1; P.y = e.clientY / innerHeight * 2 - 1; P.inside = true; P.last = performance.now();
   if (fine) { root.classList.add('mouse'); cur.classList.add('vis2'); const go = e.target.closest('#more .phone'), l = !!e.target.closest('a,button,#more .nx h3'); cur.classList.toggle('link', l); cur.classList.toggle('cs', !!go && !$('#more .nx .btn').dataset.soon); }
   if (performance.now() > tipT) hoverTip(e.target); placeTip();
 }, { passive: true });
-function hoverTip(t) { const a = t.closest && t.closest('[data-tip]'); if (a) return showTip(a.dataset.tip); const v = $('#more .vine').getBoundingClientRect(); showTip(t.closest && t.closest('#more') && M.y > v.top + 90 * U && !t.closest('.phone,.nx,h2') ? 'I’m a huge plant lover,\nI have 20+ plants...' : ''); }
+function hoverTip(t) { if (EDGE.out(M.x, M.y)) return showTip(''); const a = t.closest && t.closest('[data-tip]'); if (a) return showTip(a.dataset.tip); const v = $('#more .vine').getBoundingClientRect(); showTip(t.closest && t.closest('#more') && M.y > v.top + 90 * U && !t.closest('.phone,.nx,h2') ? 'I’m a huge plant lover,\nI have 20+ plants...' : ''); }
 root.addEventListener('mouseleave', () => { P.inside = false; M.x = M.y = -9e3; cur.classList.remove('vis2'); showTip(''); });
 $$('[data-soon]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); const r = b.getBoundingClientRect(); if (!e.clientX) { M.x = r.left + r.width / 2; M.y = r.bottom - 8; } showTip(b.dataset.soon); placeTip(); tipT = performance.now() + 1800; setTimeout(() => showTip(''), 1900); }));
 

@@ -71,12 +71,12 @@ const VINES = (() => {
     if (!V.on || !V.vis || reduce) return; const [px, py] = local(X, Y);
     for (const L of V.leaves) { const dx = wrap(L.c[0] - px), dy = L.c[1] - py, d = Math.hypot(dx, dy); if (d > 520) continue; const f = (1 - d / 520) ** 2; L.w += (L.ux * dy - L.uy * dx) / (d || 1) * f * L.g * 2.4; }
   }
-  addEventListener('pointerdown', e => burst(e.clientX, e.clientY), { passive: true });
+  addEventListener('pointerdown', e => EDGE.out(e.clientX, e.clientY) || burst(e.clientX, e.clientY), { passive: true });
 
   function step(dt, now) {
     if (!V.on || !V.vis) { V.lsy = scrollY; return; } if (reduce) { if (V.w !== innerWidth) { V.w = innerWidth; draw(); } return; }
     dt = Math.min(dt, .033); const t = now / 1000, h = V.hist;
-    if (P.inside && M.x > -8e3) {   // the cursor's path, so its gust reaches far leaves a moment later
+    if (P.inside && M.x > -8e3 && !EDGE.out(M.x, M.y)) {   // the cursor's path, so its gust reaches far leaves a moment later
       const [px, py] = local(M.x, M.y), l = h[h.length - 1];
       if (!l || now - l.t > 8) { let vx = 0, vy = 0; if (l) { const q = (now - l.t) / 1000; vx = l.vx + ((px - l.x) / q - l.vx) * .5; vy = l.vy + ((py - l.y) / q - l.vy) * .5; } h.push({ t: now, x: px, y: py, vx, vy }); while (h.length && now - h[0].t > 600) h.shift(); }
     } else h.length = 0;

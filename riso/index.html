@@ -297,18 +297,51 @@ html,body,#hero,#work,#me,#nav,#spot{touch-action:pan-y pinch-zoom}
 #me.in .core span{clip-path:inset(-20% -2% -20% -2%);transition:clip-path .75s cubic-bezier(.65,0,.25,1) .25s}
 #me.in .core span+span{transition-delay:1s}
 #me.in .core span+span+span{transition-delay:1.75s}
-/* the email button (user, 2026-12-28: bottom right, "make its depth super noticeable"): it floats far in front of the portrait, and its shadow lies on the portrait behind it, so the two slide apart as the camera turns. The shadow stays faint and soft: "too intense, this brand is demure" (16:15) */
-#me .mail,#me .mailsh{position:absolute;will-change:transform}
-#me .mail{z-index:3}
-#me .mail .btn{position:relative;padding:17px 22px;font-size:16px;gap:4px;border-color:#fff9ef;background:#fff9ef;box-shadow:0 1px 2px rgba(66,24,76,.1),0 4px 10px rgba(66,24,76,.07);opacity:0;translate:0 26px;transition:color .55s cubic-bezier(.7,0,.2,1),border-color .55s cubic-bezier(.7,0,.2,1),opacity .6s ease,translate .9s cubic-bezier(.16,1,.3,1),scale .5s cubic-bezier(.16,1,.3,1)}
-#me .mailsh{pointer-events:none;mix-blend-mode:multiply}
-#me .mailsh i{position:absolute;inset:0;border-radius:4px;background:#5b2a66;filter:blur(20px);opacity:0;transition:opacity .8s ease,translate .5s cubic-bezier(.16,1,.3,1),filter .5s ease}
-#me.in .mail .btn{opacity:1;translate:0 0;transition-delay:0s,0s,2.3s,2.3s,0s}
-#me.in .mailsh i{opacity:.27;transition-delay:2.4s,0s,0s}
-#me .mail:has(.btn:hover) .btn,#me .mail:has(.btn:focus-visible) .btn{scale:1.05}
-#me .mail:has(.btn:active) .btn{scale:.98}
-#me .mailsh:has(+.mail .btn:hover) i{translate:3px 5px;filter:blur(23px)}
-@media (prefers-reduced-motion:reduce){#me .core span{clip-path:none!important}#me .mail .btn,#me .mailsh i{transition:none}}
+@media (prefers-reduced-motion:reduce){#me .core span{clip-path:none!important}}
+/* footer: made by riso-footer/footer.py */
+/* The page is a sheet of paper lying on the footer: .ft-tear is its ripped edge and turns with the page's camera (user, 2026-12-30), the footer under it stays still.
+   --t = one px of the edge's picture, --m = the most the edge moves up or down, --r = how far the footer reaches up under the page */
+#foot{--f:max(.74px,min(calc(100vw/1440),calc(100vh/900)));--t:max(.8px,var(--f));--m:max(calc(32*var(--f)),2.2vw);--r:calc(60*var(--t) + var(--m));position:relative;z-index:5;margin-top:calc(-1*var(--r));color:#723b7d;font-family:Montserrat,sans-serif;clip-path:inset(-300px 0 0 0)}
+#foot[hidden]{display:none}
+#foot::before,.ft-tear::before{content:"";position:absolute;left:0;right:0;bottom:0;background:#faf2e5 url(img/foot-paper.webp) 50% 0/480px}
+#foot::before{top:calc(74*var(--t) + var(--m))}
+.ft-tear{position:absolute;left:-14vw;right:-14vw;top:0;height:calc(104*var(--t) + 2*var(--m));pointer-events:none;will-change:transform}
+.ft-tear::before{top:calc(83*var(--t));-webkit-mask:linear-gradient(transparent,#000 0,#000 calc(100% - 24px),transparent);mask:linear-gradient(transparent,#000 0,#000 calc(100% - 24px),transparent)}
+.ft-tear::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(84*var(--t));background:url(img/foot-tear.webp) 50% 0/calc(1440*var(--t)) 100% repeat-x}
+#foot p,#foot ul{margin:0;padding:0}
+#foot .ft-in{position:relative;box-sizing:border-box;width:min(calc(1088*var(--f)),calc(100vw - 72px));margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:32px;padding:calc(var(--r) + 56*var(--f)) 0 calc(72*var(--f))}
+#foot .ft-nm{font-size:max(14px,calc(15*var(--f)));font-weight:600;line-height:1.3;letter-spacing:0;margin-bottom:calc(16*var(--f))}
+#foot .ft-say{font-size:max(22px,calc(28*var(--f)));font-weight:700;letter-spacing:-.03em;line-height:1.28;max-width:28em;text-wrap:balance}
+#foot em{font:italic 700 1.143em/1 "Libre Bodoni",serif;letter-spacing:-.02em}   /* 32 beside 28, phones 25 beside 22 (user, 2026-12-30) */
+#foot ul{list-style:none;display:grid;gap:calc(4*var(--f));font-size:max(14px,calc(16*var(--f)));font-weight:500;line-height:1.3;min-width:calc(190*var(--f))}
+#foot li{display:flex}
+#foot a{position:relative;color:inherit;text-decoration:none;padding:4px 0}
+#foot a::before,#foot a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:currentColor;opacity:.35}
+#foot a::after{height:1.5px;opacity:1;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+#foot a:hover::after,#foot a:focus-visible::after{transform:scaleX(1);transform-origin:left}
+#foot a:focus-visible{outline:1.5px solid currentColor;outline-offset:4px}
+/* the side edges on wide screens (edges.py draws them, edges.js places them): one sheet, so they turn with the same camera as the rip */
+#edges{display:none;position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none}
+html.edges #edges{display:block}#edges{transition:opacity .45s ease}html.incase.cson #edges{opacity:0}
+#edges .es{position:absolute;inset:0;will-change:transform}
+#edges .tb{position:absolute;top:-22%;bottom:-22%;overflow:hidden}
+#edges .tb.l{-webkit-mask:linear-gradient(270deg,transparent,#000 8px);mask:linear-gradient(270deg,transparent,#000 8px)}
+#edges .tb.r{-webkit-mask:linear-gradient(90deg,transparent,#000 8px);mask:linear-gradient(90deg,transparent,#000 8px)}
+#edges .tx{position:absolute;left:0;right:0;top:-480px;bottom:0;background:#faf2e5 url(img/foot-paper.webp) 0 0/480px;will-change:transform}
+#edges .rn{position:absolute;left:0;right:0;top:0;height:0;will-change:transform}
+.pc{display:none;position:absolute;z-index:1;width:calc(64*var(--et));height:calc(1600*var(--et));background:url(img/foot-edges.webp) 0 0/calc(128*var(--et)) calc(1740*var(--et)) no-repeat}
+html.edges .pc{display:block}
+.pc.l{left:calc(50% - 784*var(--et))}.pc.r{left:calc(50% + 720*var(--et));background-position-x:calc(-64*var(--et))}
+.pc.end{top:calc(-1600*var(--et));height:calc(1735*var(--et));clip-path:inset(0 0 6px 0)}   /* the clip hides a hairline Chrome draws where a tilted layer ends */
+html.edges #foot{clip-path:inset(-250vh 0 0 0)}
+html.edges #nav .veil{left:calc(50% - 736*var(--et));right:calc(50% - 736*var(--et));-webkit-mask:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+@media (max-width:699px),(max-aspect-ratio:4/5){#foot{--f:min(calc(100vw/393),1.5px);--t:calc(.75*var(--f));--m:calc(12*var(--f))}
+#foot .ft-in{width:calc(349*var(--f));display:block;padding:calc(var(--r) + 34*var(--f)) 0 calc(44*var(--f))}#foot .ft-nm{margin-bottom:calc(12*var(--f))}#foot .ft-say{font-size:calc(22*var(--f));max-width:none}#foot em{font-size:1.1364em}
+#foot ul{margin-top:calc(24*var(--f));gap:0;font-size:calc(16*var(--f))}#foot a{padding:calc(9*var(--f)) 0}#foot a::before,#foot a::after{bottom:calc(6*var(--f))}}
+@media (prefers-reduced-motion:reduce){#foot a::after{transition:none}}
+html.incase #foot{opacity:0;visibility:hidden}
+#foot{touch-action:pan-y pinch-zoom}
+/* end footer */
 #gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none;display:block}
 html.gl #paper{display:none}
 html.gl .marquee{background:none;border-top-color:transparent}
@@ -349,9 +382,10 @@ html.gl .pos.head{mix-blend-mode:normal}
       <div class="l2" data-z="-60"><span class="w t on" style="--x:0;--y:100;--m:64">designer</span><span class="w t" style="--x:0;--y:100;--m:64">designer</span><span class="w" style="--x:5.2;--y:108.6;--m:64.9;--w:572.8"><svg viewBox="0 0 572.8 111.6" fill="currentColor"><path d="M9.4 79.6Q4.3 79.6 2.1 77.1Q0 74.7 0 71.6Q0 70.1 0.3 68.1Q0.6 66 0.9 64.7L11.3 18.7H25.3L13.6 69.4Q13.3 70.7 13.2 71.6Q13.1 72.4 13.1 72.7Q13.1 74.7 15.2 74.7Q17.2 74.7 20.3 72.1Q23.5 69.5 26.7 62.7L29.3 63.6Q27.4 69 24.1 72.5Q20.9 76 17.1 77.8Q13.3 79.6 9.4 79.6ZM1.5 34.7V31.6H32.2V34.7ZM54.7 79.6Q47.8 79.6 43.2 76.8Q38.6 74 36.2 69.6Q33.8 65.1 33.8 60Q33.8 54.5 36.3 49.2Q38.9 43.9 43.2 39.6Q47.5 35.4 53 32.9Q58.6 30.4 64.5 30.4Q69.3 30.4 73.1 32Q76.9 33.7 79 36.7Q81.2 39.6 81.2 43.4Q81.2 47.3 78.7 50.6Q76.1 54 71 56Q65.9 58 58.4 58Q55.8 58 52.8 57.8Q49.8 57.6 47.5 57.3Q45.1 57 44.5 56.9L45 53.2Q46.8 54 49 54.1Q51.2 54.3 55.2 54.3Q60.1 54.3 63.3 52.6Q66.5 51 68 48.1Q69.5 45.2 69.5 41.8Q69.5 38.3 68 35.9Q66.5 33.5 63.5 33.5Q61.8 33.5 59.9 34.8Q58 36.1 56.1 39.7Q54.2 43.3 52.3 50Q50.4 56.7 48.9 67.5Q48.2 71.8 50 73.6Q51.9 75.4 56.3 75.4Q61.4 75.4 66.8 72.7Q72.2 70.1 77 63L79.6 65Q75.4 71.8 69 75.7Q62.6 79.6 54.7 79.6ZM106.6 79.6Q99.7 79.6 95.1 76.8Q90.5 74 88.1 69.6Q85.7 65.1 85.7 60Q85.7 54.5 88.2 49.2Q90.7 44 95 39.7Q99.3 35.5 104.9 32.9Q110.4 30.4 116.5 30.4Q121.3 30.4 124.9 31.9Q128.5 33.4 130.6 35.8Q132.7 38.3 132.7 41.3Q132.7 43.9 130.9 46.2Q129.1 48.6 124.9 48.6Q121.4 48.6 119.5 46.8Q117.7 45 117.7 42.7Q117.7 41.5 118.1 40.4Q118.6 39.2 119 38.1Q119.4 37 119.4 36.1Q119.4 34.6 118.4 34.1Q117.3 33.5 115.9 33.5Q114.2 33.5 112.6 34.3Q111 35.2 109.5 37.2Q108 39.3 106.5 43.2Q105 47 103.6 52.9Q102.2 58.9 100.8 67.5Q100 71.8 101.9 73.6Q103.8 75.4 108.2 75.4Q113.3 75.4 118.7 72.7Q124.1 70.1 128.9 63L131.5 65Q127.3 71.8 120.9 75.7Q114.5 79.6 106.6 79.6ZM135 78.4 154.1 0H168.4L148.8 78.4ZM177.5 79.6Q172.7 79.6 170 77.3Q167.3 75 167.3 70.6Q167.3 69.6 167.5 68.8Q167.6 68 167.8 67.3L174.4 41.4Q174.6 40.7 174.8 39.5Q174.9 38.3 174.9 37.5Q174.9 36.4 174.3 35.8Q173.6 35.2 172.4 35.2Q170.1 35.2 166.6 37.5Q163.1 39.9 159.7 44.3Q156.3 48.6 154.6 54.4L158.1 40.8H158.8Q161.9 36.8 166.5 33.6Q171.1 30.4 177.5 30.4Q182.1 30.4 185.4 32.4Q188.7 34.5 188.7 39.4Q188.7 41.3 188 44L181.6 69.2Q181.3 70.5 181.2 71.3Q181.1 72.2 181.1 72.7Q181.1 74.8 182.7 74.8Q184.7 74.8 187.5 71.9Q190.2 69 193 62.3L195.6 63.2Q193.2 69.7 190.3 73.3Q187.4 76.9 184.2 78.2Q181 79.6 177.5 79.6ZM144.4 3.1V0H167.1V3.1ZM239.6 79.6Q234.8 79.6 232.1 77.3Q229.4 75 229.4 70.6Q229.4 69.6 229.6 68.8Q229.7 68 229.8 67.3L236.5 41.4Q236.7 40.7 236.9 39.4Q237 38.2 237 37.4Q237 36.3 236.5 35.7Q236 35.2 235 35.2Q233.7 35.2 231.2 36.5Q228.8 37.9 226.1 40.4Q223.5 43 221.2 46.5Q218.9 50.1 217.7 54.6L220.9 41.9H221.6Q224.7 37.4 229.4 33.9Q234.1 30.4 240.3 30.4Q244.5 30.4 247.7 32.3Q251 34.3 251 38.7Q251 40.6 250.3 43.3L243.7 69.2Q243.4 70.5 243.3 71.3Q243.2 72.2 243.2 72.7Q243.2 74.8 244.8 74.8Q246.8 74.8 249.5 71.9Q252.3 69 255.1 62.3L257.7 63.2Q255.3 69.7 252.4 73.3Q249.5 76.9 246.3 78.2Q243 79.6 239.6 79.6ZM198 78.4 209.2 31.6H223.5L211.8 78.4ZM199.5 34.7V31.6H222.2V34.7ZM279 79.8Q272.9 79.8 268.2 77.3Q263.6 74.8 261 70.5Q258.3 66.2 258.3 60.8Q258.3 55.2 260.9 49.8Q263.5 44.4 268.1 40Q272.6 35.7 278.4 33Q284.2 30.4 290.6 30.4Q296.7 30.4 301.4 32.9Q306.1 35.4 308.7 39.6Q311.4 43.9 311.4 49.3Q311.4 54.9 308.8 60.3Q306.2 65.7 301.6 70.1Q297 74.5 291.3 77.1Q285.5 79.8 279 79.8ZM279.3 76.1Q283.3 76.1 286.4 73.1Q289.5 70 291.5 65.1Q293.6 60.2 294.7 54.4Q295.8 48.7 295.8 43.4Q295.8 38.8 294.7 36.4Q293.6 34 290.3 34Q286.3 34 283.3 37.1Q280.2 40.1 278.1 45.1Q276 50 274.9 55.7Q273.8 61.5 273.8 66.8Q273.8 71.3 275 73.7Q276.1 76.1 279.3 76.1ZM327.4 79.6Q322.9 79.6 320.8 77.1Q318.8 74.7 318.8 71.4Q318.8 70.2 319 68.4Q319.3 66.6 319.7 64.7L334.2 0H348.1L331.6 69.4Q331.2 70.7 331.1 71.6Q331 72.5 331 72.8Q331 74.2 332.3 74.2Q333.7 74.2 336.3 71.5Q338.8 68.8 341.4 61.7L344 62.6Q342.4 68.2 339.8 72Q337.3 75.8 334.1 77.7Q330.9 79.6 327.4 79.6ZM326 3.1V0H342.2V3.1ZM369.3 79.8Q363.2 79.8 358.5 77.3Q353.8 74.8 351.2 70.5Q348.6 66.2 348.6 60.8Q348.6 55.2 351.2 49.8Q353.8 44.4 358.3 40Q362.9 35.7 368.7 33Q374.5 30.4 380.8 30.4Q387 30.4 391.7 32.9Q396.4 35.4 399 39.6Q401.6 43.9 401.6 49.3Q401.6 54.9 399 60.3Q396.4 65.7 391.9 70.1Q387.3 74.5 381.5 77.1Q375.8 79.8 369.3 79.8ZM369.6 76.1Q373.6 76.1 376.7 73.1Q379.7 70 381.8 65.1Q383.9 60.2 385 54.4Q386 48.7 386 43.4Q386 38.8 385 36.4Q383.9 34 380.5 34Q376.6 34 373.5 37.1Q370.5 40.1 368.4 45.1Q366.3 50 365.2 55.7Q364.1 61.5 364.1 66.8Q364.1 71.3 365.2 73.7Q366.4 76.1 369.6 76.1ZM420.5 111.6Q409.9 111.6 403.9 107.5Q397.9 103.5 397.9 96.7Q397.9 92 401.3 88.6Q404.8 85.2 410.2 82.8Q415.7 80.5 421.8 78.9L425 80.1Q418 82.3 414 84.8Q410 87.3 408.4 90.1Q406.8 93 406.8 96.5Q406.8 102.2 410.5 105.1Q414.1 108 421.6 108Q427.8 108 432.4 106.3Q437 104.6 440.1 102.1Q443.1 99.5 444.7 96.7Q446.3 93.9 446.3 91.5Q446.3 88.8 444.3 87.6Q442.3 86.4 438.7 86.2L414.8 84.7Q412.8 84.6 410.3 83.3Q407.8 82 406 79.4Q404.1 76.9 404.1 72.9Q404.1 69 406 66.2Q407.8 63.4 410.3 61.7Q412.9 59.9 415.3 59Q417.7 58.1 418.8 57.9L418.6 61.2Q411.4 62.5 411.4 67.2Q411.4 69.3 413.3 70.4Q415.3 71.6 421.6 71.8L440.3 72.4Q445.8 72.5 448.8 76.1Q451.8 79.7 451.8 85.7Q451.8 90.3 449.9 94.8Q448 99.4 444.2 103.2Q440.4 107 434.5 109.3Q428.6 111.6 420.5 111.6ZM429.3 64.8Q422.8 64.8 418.7 62.6Q414.6 60.4 412.8 56.9Q410.9 53.5 410.9 49.8Q410.9 44.1 414.5 39.7Q418.2 35.4 423.9 32.9Q429.5 30.4 435.8 30.4Q440.2 30.4 444.3 32.2Q448.3 34.1 450.9 37.4Q453.5 40.7 453.5 44.8Q453.5 51 450.2 55.5Q446.9 60 441.4 62.4Q436 64.8 429.3 64.8ZM428.1 62.2Q431.5 62.2 433.9 59.8Q436.4 57.4 437.9 53.7Q439.4 49.9 440.1 45.9Q440.9 41.9 440.9 38.7Q440.9 36 440.1 34.5Q439.4 33 436.7 33Q433.4 33 430.9 35.2Q428.5 37.3 426.8 40.8Q425.2 44.3 424.4 48.2Q423.6 52.1 423.6 55.5Q423.6 59 424.5 60.6Q425.5 62.2 428.1 62.2ZM453 48.6 451.6 39.5H452.2Q453.8 34.9 455.5 32.6Q457.2 30.2 460.1 30.2Q462.5 30.2 463.6 31.4Q464.8 32.7 464.8 34.4Q464.8 35.8 463.8 37.3Q462.8 38.9 460.4 38.9Q459.4 38.9 458.7 38.6Q458 38.3 457.5 38Q457.1 37.8 456.7 37.8Q455.8 37.8 455 40Q454.2 42.3 453 48.6ZM484.4 18.8Q481.1 18.8 478.6 16.3Q476.1 13.8 476.1 10.5Q476.1 7.1 478.6 4.6Q481.1 2.1 484.4 2.1Q487.9 2.1 490.4 4.6Q492.9 7.1 492.9 10.5Q492.9 13.8 490.4 16.3Q487.9 18.8 484.4 18.8ZM473.8 79.6Q469.8 79.6 467.3 77.5Q464.8 75.4 464.8 71.1Q464.8 69.9 465.1 68.3Q465.4 66.7 466.4 62.5L474.1 31.6H488.1L479.3 69.4Q479 70.8 478.9 71.7Q478.8 72.5 478.8 72.8Q478.8 74.6 480.2 74.6Q481.9 74.6 485 71.9Q488.1 69.3 491.3 62.2L493.9 63.1Q492 68.7 489.1 72.4Q486.2 76 482.4 77.8Q478.6 79.6 473.8 79.6ZM464 34.7V31.6H482.1V34.7ZM509.7 79.6Q502.2 79.6 497.8 76.5Q493.4 73.5 493.4 69.1Q493.4 65.8 495.4 64.3Q497.4 62.7 500 62.7Q503.3 62.7 504.8 64.5Q506.4 66.4 506.4 68.4Q506.4 70.2 505.6 71.1Q504.8 72.1 504.8 73.2Q504.8 74.3 506.2 75.1Q507.6 76 511.3 76Q516.3 76 518.4 74.4Q520.6 72.7 520.6 70.6Q520.6 68.3 518.6 66.4Q516.6 64.4 513.6 62.5Q510.5 60.5 507.5 58.2Q504.5 55.8 502.5 52.8Q500.4 49.8 500.4 45.7Q500.4 41.4 502.8 38Q505.1 34.5 509.2 32.4Q513.3 30.4 518.5 30.4Q522.5 30.4 525.7 31.6Q528.9 32.8 530.9 34.8Q532.9 36.8 532.9 39.5Q532.9 41.7 531.5 43.3Q530.1 44.9 527.3 44.9Q524.5 44.9 523 43.4Q521.5 41.8 521.5 39.8Q521.5 38.7 521.8 37.7Q522.1 36.7 522.1 36Q522.1 34.5 520.6 34Q519.2 33.5 517.4 33.5Q514.8 33.5 512.4 34.6Q509.9 35.7 509.9 38.1Q509.9 40.1 512 41.9Q514.1 43.7 517.1 45.6Q520.2 47.4 523.2 49.8Q526.2 52.2 528.3 55.4Q530.4 58.7 530.4 63.2Q530.4 68.1 527.7 71.8Q525 75.5 520.4 77.5Q515.7 79.6 509.7 79.6ZM550 79.6Q544.9 79.6 542.7 77.1Q540.6 74.7 540.6 71.6Q540.6 70.1 540.9 68.1Q541.2 66 541.5 64.7L551.9 18.7H565.9L554.2 69.4Q553.9 70.7 553.8 71.6Q553.7 72.4 553.7 72.7Q553.7 74.7 555.8 74.7Q557.8 74.7 560.9 72.1Q564.1 69.5 567.3 62.7L569.9 63.6Q567.9 69 564.7 72.5Q561.5 76 557.7 77.8Q553.9 79.6 550 79.6ZM542 34.7V31.6H572.8V34.7Z"/></svg></span></div>
     </div>
     <p class="core" aria-hidden="true"><span data-z="-240">Tools &amp; tactics evolve.</span><span data-z="-120">Titles change.</span><span data-z="-80">The core stays the same.</span></p>
-    <div class="mailsh" data-z="-230" aria-hidden="true"><i></i></div>
-    <div class="mail" data-z="420"><a class="btn" href="mailto:hello@smashley.net">Email me <span class="ar" aria-hidden="true">→</span></a></div>
   </section>
+<!-- footer: made by riso-footer/footer.py -->
+<footer id="foot" aria-label="Contact" hidden><div class="ft-tear" aria-hidden="true"></div><div class="ft-in"><div class="ft-tx"><p class="ft-nm">Samantha Ashley Carbonell</p><p class="ft-say">10+ years designing consumer, enterprise, and B2B SaaS products I’m&nbsp;<em>proud</em> to put my name on.</p></div><ul><li><a href="mailto:hello@smashley.net">hello@smashley.net</a></li><li><a href="https://www.linkedin.com/in/samantha-carbonell/" target="_blank" rel="noopener">LinkedIn</a></li></ul></div></footer>
+<!-- end footer -->
 </main>
 <div id="frame"></div>
 <div id="tip" role="status" aria-live="polite"><div class="b"><span class="t"></span></div></div>
@@ -685,7 +719,7 @@ function collect(){
 
 function fit(){
   const vw=innerWidth, vh=vhh();
-  scale=Math.min(vw/lay.W, vh/lay.H);
+  scale=Math.min(vw/lay.W, vh/lay.H); EDGE.fit();
   if(mode==='mob') scale=Math.min(vw/lay.W, vh/lay.H*1.06);
   DOT.at=performance.now();
   ox=(vw-lay.W*scale)/2; oy=Math.max(0,(vh-lay.H*scale)/2);
@@ -767,7 +801,7 @@ function loopScene(e,o){
 /* ---------- the last section: portrait, and job titles that take turns ---------- */
 function meFit(vh){
   const vw=innerWidth, el=ME.el, mob=mode==='mob', st=(q,o)=>{ const e=el.querySelector(q); for(const k in o) e.style[k]=o[k].toFixed(1)+'px'; };
-  el.hidden=false; el.style.height=vh+'px';
+  el.hidden=document.getElementById('foot').hidden=false; el.style.height=vh+'px';
   // desktop is the Figma frame; phones and tablets put the words above the portrait
   // every number is the frame's own px (1440 x 900, phones 393 x 671; Figma 2380:46900 and 2399:56767, 2026-12-26)
   const s=mob?Math.min(vw/393,vh/671):Math.min(vw/1440,vh/900), x=ox+(mob?47:270)*scale;
@@ -779,11 +813,8 @@ function meFit(vh){
   // the portrait hangs off the right and bottom edges, so the camera never reaches where the photo ends
   let w, left;
   if(mob){ w=clamp((vh+30*s-(top+208*s))/.9425,vw*.9,vw*1.75); left=vw*1.1-w*.962; }
-  else { const k=clamp((vw-x-451*s)/675,s,vh/900); w=1003*k; left=vw-877*k; }
+  else { const R=EDGE.on?vw/2+EDGE.half+30*s:vw, k=clamp((R-x-451*s)/675,s,vh/900); w=1003*k; left=R-877*k; }   // R: the sheet's right edge, or the window's
   const h=w*.9425; st('.pt',{left,width:w,height:h,top:vh+(mob?30*s:92*w/1003)-h});
-  // the email button: its right edge on the page's right margin; the shadow falls down and to the right of it, like the headlines' shadows
-  { const m=el.querySelector('.mail'), W=m.offsetWidth, H=m.offsetHeight, X=mob?vw-26*s-W:ox+1264*scale-W, Y=vh-(mob?44:74)*s-H;
-    st('.mail',{left:X,top:Y}); st('.mailsh',{left:X+(mob?14:20),top:Y+(mob?24:32),width:W,height:H}); }
   meInk();
   // every line and ink has its own depth (data-z), all turning around the middle of the section
   ME.z=[...el.querySelectorAll('[data-z]')].map(e=>{ const p=e.parentNode===el?{offsetLeft:0,offsetTop:0}:e.parentNode;
@@ -837,6 +868,7 @@ function meStep(now){
   if(reduce){ ME.el.classList.add('in'); meShade(); return; }
   const amp=(mode==='mob'?.6:1)*.7, ay=(-CAM.x*ORBIT.y*amp).toFixed(3), ax=(CAM.y*ORBIT.x*amp).toFixed(3);   // the hero's camera, a little calmer
   for(const {e,z} of ME.z) e.style.transform=`perspective(${ME.p.toFixed(1)}px) rotateX(${ax}deg) rotateY(${ay}deg) translateZ(${(z*ME.k).toFixed(1)}px) scale(${((ORBIT.persp-z)/ORBIT.persp).toFixed(4)})`;
+  { const f=document.getElementById('foot'), e=f.firstElementChild; e.style.transformOrigin=`50% ${(ME.el.offsetTop+h/2-f.offsetTop).toFixed(1)}px`; e.style.transform=`perspective(${ME.p.toFixed(1)}px) rotateX(${ax}deg) rotateY(${ay}deg)`; }   // the page's ripped edge turns with this section; the footer under it stays still
   meShade();
   if(top>innerHeight*.45){ ME.t=0; return; }
   ME.el.classList.add('in');
@@ -927,9 +959,10 @@ function windStep(dt){
 }
 // runs after each element's own handler, so "Enter with audio" (which turns sound on) clicks and "without" stays silent
 // phones and case study titles lead into a case study too, so they click like links (user, 2026-12-19)
-document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#ld button,a.btn,#nav a,#nav .snd,.head');
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#ld button,a.btn,#nav a,#nav .snd,.head,#foot a');
   if(!t){ if(!booted) return; hitAt(e.clientX,e.clientY); if(!HIT_PHONE) return; if(MUS.on) sfxClick(); const n=studyOf('phone',HIT_PHONE.e.n); if(n) location.hash=n; else soon(e,null,HIT_PHONE.e.n==='fourth'); return; }
   if(MUS.on||t.classList.contains('snd')) sfxClick();
+  if(t.closest('#foot')) return;   // the footer's links just open
   // the logo always goes to the top of the riso homepage, from the case study too (user, 2026-12-22); Portfolio returns to where you were
   if(CASE.el&&t.matches('#nav .logo,#nav a.on')){ if(t.matches('.logo')) CASE.y=0; caseBack(); }
   else if(t.matches('#nav .logo,#nav a.on')) scrollTo({top:0,behavior:reduce?'auto':'smooth'});
@@ -1013,7 +1046,7 @@ function setupVine(){
 // the keychain only shows when the screen is wide enough, and always hangs the same way off the right edge
 function fitKeychain(){
   const K=lay.hero.keychain; if(!K) return;
-  const on=innerWidth>=K.minW, x=lay.W+ox/scale+K.past-K.w/2, y=K.c[1]-K.h/2-oy/scale;   // tall windows center the scene, so it moves up by the same amount and still hangs off the top
+  const on=innerWidth>=K.minW, x=lay.W/2+EDGE.half/scale+K.past-K.w/2, y=K.c[1]-K.h/2-oy/scale;   // tall windows center the scene, so it moves up by the same amount and still hangs off the top
   for(const e of els) if(e.n==='keychain'||e.of==='keychain'){ e.el.style.display=on?'':'none'; e.el.style.left=x+'px'; e.x=x; e.el.style.top=y+'px'; e.y=y; }
   cvH.querySelectorAll('[data-n^="keychain"]').forEach(el=>{el.style.display=on?'':'none'; el.style.left=x+'px'; el.style.top=y+'px';});
 }
@@ -1092,7 +1125,7 @@ function sakuraStep(dt,t){
   if(!V.vis) return; K.last=sa;
   // the cursor is a gust, like on the vine: it bends and pushes the blossoms it passes over, and reaches the ones around them a moment later
   const now=performance.now(), h=K.hist;
-  if(P.src==='mouse'&&P.inside){ const [x,y]=sakuraLocal(P.cx,P.cy), l=h[h.length-1];
+  if(P.src==='mouse'&&P.inside&&!P.out){ const [x,y]=sakuraLocal(P.cx,P.cy), l=h[h.length-1];
     if(!l||now-l.t>8){ let vx=0,vy=0; if(l){const q=(now-l.t)/1000; vx=(x-l.x)/q; vy=(y-l.y)/q; vx=l.vx+(vx-l.vx)*.5; vy=l.vy+(vy-l.vy)*.5;}
       h.push({t:now,x,y,vx,vy}); while(h.length&&now-h[0].t>600) h.shift(); } }
   else h.length=0;
@@ -1165,7 +1198,7 @@ function tomatoStep(dt,t){
   if(ta<=0||sb>=1){ if(TM.last!==0){ TM.cx.forEach((x,i)=>{x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,TM.cv[i].width,TM.cv[i].height);x.restore();}); TM.last=0; } return; }
   if(!V.vis) return; TM.last=ta;
   let px=-1e5,py=-1e5,vx=0,vy=0;
-  if(P.src==='mouse'&&P.inside){ [px,py]=tomatoLocal(P.cx,P.cy); const now=performance.now();
+  if(P.src==='mouse'&&P.inside&&!P.out){ [px,py]=tomatoLocal(P.cx,P.cy); const now=performance.now();
     if(TM.lp){ const q=Math.max(.008,(now-TM.lp.t)/1000); vx=(px-TM.lp.x)/q; vy=(py-TM.lp.y)/q; vx=TM.lp.vx+(vx-TM.lp.vx)*.4; vy=TM.lp.vy+(vy-TM.lp.vy)*.4; }
     TM.lp={x:px,y:py,t:now,vx,vy}; } else TM.lp=null;
   if(!reduce) for(const B of TM.b){
@@ -1258,7 +1291,7 @@ function pawsStep(dt,t){
       if(!B){ PW.ph='rest'; PW.t0=now; }
       else {
         // the dog stops to sniff when the cursor is right where it's about to step (but not forever)
-        let near=false; if(P.src==='mouse'&&P.inside){ const [mx,my]=pawsLocal(P.cx,P.cy); near=Math.hypot(mx-B.cx,my-B.cy)<B.w*1.6; }
+        let near=false; if(P.src==='mouse'&&P.inside&&!P.out){ const [mx,my]=pawsLocal(P.cx,P.cy); near=Math.hypot(mx-B.cx,my-B.cy)<B.w*1.6; }
         if(near&&PW.sniff<2600){ PW.sniff+=16; PW.next=now+16; }
         else { B.st=now; B.ft=-1; PW.idx++; PW.sniff=0; PW.next=now+(near?260:rand(400,480)); }
       }
@@ -1301,7 +1334,7 @@ function vineStep(dt,t){
   if(reduce){ vineDraw(t); return; }
   const now=performance.now();
   // pointer history so the gust reaches far leaves a moment later
-  if(P.src==='mouse'&&P.inside){ const [x,y]=vineLocal(P.cx,P.cy), h=V.hist, l=h[h.length-1];
+  if(P.src==='mouse'&&P.inside&&!P.out){ const [x,y]=vineLocal(P.cx,P.cy), h=V.hist, l=h[h.length-1];
     if(!l||now-l.t>8){ let vx=0,vy=0; if(l){const q=(now-l.t)/1000; vx=(x-l.x)/q; vy=(y-l.y)/q; vx=l.vx+(vx-l.vx)*.5; vy=l.vy+(vy-l.vy)*.5;}
       h.push({t:now,x,y,vx,vy}); while(h.length&&now-h[0].t>600) h.shift(); } }
   else V.hist.length=0;
@@ -1427,7 +1460,7 @@ function loopHit(cx,cy){
 // the orange lines have no picture to test, so their whole text box counts, plus a few px around it
 function lineHit(e,cx,cy){ const r=secRect(e.sec), x=(cx-r.left-ox)/scale-e.x-e.tx, y=(cy-r.top-oy)/scale-e.y-e.ty, m=6; return x>-m&&x<e.w+m&&y>-m&&y<e.h+m; }
 function hitAt(cx,cy){
-  HIT_PHONE=false; if(ME&&cy>=ME.top) return null; if(LOOP&&LOOP.api){ const R=LOOP.el.getBoundingClientRect(); if(cy>=R.top&&cy<R.bottom) return loopHit(cx,cy); }   // the water is in front
+  HIT_PHONE=false; if(EDGE.out(cx,cy)||ME&&cy>=ME.top) return null; if(LOOP&&LOOP.api){ const R=LOOP.el.getBoundingClientRect(); if(cy>=R.top&&cy<R.bottom) return loopHit(cx,cy); }   // the water is in front
   for(const t of targets){ if(t.when&&!t.when()) continue; if(t.hit){ if(t.hit(cx,cy)) return t; continue; }
     if(!t.mask||t.e.el.style.display==='none') continue; const e=t.e;
     const sr=secRect(e.sec);
@@ -1485,7 +1518,7 @@ function ptrMove(e){
   cur.classList.toggle('link',!!e.target.closest('a,button,.head[data-n=head0],.head[data-n=head1],.head[data-n=head3],.head[data-n=head4]'));
 }
 document.addEventListener('mouseleave',()=>{P.inside=false;cur.classList.remove('vis');P.cx=P.cy=-999;SOON.until=0;showTip(null);});
-addEventListener('pointerdown',e=>{ vineBurst(e.clientX,e.clientY); sakuraBurst(e.clientX,e.clientY); if(e.pointerType==='mouse'){cur.classList.add('down');return;}
+addEventListener('pointerdown',e=>{ if(!EDGE.out(e.clientX,e.clientY)){ vineBurst(e.clientX,e.clientY); sakuraBurst(e.clientX,e.clientY); } if(e.pointerType==='mouse'){cur.classList.add('down');return;}
   // touch: tap a photo to read its note for a few seconds
   if(SOON.until){ SOON.until=0; showTip(null); }
   const t=hitAt(e.clientX,e.clientY); if(t){touchTip={x:e.clientX,y:e.clientY,until:performance.now()+(t.note.startsWith('loop')?5500:2800)}; C.tx=e.clientX; C.ty=e.clientY; showTip(t.note);} },{passive:true});
@@ -1653,14 +1686,15 @@ function navStep(){
       nav.style.transform=`perspective(${(ORBIT.persp*scale).toFixed(1)}px) rotateX(${ax.toFixed(3)}deg) rotateY(${ay.toFixed(3)}deg) translateZ(${(Z*scale).toFixed(2)}px) scale(${((ORBIT.persp-Z)/ORBIT.persp).toFixed(4)})`; }
     else if(nav.style.transform) nav.style.transform=''; }
 }
+function edgeStep(){ EDGE.step(...(reduce?[0,0]:[CAM.y*ORBIT.x,-CAM.x*ORBIT.y]),ORBIT.persp*scale,ME?{py:ME.el.getBoundingClientRect().top+ME.el.offsetHeight/2,amp:.7}:null); P.out=EDGE.out(P.cx,P.cy); }   // the sheet's side edges
 function loop(now){
-  if(CASE.el){ last=now; if(P.inside&&finePointer) curMove(); camStep(now,(now-t0)/1000); navStep(); waterStep(); windStep(.016);
+  if(CASE.el){ last=now; if(P.inside&&finePointer) curMove(); camStep(now,(now-t0)/1000); navStep(); edgeStep(); waterStep(); windStep(.016);
     if(soonOn(now)&&SOON.mouse){ C.tx+=(P.cx-C.tx)*(reduce?1:.16); C.ty+=(P.cy-C.ty)*(reduce?1:.16); } tipPlace(); raf=requestAnimationFrame(loop); return; }   // resting while the case study is open
   const dt=Math.min(.05,(now-last)/1000); last=now;
   const t=(now-t0)/1000, vh=vhh();
   // phones follow the real scroll directly: smoothing on top of iOS momentum scrolling reads as tiny jumps
   if(reduce||touchUI) sy=scrollY; else sy+=(scrollY-sy)*.085;
-  nav.classList.toggle('scrolled',scrollY>vh*.12&&!(ME&&ME.top<vh*.05));   // nothing passes under the nav once the last section is in place
+  nav.classList.toggle('scrolled',scrollY>vh*.12&&!(ME&&ME.top<vh*.05&&ME.top>-24));   // nothing passes under the nav while the last section is in place; it does again on the way down to the footer
   const D=vh/scale;
   // section progress: 0 when its top meets the top of the viewport
   const rel={hero:(hero.offsetTop-sy)/vh, work:(work.offsetTop-sy)/vh};
@@ -1706,7 +1740,7 @@ function loop(now){
     } else { if(e.gl){ e.G=null; e.G2=[tx,ty,e.r+rr,sc]; } if(!e.gl||e.glk)
     e.el.style.transform=`translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) rotate(${(e.r+rr).toFixed(3)}deg)${sc!==1?` scale(${sc.toFixed(4)})`:''}`; }
   }
-  navStep(); waterStep(); if(ME) meStep(now);
+  navStep(); waterStep(); if(ME) meStep(now); edgeStep();
   vineStep(dt,t); sakuraStep(dt,t); tomatoStep(dt,t); pawsStep(dt,t); windStep(dt);
   for(const S of STKS) if(!S.rvfc) S.draw();
   if(lay.work.steps&&now-(vidGate.t||0)>250){ vidGate.t=now; GLON?glVidGate():vidGate(); }
@@ -1726,7 +1760,7 @@ function loop(now){
     it.px+=(tx-it.px)*it.lag; it.py+=(ty-it.py)*it.lag;
     let x=(it.px*Math.cos(it.dir)-it.py*Math.sin(it.dir))*it.amp, y=(it.px*Math.sin(it.dir)+it.py*Math.cos(it.dir))*it.amp*.8, r=it.px*it.rot, s=1; const calm=CALM.k;
     x+=P.vx*it.slip*60; y+=P.vy*it.slip*45;
-    if(P.src==='mouse'&&P.cx>-999){ const sr=secRect(it.e.sec);
+    if(P.src==='mouse'&&P.cx>-999&&!P.out){ const sr=secRect(it.e.sec);
       const px=(P.cx-sr.left-ox)/scale, py=(P.cy-sr.top-oy)/scale, e=it.e;
       const ddx=e.x+e.w/2+e.tx-px, ddy=e.y+e.h/2+e.ty-py, d=Math.hypot(ddx,ddy), R=Math.max(it.R,Math.min(e.w,e.h)*.6);
       if(d<R){const f=(1-d/R)**2; x+=ddx/(d||1)*it.push*f; y+=ddy/(d||1)*it.push*f; r+=ddx/(d||1)*f*.6*Math.sign(it.rot); s+=f*.008;} }
@@ -1736,7 +1770,7 @@ function loop(now){
     if(it.clones) for(const c of it.clones) c.style.transform=it.mv.style.transform;
   }
   // marquee: slow, eases down on hover
-  if(M.setW){ M.v+=((M.hover?.25:1)-M.v)*.05; if(!reduce) M.x-=M.v*(M.setW/40)*dt; if(M.x<=-M.setW) M.x+=M.setW; track.style.transform=`translate3d(${M.x.toFixed(2)}px,0,0) scale(${scale})`; if(LOOP&&LOOP.past) track.style.transform=`translate3d(${(-M.setW-M.x).toFixed(2)}px,0,0) scale(${scale})`; }
+  if(M.setW){ M.v+=((M.hover&&!P.out?.25:1)-M.v)*.05; if(!reduce) M.x-=M.v*(M.setW/40)*dt; if(M.x<=-M.setW) M.x+=M.setW; track.style.transform=`translate3d(${M.x.toFixed(2)}px,0,0) scale(${scale})`; if(LOOP&&LOOP.past) track.style.transform=`translate3d(${(-M.setW-M.x).toFixed(2)}px,0,0) scale(${scale})`; }
   // cursor + notes
   const so=soonOn(now);
   if(P.inside&&finePointer){
@@ -1758,7 +1792,7 @@ function loop(now){
 function tipPlace(){
   const tb=tipBox(), m=lay.bw+10; let nx=C.tx+13, ny=C.ty+13;
   let top=0; if(tipCard){ const a=tipCard.el.getBoundingClientRect(), y=(a.top+a.bottom)/2, r=tipCard.tag.offsetHeight/2+16, t=tipCard.tag0[1]; top=Math.min(a.top,y+(t-r)*tipCard.k); ny=Math.max(a.bottom,y+(t+r)*tipCard.k)+8; }   // clear of the card, so its text stays readable
-  const fx=nx+tb.w>innerWidth-m, fy=ny+tb.h>innerHeight-m;
+  const fx=nx+tb.w>EDGE.right()-m, fy=ny+tb.h>innerHeight-m;
   if(fx) nx=C.tx-13-tb.w; if(fy) ny=tipCard?top-8-tb.h:C.ty-13-tb.h;
   nx=clamp(nx,m,Math.max(m,innerWidth-m-tb.w));   // on a narrow phone the flipped note could run off the other edge
   tip.classList.toggle('fx',fx); tip.classList.toggle('fy',fy);
@@ -1787,6 +1821,47 @@ function intro(kept){   // kept: the entry screen's graphics are the hero's, so 
   gsap.set(QA(cvW,work,'.in'),{opacity:1});
 }
 
+/* ----- edges: made by riso-footer/footer.py from edges.js ----- */
+/* The sheet's side edges (user, 2026-12-30): on wide screens the paper is narrower than the window and lies on the footer's cream.
+   Everything is printed on the sheet, only the purple frame is not. The last piece of edge, with the corners, belongs to the footer's rip. */
+const EDGE = (() => {
+  const TH = 1600, HALF = 740, OUT = 44, INN = 20, TILE = 480, root = document.documentElement, mk = (p, c) => { const e = document.createElement('div'); e.className = c; p.append(e); return e; };
+  const S = { on: false, t: 1, half: innerWidth / 2 }; let box, sheet, table, run, foot, tear, ends, cam = null, W = 0, H = 0, hid = null, m = 0;
+  function make() {
+    foot = document.getElementById('foot'); tear = foot.querySelector('.ft-tear');
+    box = mk(document.body, ''); box.id = 'edges'; box.setAttribute('aria-hidden', 'true'); sheet = mk(box, 'es');
+    table = ['l', 'r'].map(k => mk(mk(sheet, 'tb ' + k), 'tx')); run = mk(sheet, 'rn');
+    for (const k of ['l', 'r']) { for (const n of [1, 2]) mk(run, 'pc ' + k).style.top = `calc(${-TH * n}*var(--et))`; mk(tear, 'pc end ' + k); }
+    ends = [...tear.querySelectorAll('.pc.end')];
+  }
+  S.fit = () => {
+    W = innerWidth; H = innerHeight; S.t = Math.max(.8, Math.min(W / 1440, H / 900)); const on = W >= 1800 && W / 2 - HALF * S.t >= 56;   // laptops and phones: the sheet fills the window, as before
+    S.half = on ? HALF * S.t : W / 2; if (on !== S.on) { S.on = on; root.classList.toggle('edges', on); } if (!on) { cam = null; return; }
+    if (!box) make(); root.style.setProperty('--et', S.t + 'px'); hid = null;
+    const w = Math.ceil(W / 2 - S.half + W * .16), gap = (OUT - 10) * S.t; m = parseFloat(getComputedStyle(foot).marginTop) * -1 - 60 * S.t;   // the footer's --m
+    table.forEach((e, i) => { const b = e.parentNode.style; b.width = w + 'px'; b[i ? 'left' : 'right'] = `calc(50% + ${S.half + gap}px)`; const x = i ? S.half + gap : -S.half - gap - w; e.style.backgroundPosition = `${-TILE / 2 - x}px 0`; });
+  };
+  /* ax, ay: the camera in degrees; p: its distance; far: the last section's calmer camera { py, amp }, met on the way to the corners */
+  S.step = (ax, ay, p, far) => {
+    if (W !== innerWidth || H !== innerHeight) S.fit(); if (!S.on) return;
+    const Y = foot.getBoundingClientRect().top; let py = H / 2, a = 1;
+    if (far) { let q = Math.min(1, Math.max(0, (1.8 * H - Y) / (.6 * H))); q = q * q * (3 - 2 * q); py += (far.py - py) * q; a += (far.amp - 1) * q; }
+    sheet.style.transformOrigin = `50% ${py.toFixed(1)}px`; sheet.style.transform = ax || ay ? `perspective(${p.toFixed(1)}px) rotateX(${(ax * a).toFixed(3)}deg) rotateY(${(ay * a).toFixed(3)}deg)` : 'none';
+    const r = Math.PI / 180, u = ax * a * r, v = ay * a * r; cam = { py, p, sx: Math.sin(u), cx: Math.cos(u), sy: Math.sin(v), cy: Math.cos(v) };
+    const th = TH * S.t, far1 = 1.2 * H, y = Y > far1 ? far1 + (Y - far1) % th : Y, own = Y < H + 100;   // near the end the footer carries the edge itself, so the corners never lag behind the scroll
+    if (own !== hid) { hid = own; run.style.visibility = own ? 'hidden' : ''; for (const e of ends) e.style.visibility = own ? '' : 'hidden'; }   // only ever one of the two
+    if (!own) run.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
+    const ph = (((Y + 74 * S.t + m) % TILE) + TILE) % TILE; for (const e of table) e.style.transform = `translate3d(0,${ph.toFixed(1)}px,0)`;
+  };
+  /* is this point of the window past the paper's side edge? Notes and hovers stop there (user, 2026-12-30) */
+  S.out = (x, y) => {
+    if (!S.on || !cam) return false; const { p, sx, cx, sy, cy } = cam, dx = x - W / 2, dy = y - cam.py;   // the point, put back onto the tilted sheet
+    const A = cy * p - dx * sy * cx, B = dx * sx, C = sy * sx * p - dy * sy * cx, D = cx * p + dy * sx; return Math.abs((dx * p * D - B * dy * p) / (A * D - B * C)) > S.half;
+  };
+  S.right = () => S.on ? W / 2 + S.half : innerWidth;   // notes turn to the left before they would hang over the edge
+  return S;
+})();
+/* ----- end edges ----- */
 let rz, lastW=innerWidth;
 addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
   if(touchUI){ if(innerWidth===VW) return; VW=innerWidth; VH=innerHeight; }
@@ -2316,7 +2391,7 @@ function glRender(){
   if(PT){ const m=DM(C).scaleSelf(cw,ch,1), k=GT()?GT().grainSize:700; const ux=cw/k, uy=ch/k;
     // map the unit quad's texture coords to tiles: uv = (screen - centre)/700 + .5
     const tt=GT(), pc=tt?hexRgb(tt.paper).map(v=>v/255):[1,249/255,239/255], gr=tt?(glShow('paperTex')?tt.grain:0):.24;
-    glSet(m,PT,3,1,'norm',[pc[0],pc[1],pc[2],gr]);
+    glSet(m,PT,3,1,'norm',[pc[0],pc[1],pc[2],gr],[-99,-99,199,199]);   // as many tiles as the window needs: the usual clip stops at 3 (2100 px), which left the sides flat on very wide windows
     const {U}=GLX; gl.uniformMatrix4fv(U.uM,false,m.toFloat32Array());
     gl.bindBuffer(gl.ARRAY_BUFFER,GLX.dyn); GLX.cur.buf=null;
     const ox2=.5-ux/2, oy2=.5-uy/2;

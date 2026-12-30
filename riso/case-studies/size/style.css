@@ -510,5 +510,48 @@ section.wrap:not(#context):not(#_):not(:has(h2)){margin-top:var(--part)}
 #cur:not(.cs).link .rg{--in:rgba(0,0,0,.07)}
 }
 /* ---- end adapting cursor ---- */
+/* footer: made by riso-footer/footer.py */
+/* The page is a sheet of paper lying on the footer: .ft-tear is its ripped edge and turns with the page's camera (user, 2026-12-30), the footer under it stays still.
+   --t = one px of the edge's picture, --m = the most the edge moves up or down, --r = how far the footer reaches up under the page */
+#foot{--f:max(.74px,min(calc(100vw/1440),calc(100vh/900)));--t:max(.8px,var(--f));--m:max(calc(45*var(--f)),3.1vw);--r:calc(60*var(--t) + var(--m));position:relative;z-index:5;margin-top:calc(-1*var(--r));color:#723b7d;font-family:Montserrat,sans-serif;clip-path:inset(-300px 0 0 0)}
+#foot[hidden]{display:none}
+#foot::before,.ft-tear::before{content:"";position:absolute;left:0;right:0;bottom:0;background:#faf2e5 url(../../img/foot-paper.webp) 50% 0/480px}
+#foot::before{top:calc(74*var(--t) + var(--m))}
+.ft-tear{position:absolute;left:-14vw;right:-14vw;top:0;height:calc(104*var(--t) + 2*var(--m));pointer-events:none;will-change:transform}
+.ft-tear::before{top:calc(83*var(--t));-webkit-mask:linear-gradient(transparent,#000 0,#000 calc(100% - 24px),transparent);mask:linear-gradient(transparent,#000 0,#000 calc(100% - 24px),transparent)}
+.ft-tear::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(84*var(--t));background:url(../../img/foot-tear.webp) 50% 0/calc(1440*var(--t)) 100% repeat-x}
+#foot p,#foot ul{margin:0;padding:0}
+#foot .ft-in{position:relative;box-sizing:border-box;width:min(calc(1088*var(--f)),calc(100vw - 72px));margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:32px;padding:calc(var(--r) + 56*var(--f)) 0 calc(72*var(--f))}
+#foot .ft-nm{font-size:max(14px,calc(15*var(--f)));font-weight:600;line-height:1.3;letter-spacing:0;margin-bottom:calc(16*var(--f))}
+#foot .ft-say{font-size:max(22px,calc(28*var(--f)));font-weight:700;letter-spacing:-.03em;line-height:1.28;max-width:28em;text-wrap:balance}
+#foot em{font:italic 700 1.143em/1 "Libre Bodoni",serif;letter-spacing:-.02em}   /* 32 beside 28, phones 25 beside 22 (user, 2026-12-30) */
+#foot ul{list-style:none;display:grid;gap:calc(4*var(--f));font-size:max(14px,calc(16*var(--f)));font-weight:500;line-height:1.3;min-width:calc(190*var(--f))}
+#foot li{display:flex}
+#foot a{position:relative;color:inherit;text-decoration:none;padding:4px 0}
+#foot a::before,#foot a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:currentColor;opacity:.35}
+#foot a::after{height:1.5px;opacity:1;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+#foot a:hover::after,#foot a:focus-visible::after{transform:scaleX(1);transform-origin:left}
+#foot a:focus-visible{outline:1.5px solid currentColor;outline-offset:4px}
+/* the side edges on wide screens (edges.py draws them, edges.js places them): one sheet, so they turn with the same camera as the rip */
+#edges{display:none;position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none}
+html.edges #edges{display:block}#edges{transition:opacity .45s ease}html.incase.cson #edges{opacity:0}
+#edges .es{position:absolute;inset:0;will-change:transform}
+#edges .tb{position:absolute;top:-22%;bottom:-22%;overflow:hidden}
+#edges .tb.l{-webkit-mask:linear-gradient(270deg,transparent,#000 8px);mask:linear-gradient(270deg,transparent,#000 8px)}
+#edges .tb.r{-webkit-mask:linear-gradient(90deg,transparent,#000 8px);mask:linear-gradient(90deg,transparent,#000 8px)}
+#edges .tx{position:absolute;left:0;right:0;top:-480px;bottom:0;background:#faf2e5 url(../../img/foot-paper.webp) 0 0/480px;will-change:transform}
+#edges .rn{position:absolute;left:0;right:0;top:0;height:0;will-change:transform}
+.pc{display:none;position:absolute;z-index:1;width:calc(64*var(--et));height:calc(1600*var(--et));background:url(../../img/foot-edges.webp) 0 0/calc(128*var(--et)) calc(1740*var(--et)) no-repeat}
+html.edges .pc{display:block}
+.pc.l{left:calc(50% - 784*var(--et))}.pc.r{left:calc(50% + 720*var(--et));background-position-x:calc(-64*var(--et))}
+.pc.end{top:calc(-1600*var(--et));height:calc(1735*var(--et));clip-path:inset(0 0 6px 0)}   /* the clip hides a hairline Chrome draws where a tilted layer ends */
+html.edges #foot{clip-path:inset(-250vh 0 0 0)}
+html.edges #nav .veil{left:calc(50% - 736*var(--et));right:calc(50% - 736*var(--et));-webkit-mask:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+@media (max-width:900px){#foot{--f:min(calc(100vw/393),1.5px);--t:calc(.75*var(--f));--m:calc(12*var(--f))}
+#foot .ft-in{width:calc(349*var(--f));display:block;padding:calc(var(--r) + 34*var(--f)) 0 calc(44*var(--f))}#foot .ft-nm{margin-bottom:calc(12*var(--f))}#foot .ft-say{font-size:calc(22*var(--f));max-width:none}#foot em{font-size:1.1364em}
+#foot ul{margin-top:calc(24*var(--f));gap:0;font-size:calc(16*var(--f))}#foot a{padding:calc(9*var(--f)) 0}#foot a::before,#foot a::after{bottom:calc(6*var(--f))}}
+@media (prefers-reduced-motion:reduce){#foot a::after{transition:none}}
+#more{height:78.7rem}@media (max-width:900px){#more{height:56rem}}   /* a little more purple, for the edge to move over */
+/* end footer */
 
 @media (max-width:900px){#hero{height:58.8rem}}

@@ -118,7 +118,7 @@ const RIPPLE = .5;           // wave strength, for drops, clicks and the cursor 
 const WAKE = .12;            // how much the cursor stirs the water (and so the cards), 0 to 1
 const SWAY = 1;              // how much the cards move, 0 to 2
 const TAG = {lift:2.5, turn:.8, sway:1.2, rise:5};   // quiet on purpose (user, 2026-12-28: the earlier swing and bounce were childish). Hovering a card: its tag lifts (px) and straightens (degrees); sway = the most it trails its card (degrees); rise = how far it drifts up as it fades in (px)
-const ENTER = {gap:.5, time:1.3, sweep:95, seen:.55};   // the cards arrive one by one, 1 to 5: seconds between them, seconds each travels, how much of the ring it travels (degrees), how much of the section must show first
+const ENTER = {on:[0,.387,.718,1.11,1.11], early:.12, time:.95, sweep:95, seen:.55};   // the cards arrive on the melody's four notes, 4 and 5 together on the long one: when each note plays, how long before it a card sets off, seconds each travels, how much of the ring it travels (degrees), how much of the section must show first
 const STEP = 1/120;
 
 host.innerHTML = '<canvas aria-hidden="true"></canvas><h2 class="ttl">my AI<br>loop</h2><ol></ol><canvas class="ink" aria-hidden="true"></canvas>';
@@ -127,9 +127,9 @@ fleet.innerHTML = CARDS.map((c,i)=>`<li class="boat"><div class="shade"></div><d
 const boats = [...fleet.children].map((el,i)=>({el, shade:el.children[0], tag:el.children[2], c:CARDS[i],
   hx:0,hy:0,w:260,h:130, x:0,y:0,vx:0,vy:0, yaw:0,vyaw:0, tx:0,vtx:0, ty:0,vty:0, z:0,vz:0, t:0,vt:0, over:false,p:0,vp:0, k:1, in:0}));
 // the spot on the water that shows at x, y on screen, now that the water sits deeper than the cards
-function under(x,y){
+function under(x,y,deepAt){
   if(!deep&&!stack)return [x,y];
-  const [ax,ay]=angles().map(d=>d*Math.PI/180), cx=Math.cos(ax), sx=Math.sin(ax), cy=Math.cos(ay), sy=Math.sin(ay), u=stack||title.size/160, [ox,oy]=core(), wz=stack?STACK.water:DEPTH.water;
+  const [ax,ay]=angles().map(d=>d*Math.PI/180), cx=Math.cos(ax), sx=Math.sin(ax), cy=Math.cos(ay), sy=Math.sin(ay), u=stack||title.size/160, [ox,oy]=core(), wz=deepAt??(stack?STACK.water:DEPTH.water);
   const X=(x-ox)/u, Y=(y-oy)/u, e=[-cx*sy*1700,sx*1700,cx*cy*1700], d=[cy*X+sx*sy*Y-e[0], cx*Y-e[1], sy*X-sx*cy*Y-e[2]];
   const k=(wz-e[2])/d[2], g=u*1700/(1700-wz); return [ox+(e[0]+d[0]*k)*g, oy+(e[1]+d[1]*k)*g];
 }
@@ -263,7 +263,7 @@ const wordFont=(word,f)=>word==='loop'?`italic 700 ${f}px "Libre Bodoni", serif`
 const FLOAT=[90,150,70,130,100];                          // tablets: how high each card sits over the water, px
 /* wide screens: the user's own depths from the 3D letter editor (2026-12-24, 17:51). x, y = centre from the middle of the page, z = depth,
    in the editor's px (type 160, camera at 1700). Phones and tablets keep the earlier arrangement in drawTitle */
-const DEPTH={words:[['my',-59.6,-67.4,-420,'#f00',72],['loop',-10.5,24.5,-20,'#0f0',200],['AI',76.2,-101,240,'#00f',160]],water:-560,cards:[-40,-40,-30,-20,-30],tag:20};
+const DEPTH={words:[['my',-48.4,-54.7,-20,'#f00',72],['loop',-10.9,25.4,-80,'#0f0',200],['AI',96.0,-127.3,-140,'#00f',160]],water:-560,cards:[-40,-40,-30,-20,-30],tag:20};
 let open=null;                                             // the card in the spotlight
 let deep=false;                                            // true on wide screens, set by layout()
 function place(){
@@ -310,11 +310,12 @@ function inkPlace(ax,ay){
 }
 
 /* ---------- the entrance (user, 2026-12-25): cards 1 to 5 come in one at a time, each riding around the ring into its spot ---------- */
-let since=-1;                                              // seconds since the first card set off, -1 = waiting for the section to show, Infinity = all in
+let since=null, tune=null;                                              // seconds since the first card set off, null = waiting for the section to show, Infinity = all in
 function enter(dt){
   if(since===Infinity)return;
-  if(since<0){ const r=pond.getBoundingClientRect(), shown=Math.min(r.bottom,innerHeight)-Math.max(r.top,0); if(shown<Math.min(H,innerHeight)*ENTER.seen)return; since=0; }
-  since+=dt; boats.forEach((b,i)=>b.in=clamp((since-i*ENTER.gap)/ENTER.time,0,1));
+  if(since===null){ const r=pond.getBoundingClientRect(), shown=Math.min(r.bottom,innerHeight)-Math.max(r.top,0); if(shown<Math.min(H,innerHeight)*ENTER.seen)return; since=-ENTER.early-dt; tune=opts.phrase&&opts.phrase(); }
+  const heard=tune?tune():null; if(heard===null){ tune=null; since=Math.max(since,-ENTER.early)+dt; } else since=heard;   // without sound: the same rhythm, right away
+  boats.forEach((b,i)=>b.in=clamp((since-ENTER.on[i]+ENTER.early)/ENTER.time,0,1));
   if(boats[4].in===1)since=Infinity;
 }
 function allIn(){ since=Infinity; for(const b of boats)b.in=1; }
@@ -365,6 +366,10 @@ function blur(x,w,h,sigma){                              // three box blurs, clo
   for(let k=0;k<3;k++)for(let ch=0;ch<3;ch++){ for(let j=0;j<h;j++)run(j*w*4+ch,4,w); for(let i=0;i<w;i++)run(i*4+ch,w*4,h); }
   x.putImageData(im,0,0);
 }
+let inkMap=null;
+// is this point of the window on the purple title? Each word is tested at its own depth, so it follows the tilt; 6 px around the letters count too
+function titleAt(cx,cy){ if(!inkMap)return false; const r=pond.getBoundingClientRect(), z=deep?DEPTH.words.map(w=>w[3]):stack?STACK.words.map(w=>w[5]):[0,0,0], {k,w,h,d}=inkMap;
+  return z.some((wz,i)=>{ const [X,Y]=under(cx-r.left,cy-r.top,wz); return [[0,0],[6,0],[-6,0],[0,6],[0,-6]].some(([a,b])=>{ const x=Math.round((X+a)*k), y=Math.round((Y+b)*k); return x>=0&&y>=0&&x<w&&y<h&&d[(y*w+x)*4+i]>90; }); }); }
 function drawTitle(){
   if(stack)pivot=core(); inkDraw();
   if(!ready)return;
@@ -391,6 +396,8 @@ function drawTitle(){
     [...word].forEach((l,i)=>{ x.fillText(l,px,title.y+(wy+oy)*s+.3585*title.size); px+=adv[i]; });
   }
   upload(3,c);
+  const k=Math.min(1,480/W), m=document.createElement('canvas'); m.width=Math.ceil(W*k); m.height=Math.ceil(H*k); const mx=m.getContext('2d',{willReadFrequently:true}); mx.drawImage(c,0,0,m.width,m.height);
+  inkMap={k,w:m.width,h:m.height,d:mx.getImageData(0,0,m.width,m.height).data};   // small copy of the letters, for titleAt
   const q=document.createElement('canvas'); q.width=Math.max(2,Math.round(W/9)); q.height=Math.max(2,Math.round(H/9));   // a small copy is soft enough for the shadows
   const y=q.getContext('2d'); y.imageSmoothingQuality='high'; y.drawImage(c,0,0,q.width,q.height); blur(y,q.width,q.height,34*unit()/9); upload(4,q);
   if(!stack)pivot=wd?[W/2,H/2]:[title.x+(24-ox)*s, title.y+(oy-17.6)*s];
@@ -431,9 +438,11 @@ const angles=()=>{ const a=W<600?.85:1; return [cam.y*4*a,-cam.x*10*a]; };   // 
 let hitAt=-9,left=0,last=0,raf=0,seen=false,loaded=false;
 function advance(dt){
   clock+=dt; left+=dt; enter(dt);
-  if(!falling&&clock>nextDrop){ falling={x:eye[0]+(Math.random()-.5)*60*scale, y:eye[1]+(Math.random()-.5)*50*scale, t:0, rung:false}; }
+  const beat=opts.beat&&!still.matches?opts.beat():null;   // seconds until the next chord is heard: the drop leaves in time to land on it
+  if(!falling&&(beat===null?clock>nextDrop:beat<=FALL&&beat>FALL-.3&&clock-hitAt>1)){ falling={x:eye[0]+(Math.random()-.5)*60*scale, y:eye[1]+(Math.random()-.5)*50*scale, t:0, rung:false}; }
   if(falling&&!falling.rung&&falling.t+dt>FALL-(opts.lead?opts.lead():0)){ falling.rung=true; if(opts.onDrop)opts.onDrop(false); }
-  if(falling&&(falling.t+=dt)>FALL){ hitAt=clock; drop(falling.x,falling.y,1); falling=null; nextDrop=clock+DROP_EVERY; }
+  if(falling) falling.t=beat===null?falling.t+dt:beat>FALL+.3?FALL+1:FALL-beat;
+  if(falling&&falling.t>FALL){ hitAt=clock; drop(falling.x,falling.y,1); falling=null; nextDrop=clock+DROP_EVERY; }
   while(left>=STEP){ seaStep(); sail(STEP); left-=STEP; }
 }
 function frame(t){
@@ -518,5 +527,5 @@ async function load(){
 function refit(){ layout(); place(); if(still.matches&&loaded)rest(); else paint(); }
 layout(); place(); load();
 new IntersectionObserver(es=>show(es[es.length-1].isIntersecting)).observe(pond);
-return {enter(){ since=-1; for(const b of boats)b.in=0; }, fresh(){ if(!falling&&clock-hitAt>2.5)nextDrop=Math.min(nextDrop,clock+.15); }, cam,refit,advance,place,paint,boats,drop,show};
+return {enter(){ since=tune=null; for(const b of boats)b.in=0; }, fresh(){ if(!falling&&clock-hitAt>2.5)nextDrop=Math.min(nextDrop,clock+.15); }, cam,refit,advance,place,paint,boats,drop,show,titleAt};
 }

@@ -159,8 +159,9 @@ function layout(){
   } else if(!tall){
     H = Math.max(vh, 560);
     const sx=W/1440, sy=H/900, s=Math.min(sx,sy), k=clamp(s,.86,1.35);
+    const out=Math.min(sx*.45+s*.55, s*1.21);   // how far the cards spread. On very wide windows it stops here, so cards 5 and 3 keep a clear margin to the paper's edge and 1 and 2 stay near the title (user, 2026-12-30)
     for(const b of boats){ b.el.style.width='260px'; b.k=k; b.w=260*k; b.h=b.el.offsetHeight*k;
-      b.hx=720*sx+(b.c[6]-720)*(sx*.45+s*.55); b.hy=b.c[7]*sy;
+      b.hx=720*sx+(b.c[6]-720)*out; b.hy=b.c[7]*sy;
       b.tag0=[b.c[3],b.c[4],b.c[5]]; }
     // keep cards clear of the frame on short screens
     boats[3].hy=Math.min(boats[3].hy, H-24-boats[3].h/2);

@@ -1836,27 +1836,29 @@ const EDGE = (() => {
   }
   S.fit = () => {
     W = innerWidth; H = innerHeight; S.t = Math.max(.8, Math.min(W / 1440, H / 900)); const on = W >= 1800 && W / 2 - HALF * S.t >= 56;   // laptops and phones: the sheet fills the window, as before
-    S.half = on ? HALF * S.t : W / 2; if (on !== S.on) { S.on = on; root.classList.toggle('edges', on); } if (!on) { cam = null; return; }
+    S.half = on ? HALF * S.t : W / 2; if (on !== S.on) { S.on = on; root.classList.toggle('edges', on); } if (!on) return;
     if (!box) make(); root.style.setProperty('--et', S.t + 'px'); hid = null;
     const w = Math.ceil(W / 2 - S.half + W * .16), gap = (OUT - 10) * S.t; m = parseFloat(getComputedStyle(foot).marginTop) * -1 - 60 * S.t;   // the footer's --m
     table.forEach((e, i) => { const b = e.parentNode.style; b.width = w + 'px'; b[i ? 'left' : 'right'] = `calc(50% + ${S.half + gap}px)`; const x = i ? S.half + gap : -S.half - gap - w; e.style.backgroundPosition = `${-TILE / 2 - x}px 0`; });
   };
+  const lens = (ax, ay, p, py) => { const r = Math.PI / 180, u = ax * r, v = ay * r; return { py, p, sx: Math.sin(u), cx: Math.cos(u), sy: Math.sin(v), cy: Math.cos(v) }; };
   /* ax, ay: the camera in degrees; p: its distance; far: the last section's calmer camera { py, amp }, met on the way to the corners */
   S.step = (ax, ay, p, far) => {
-    if (W !== innerWidth || H !== innerHeight) S.fit(); if (!S.on) return;
+    if (W !== innerWidth || H !== innerHeight) S.fit(); if (!S.on) { cam = lens(ax, ay, p, H / 2); return; }
     const Y = foot.getBoundingClientRect().top; let py = H / 2, a = 1;
     if (far) { let q = Math.min(1, Math.max(0, (1.8 * H - Y) / (.6 * H))); q = q * q * (3 - 2 * q); py += (far.py - py) * q; a += (far.amp - 1) * q; }
     sheet.style.transformOrigin = `50% ${py.toFixed(1)}px`; sheet.style.transform = ax || ay ? `perspective(${p.toFixed(1)}px) rotateX(${(ax * a).toFixed(3)}deg) rotateY(${(ay * a).toFixed(3)}deg)` : 'none';
-    const r = Math.PI / 180, u = ax * a * r, v = ay * a * r; cam = { py, p, sx: Math.sin(u), cx: Math.cos(u), sy: Math.sin(v), cy: Math.cos(v) };
+    cam = lens(ax * a, ay * a, p, py);
     const th = TH * S.t, far1 = 1.2 * H, y = Y > far1 ? far1 + (Y - far1) % th : Y, own = Y < H + 100;   // near the end the footer carries the edge itself, so the corners never lag behind the scroll
     if (own !== hid) { hid = own; run.style.visibility = own ? 'hidden' : ''; for (const e of ends) e.style.visibility = own ? '' : 'hidden'; }   // only ever one of the two
     if (!own) run.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
     const ph = (((Y + 74 * S.t + m) % TILE) + TILE) % TILE; for (const e of table) e.style.transform = `translate3d(0,${ph.toFixed(1)}px,0)`;
   };
   /* is this point of the window past the paper's side edge? Notes and hovers stop there (user, 2026-12-30) */
-  S.out = (x, y) => {
-    if (!S.on || !cam) return false; const { p, sx, cx, sy, cy } = cam, dx = x - W / 2, dy = y - cam.py;   // the point, put back onto the tilted sheet
-    const A = cy * p - dx * sy * cx, B = dx * sx, C = sy * sx * p - dy * sy * cx, D = cx * p + dy * sx; return Math.abs((dx * p * D - B * dy * p) / (A * D - B * C)) > S.half;
+  S.out = (x, y) => S.on && !!cam && Math.abs(S.at(x, y)[0]) > S.half;
+  S.at = (x, y) => {   // a point of the window, put back onto the tilted sheet: [from the middle of the window, from its top]
+    if (!cam) return [x - W / 2, y]; const { p, sx, cx, sy, cy } = cam, dx = x - W / 2, dy = y - cam.py;
+    const A = cy * p - dx * sy * cx, B = dx * sx, C = sy * sx * p - dy * sy * cx, D = cx * p + dy * sx, k = A * D - B * C; return [(dx * p * D - B * dy * p) / k, cam.py + (A * dy * p - C * dx * p) / k];
   };
   S.right = () => S.on ? W / 2 + S.half : innerWidth;   // notes turn to the left before they would hang over the edge
   return S;

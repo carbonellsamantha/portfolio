@@ -75,6 +75,12 @@ h3{font-size:2.4rem;line-height:1.8;font-weight:700;letter-spacing:-.02em}
 #ruler a.on i{opacity:1;transform:scaleX(1.6)}
 #ruler a.big.on i{transform:scaleX(1.3)}
 #ruler a:hover i{opacity:1;transform:scaleX(2)}
+/* over a full-width section (bandStep() in page.js): cream or purple, whichever reads best there */
+#ruler.over{mix-blend-mode:normal}#ruler i{transition:transform .45s var(--ease-out),opacity .3s,background-color .25s}
+#ruler i.band{opacity:.6}#ruler a.seen i.band{opacity:.85}#ruler a.on i.band{opacity:1}#ruler i.light{background:#fdf6ea}
+#nav .back span,#nav .r a,#nav .snd{transition:color .25s}#nav .light{color:#fdf6ea}
+#nav .veil.tint{background:none;clip-path:inset(100% 0 0 0);-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}#nav .veil.tint::before{display:none}
+html.edges #nav .veil.tint{-webkit-mask:linear-gradient(#000 55%,transparent),linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask:linear-gradient(#000 55%,transparent),linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
 
 /* ---- hero ---- */
 #hero{position:relative;height:calc(79.4rem + var(--oy));margin-top:calc(10.6rem + var(--oy))}
@@ -662,6 +668,11 @@ section.wrap:not(#context):not(#_):not(:has(h2)){margin-top:var(--part)}
 }
 
 /* on the real page */
+@media (min-width:901PX){   /* the same left line as every other title, clear of the progress ticks; the right edge stays (user, 2026-12-30) */
+#system .ds-head,#system .ds-nums,#system .ds-trail .ds-in,#system .ds-pg{width:99.4rem;margin-left:calc(50% - 45rem);margin-right:0}#system .ds-head{grid-template-columns:34.6rem 1fr}
+/* the taken-apart card: its labels keep to the same two side lines */
+#system .ds-iso{margin-left:-15rem}#system .ds-co:is([data-k=t],[data-k=g]){left:17rem!important;width:16rem}#system .ds-co:is([data-k=p],[data-k=b],[data-k=c]){margin-left:-1.4rem}#system .ds-co:is([data-k=t],[data-k=g]) code{display:table}#system .ds-co:is([data-k=t],[data-k=g]) code+code{margin-left:0}
+}
 #system:not(#_){margin-top:var(--gap);padding:0}#system .ds-pg{padding-bottom:0}.btn.ds-put{margin:0}.ds-off .ds-run,.ds-off .ds-parade{animation-play-state:paused}
 @media (max-width:900px){.ds-sheet{padding:0 .6rem}.btn.ds-put{margin-top:1rem}}
 /* ==== end design system section ==== */

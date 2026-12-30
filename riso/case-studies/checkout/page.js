@@ -123,6 +123,37 @@ function rLayout() { R.forEach(m => { m.y = m.row >= 0 ? kGoto(m.row) : m.e.id =
 let rCur = -1;
 function rTick() { let c = 0; R.forEach((m, i) => { if (scrollY >= m.y - (m.row >= 0 ? K.seg * .3 : innerHeight * .22)) c = i; }); if (c === rCur) return; rCur = c; R.forEach((m, i) => { m.a.classList.toggle('on', i === c); m.a.classList.toggle('seen', i < c); if (i === c) m.a.setAttribute('aria-current', 'true'); else m.a.removeAttribute('aria-current'); }); }
 
+/* ---------- full-width sections: the ticks and the nav take the color that reads best on whatever is behind them (user, 2026-12-30) ----------
+   Works on any part of any study that has a color of its own and is as wide as the window; nothing to set by hand */
+const BAND = { els: [], hit: false, t: 0, veil: $('#nav .veil'), tint: null, items: [] };
+BAND.veil.after(BAND.tint = Object.assign(document.createElement('div'), { className: 'veil tint' }));   // the same fade in the band's own color, so the nav stays clear of what passes under it
+const lumOf = c => { const m = (c.match(/[\d.]+/g) || []).map(Number); if (m.length < 3 || (m.length > 3 && m[3] < .5)) return null; const [r, g, b] = m.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+function bandFind() {
+  const own = e => lumOf(getComputedStyle(e).backgroundColor) !== null;
+  const all = $$('main *').filter(e => e.offsetWidth >= innerWidth * .9 && e.offsetHeight > 40 && e.getBoundingClientRect().width >= innerWidth * .9 && !e.closest('.phone') && !e.closest('#nav,#ruler,#foot') && (own(e) || (e.children.length > 1 && [...e.children].every(own))));
+  BAND.els = all.filter(e => !all.some(o => o !== e && o.contains(e))); BAND.items = [...R.map(m => m.a.firstElementChild), ...$$('#nav .back span,#nav .r a,#nav .snd')];
+}
+function bandStep(now) {
+  if (!BAND.els.length) return; const v = BAND.veil, H = v.offsetHeight, low = Math.max(H, ruler.offsetHeight ? ruler.offsetTop + ruler.offsetHeight + 40 : 0);
+  const on = BAND.els.map(e => { const q = e.getBoundingClientRect(); return { e, top: q.top, bottom: q.bottom }; }).filter(b => b.top < low && b.bottom > 0), b = on.find(b => b.top < H);
+  /* the cream fade behind the nav stops exactly where the band begins, so it never turns gray on it */
+  let clip = '', tint = 'inset(100% 0 0 0)', col = null;
+  if (b) {
+    const x0 = v.offsetLeft - innerWidth / 2, x1 = x0 + v.offsetWidth, line = y => { const p = EDGE.at(0, y), q = EDGE.at(innerWidth, y), k = (q[1] - p[1]) / (q[0] - p[0]); return [x0, x1].map(x => (p[1] + (x - p[0]) * k).toFixed(1)); };
+    const up = b.top > 0, [l, r] = line(up ? b.top : b.bottom); clip = up ? `polygon(0 -140px,100% -140px,100% ${r}px,0 ${l}px)` : b.bottom < H ? `polygon(0 ${l}px,100% ${r}px,100% 110%,0 110%)` : 'inset(100% 0 0 0)';
+    const bg = getComputedStyle(b.e).backgroundColor; if ((col = lumOf(bg)) !== null) { v.nextSibling.style.backgroundColor = bg; tint = up ? `polygon(0 ${l}px,100% ${r}px,100% 110%,0 110%)` : b.bottom < H ? `polygon(0 -140px,100% -140px,100% ${r}px,0 ${l}px)` : 'none'; }
+  }
+  if (clip !== BAND.clip) v.style.clipPath = BAND.clip = clip; if (tint !== BAND.cut) BAND.tint.style.clipPath = BAND.cut = tint;
+  if (!on.length) { if (BAND.hit) { BAND.hit = false; ruler.classList.remove('over'); BAND.items.forEach(e => e.classList.remove('band', 'light')); } return; }
+  if (now - BAND.t < 90) return; BAND.t = now; if (!BAND.hit) { BAND.hit = true; ruler.classList.add('over'); }
+  const see = BAND.items.map(e => {
+    const q = e.getBoundingClientRect(), x = q.left + Math.min(q.width / 2, 40), y = q.top + q.height / 2; if (!q.width || !on.some(b => y > b.top && y < b.bottom)) return null;
+    if (col !== null && y > b.top && y < b.bottom && e.closest('#nav')) return col;
+    for (const h of document.elementsFromPoint(x, y)) { if (h.closest('#nav,#ruler,#cur,#tip,#edges')) continue; const l = lumOf(getComputedStyle(h).backgroundColor); if (l !== null) return l; } return null;
+  });
+  BAND.items.forEach((e, i) => { e.classList.toggle('band', see[i] !== null); e.classList.toggle('light', see[i] !== null && .92 / (see[i] + .05) > (see[i] + .05) / .125); });   // cream or purple, whichever stands out more
+}
+
 /* ---------- the pictures between two sections (tenders, flashcards, ...): an endless strip drifting left to right, some of them spinning, pushed aside by the mouse ---------- */
 const TD = window.STRIP ? STRIP.td : [["03",40.6,254.1,330.7,176.9],["04",414.5,154.8,196,157.5],["05",142.7,326,224.6,200.3],["06",317.7,275.7,286.6,206],["07",-43,40.2,330.1,330.6],["10",589,247.1,139,219],["12",828,244.1,323,151],["14",700,135.1,241,175],["15",1090,155.1,165,264],["16w",1213,338,290,162],["18w",1351,209.1,138,164]];
 const LAP = window.STRIP && STRIP.lap || 1452, SPEED = 34, SPIN = window.STRIP ? STRIP.spin : { '04': 15, '10': -19, '15': -16, '18w': 20 }, TILT = window.STRIP && STRIP.tilt || {}, CALM = window.STRIP && STRIP.calm || 1;   // design px between repeats, px a second, seconds for one full turn, resting angle
@@ -239,27 +270,29 @@ const EDGE = (() => {
   }
   S.fit = () => {
     W = innerWidth; H = innerHeight; S.t = Math.max(.8, Math.min(W / 1440, H / 900)); const on = W >= 1800 && W / 2 - HALF * S.t >= 56;   // laptops and phones: the sheet fills the window, as before
-    S.half = on ? HALF * S.t : W / 2; if (on !== S.on) { S.on = on; root.classList.toggle('edges', on); } if (!on) { cam = null; return; }
+    S.half = on ? HALF * S.t : W / 2; if (on !== S.on) { S.on = on; root.classList.toggle('edges', on); } if (!on) return;
     if (!box) make(); root.style.setProperty('--et', S.t + 'px'); hid = null;
     const w = Math.ceil(W / 2 - S.half + W * .16), gap = (OUT - 10) * S.t; m = parseFloat(getComputedStyle(foot).marginTop) * -1 - 60 * S.t;   // the footer's --m
     table.forEach((e, i) => { const b = e.parentNode.style; b.width = w + 'px'; b[i ? 'left' : 'right'] = `calc(50% + ${S.half + gap}px)`; const x = i ? S.half + gap : -S.half - gap - w; e.style.backgroundPosition = `${-TILE / 2 - x}px 0`; });
   };
+  const lens = (ax, ay, p, py) => { const r = Math.PI / 180, u = ax * r, v = ay * r; return { py, p, sx: Math.sin(u), cx: Math.cos(u), sy: Math.sin(v), cy: Math.cos(v) }; };
   /* ax, ay: the camera in degrees; p: its distance; far: the last section's calmer camera { py, amp }, met on the way to the corners */
   S.step = (ax, ay, p, far) => {
-    if (W !== innerWidth || H !== innerHeight) S.fit(); if (!S.on) return;
+    if (W !== innerWidth || H !== innerHeight) S.fit(); if (!S.on) { cam = lens(ax, ay, p, H / 2); return; }
     const Y = foot.getBoundingClientRect().top; let py = H / 2, a = 1;
     if (far) { let q = Math.min(1, Math.max(0, (1.8 * H - Y) / (.6 * H))); q = q * q * (3 - 2 * q); py += (far.py - py) * q; a += (far.amp - 1) * q; }
     sheet.style.transformOrigin = `50% ${py.toFixed(1)}px`; sheet.style.transform = ax || ay ? `perspective(${p.toFixed(1)}px) rotateX(${(ax * a).toFixed(3)}deg) rotateY(${(ay * a).toFixed(3)}deg)` : 'none';
-    const r = Math.PI / 180, u = ax * a * r, v = ay * a * r; cam = { py, p, sx: Math.sin(u), cx: Math.cos(u), sy: Math.sin(v), cy: Math.cos(v) };
+    cam = lens(ax * a, ay * a, p, py);
     const th = TH * S.t, far1 = 1.2 * H, y = Y > far1 ? far1 + (Y - far1) % th : Y, own = Y < H + 100;   // near the end the footer carries the edge itself, so the corners never lag behind the scroll
     if (own !== hid) { hid = own; run.style.visibility = own ? 'hidden' : ''; for (const e of ends) e.style.visibility = own ? '' : 'hidden'; }   // only ever one of the two
     if (!own) run.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
     const ph = (((Y + 74 * S.t + m) % TILE) + TILE) % TILE; for (const e of table) e.style.transform = `translate3d(0,${ph.toFixed(1)}px,0)`;
   };
   /* is this point of the window past the paper's side edge? Notes and hovers stop there (user, 2026-12-30) */
-  S.out = (x, y) => {
-    if (!S.on || !cam) return false; const { p, sx, cx, sy, cy } = cam, dx = x - W / 2, dy = y - cam.py;   // the point, put back onto the tilted sheet
-    const A = cy * p - dx * sy * cx, B = dx * sx, C = sy * sx * p - dy * sy * cx, D = cx * p + dy * sx; return Math.abs((dx * p * D - B * dy * p) / (A * D - B * C)) > S.half;
+  S.out = (x, y) => S.on && !!cam && Math.abs(S.at(x, y)[0]) > S.half;
+  S.at = (x, y) => {   // a point of the window, put back onto the tilted sheet: [from the middle of the window, from its top]
+    if (!cam) return [x - W / 2, y]; const { p, sx, cx, sy, cy } = cam, dx = x - W / 2, dy = y - cam.py;
+    const A = cy * p - dx * sy * cx, B = dx * sx, C = sy * sx * p - dy * sy * cx, D = cx * p + dy * sx, k = A * D - B * C; return [(dx * p * D - B * dy * p) / k, cam.py + (A * dy * p - C * dx * p) / k];
   };
   S.right = () => S.on ? W / 2 + S.half : innerWidth;   // notes turn to the left before they would hang over the edge
   return S;
@@ -344,12 +377,12 @@ $$('#more .phone video').forEach(v => soon(v.closest('.phone'), () => { v.preloa
 $$('#tldr video,.phone video').forEach(v => { v.muted = true; if (!reduce) new IntersectionObserver(([e]) => e.isIntersecting ? v.play().catch(() => {}) : v.pause(), { rootMargin: '80px' }).observe(v.closest('.phone') || v); });
 
 /* ---------- layout and the one frame loop ---------- */
-function layout() { U = parseFloat(getComputedStyle(root).fontSize) / 10; root.style.setProperty('--k', U); $$('.phone').forEach(p => p.style.setProperty('--s', p.offsetWidth / 1000)); root.classList.add('flat'); K.dirty = true; kLayout(); rLayout(); zLayout(); root.classList.remove('flat'); }
+function layout() { U = parseFloat(getComputedStyle(root).fontSize) / 10; root.style.setProperty('--k', U); $$('.phone').forEach(p => p.style.setProperty('--s', p.offsetWidth / 1000)); root.classList.add('flat'); K.dirty = true; kLayout(); rLayout(); bandFind(); zLayout(); root.classList.remove('flat'); }
 layout(); let lw = innerWidth; addEventListener('resize', () => { if (narrow() && innerWidth === lw) return; lw = innerWidth; layout(); });   // a phone's address bar sliding away is not a new layout
  addEventListener('load', layout); document.fonts && document.fonts.ready.then(layout);
 let last = performance.now();
 function frame(now) {
-  const dt = (now - last) / 1000; last = now; kdd(dt); rTick(); tilt(Math.min(dt, .1), now); tenders(dt); if (typeof VINES !== 'undefined') VINES.step(dt, now); $('#nav').classList.toggle('scrolled', scrollY > innerHeight * .12);
+  const dt = (now - last) / 1000; last = now; kdd(dt); rTick(); tilt(Math.min(dt, .1), now); tenders(dt); if (typeof VINES !== 'undefined') VINES.step(dt, now); bandStep(now); $('#nav').classList.toggle('scrolled', scrollY > innerHeight * .12);
   if (fine) { const k = 1 - Math.exp(-dt * 16); C.rx += (M.x - C.rx) * k; C.ry += (M.y - C.ry) * k; $('#cur .rg').style.translate = `${C.rx}px ${C.ry}px`; $('#cur .dt').style.translate = `${M.x}px ${M.y}px`; }
   requestAnimationFrame(frame);
 }

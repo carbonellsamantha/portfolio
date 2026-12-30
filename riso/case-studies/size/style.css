@@ -75,6 +75,12 @@ h3{font-size:2.4rem;line-height:1.8;font-weight:700;letter-spacing:-.02em}
 #ruler a.on i{opacity:1;transform:scaleX(1.6)}
 #ruler a.big.on i{transform:scaleX(1.3)}
 #ruler a:hover i{opacity:1;transform:scaleX(2)}
+/* over a full-width section (bandStep() in page.js): cream or purple, whichever reads best there */
+#ruler.over{mix-blend-mode:normal}#ruler i{transition:transform .45s var(--ease-out),opacity .3s,background-color .25s}
+#ruler i.band{opacity:.6}#ruler a.seen i.band{opacity:.85}#ruler a.on i.band{opacity:1}#ruler i.light{background:#fdf6ea}
+#nav .back span,#nav .r a,#nav .snd{transition:color .25s}#nav .light{color:#fdf6ea}
+#nav .veil.tint{background:none;clip-path:inset(100% 0 0 0);-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}#nav .veil.tint::before{display:none}
+html.edges #nav .veil.tint{-webkit-mask:linear-gradient(#000 55%,transparent),linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask:linear-gradient(#000 55%,transparent),linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
 
 /* ---- hero ---- */
 #hero{position:relative;height:calc(79.4rem + var(--oy));margin-top:calc(10.6rem + var(--oy))}

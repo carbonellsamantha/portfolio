@@ -1,192 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-THN55RTWZT"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-THN55RTWZT');
-</script>
-<!--
-    -->
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Product Size Consolidation — Smashley's Portfolio</title>
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Smashley's Design Portfolio" />
-  <meta property="og:title" content="Product Size Consolidation — Smashley's Portfolio" />
-  <meta property="og:image" content="https://smashley.net/images/share-image.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="The words my work printed in purple over an orange croissant, with a latte and a kanji keychain" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/png" href="images/S-logomark-nobg.png" />
-  <link rel="apple-touch-icon" href="images/S-logomark-nobg.png" />
-  <link rel="stylesheet" href="css/tokens.css" />
-  <link rel="stylesheet" href="css/theme.css" />
-  <link rel="stylesheet" href="css/texture.css" />
-  <link rel="stylesheet" href="css/components.css" />
-  <link rel="stylesheet" href="css/case-study.css" />
-  <link rel="stylesheet" href="css/carousel.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simplified size selection — Smashley's Portfolio</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Smashley's Design Portfolio">
+<meta property="og:title" content="Simplified size selection — Smashley's Portfolio">
+<meta property="og:image" content="https://smashley.net/images/share-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The words my work printed in purple over an orange croissant, with a latte and a kanji keychain">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://smashley.net/">
+<script>location.replace('./'+location.search+'#size')</script>
+<noscript><meta http-equiv="refresh" content="0;url=./#size"></noscript>
 </head>
-<body>
-
-  <!-- Nav -->
-  <nav class="site-nav" aria-label="Main">
-    <div class="site-nav-inner">
-      <a href="index.html"><img src="images/S-logomark-nobg.png" class="nav-logo" alt="Smashley logo" /></a>
-      <div class="nav-links">
-        <a class="btn btn-tertiary" href="index.html">Home</a>
-        <a class="btn btn-tertiary" href="index.html#work" aria-current="true">Work</a>
-        <a class="btn btn-tertiary" href="about.html">About</a>
-        <a class="btn btn-tertiary" href="Samantha-Ashley-Carbonell-Resume.pdf" target="_blank" rel="noopener">Resume ➹</a>
-      </div>
-    </div>
-  </nav>
-
-  <div class="container">
-    <section class="cs-hero">
-      <h1>Product Size Consolidation</h1>
-      <p class="cs-hero-intro">Prevented revenue loss and preserved SEO, analytics, and marketing integrity by redefining size-variant architecture and UI</p>
-      <div class="cs-hero-image">
-        <video src="images/SizeConsolidationPromo.mp4" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;" aria-label="Size Consolidation Promo"></video>
-      </div>
-      <div class="cs-meta">
-        <div class="cs-meta-item"><span class="cs-meta-icon">👤</span><div><p class="cs-meta-label">Client</p><p class="cs-meta-value">Publix</p></div></div>
-        <div class="cs-meta-item"><span class="cs-meta-icon">📅</span><div><p class="cs-meta-label">Timeline</p><p class="cs-meta-value">~8–12 weeks (est.)</p></div></div>
-        <div class="cs-meta-item"><span class="cs-meta-icon">⏱️</span><div><p class="cs-meta-label">Year</p><p class="cs-meta-value">2025</p></div></div>
-        <div class="cs-meta-item"><span class="cs-meta-icon">🎨</span><div><p class="cs-meta-label">Role</p><p class="cs-meta-value">Lead Designer</p></div></div>
-      </div>
-    </section>
-  </div>
-
-      <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
-
-      <div class="container">
-        <section class="cs-section">
-          <div class="cs-section-title"><div class="cs-section-icon">🎯</div><h2>Context &amp; Challenge</h2></div>
-          <div style="text-align:center;margin-bottom:2rem;">
-            <img src="images/Adobe%20Express%20-%20SizeConsolidation_Challenges.gif" alt="Size Consolidation Challenges" style="max-width:100%;height:auto;display:block;margin:0 auto;" />
-          </div>
-          <div class="cs-inner">
-            <p class="cs-body">Engineering initiated a test to consolidate size variants (Small, Medium, Large) into a single product card, allowing customers to select size on the PDP instead of navigating separate product pages.</p>
-            <p class="cs-body">While the concept had clear UX potential—reducing redundancy and simplifying browsing—the execution introduced critical issues across both the frontend experience and backend architecture.</p>
-            <p class="cs-body">Most notably, all size variants were collapsed under a single ProductID, removing unique identifiers for Medium and Large sizes.</p>
-            <p class="cs-body">What initially appeared to be a UI simplification revealed a much larger problem: the change disrupted core systems supporting SEO, paid media, analytics, and customer navigation, creating significant risk to revenue and platform stability.</p>
-          </div>
-        </section>
-      </div>
-
-      <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
-
-      <div class="container">
-        <section class="cs-section">
-          <div class="cs-section-title"><div class="cs-section-icon">💡</div><h2>Research</h2></div>
-          <div class="cs-inner">
-            <p class="cs-body">Reviewing the test implementation uncovered three critical gaps:</p>
-            <div class="cs-findings">
-              <p class="cs-findings-title">Key Findings</p>
-              <div class="cs-finding-item"><span class="cs-finding-num">➊</span><div class="cs-finding-text"><strong>The solution did not align with customer mental models</strong><span>Unlike subs, catering sizes represent fundamentally different use cases (serving different group sizes), not interchangeable variations.</span><span>Collapsing sizes into a single entity overlooked this distinction, creating confusion in how customers evaluate options.</span></div></div>
-              <div class="cs-finding-item"><span class="cs-finding-num">➋</span><div class="cs-finding-text"><strong>Breaking product identifiers created downstream system failures</strong><span>Collapsing sizes under a single ProductID removed unique URLs and identifiers for Medium and Large variants.</span><span>This resulted in:</span><span>Broken marketing and paid media links</span><span>Loss of SEO value and indexed pages</span><span>Inability to track size-level performance</span><span>Disruptions to internal tools and reporting systems</span></div></div>
-              <div class="cs-finding-item"><span class="cs-finding-num">➌</span><div class="cs-finding-text"><strong>Short-term consistency introduced long-term scalability risk</strong><span>The approach attempted to reuse an existing pattern (subs), but did not account for differences in product structure.</span><span>Without a flexible model, the system could not support both UX simplification and business-critical requirements, creating risk if scaled further.</span></div></div>
-            </div>
-            <p class="cs-body">These findings revealed that the problem was not just UI—it was a misalignment between frontend experience, backend architecture, and customer intent.</p>
-          </div>
-        </section>
-      </div>
-
-      <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
-
-      <div class="container">
-        <section class="cs-section">
-          <div class="cs-section-title"><div class="cs-section-icon">✨</div><h2>Solution</h2></div>
-          <div class="cs-inner">
-            <p class="cs-body">To address both immediate usability issues and long-term system risks, I proposed a solution that balanced UX clarity with architectural integrity.</p>
-            <p class="cs-body">This approach ensured we could simplify the experience without compromising the systems that drive revenue and performance.</p>
-            <div class="cs-findings">
-              <div class="cs-finding-item"><span class="cs-finding-num">➊</span><div class="cs-finding-text"><strong>Short-Term UI Improvements</strong><span>Quick updates to improve clarity and scannability in the live test:</span><span><strong>Impact</strong></span><span>Improved visibility of size options</span><span>Reduced risk of misinterpretation</span><span>Enabled clearer promotion of size-based pricing</span></div></div>
-              <div class="cs-finding-item"><span class="cs-finding-num">➋</span><div class="cs-finding-text"><strong>Validated Long-Term UI Direction</strong><span>Explored and tested multiple product card variations to ensure customers could easily understand size options.</span><span><strong>Impact</strong></span><span>100% recognition of multiple sizes across prototypes</span><span>High confidence scores (4.8–5.0 / 5)</span><span>Identified scalable UI patterns without adding engineering overhead</span></div></div>
-              <div class="cs-finding-item"><span class="cs-finding-num">➌</span><div class="cs-finding-text"><strong>Scalable Catalog Architecture</strong><span>Defined a new structure that preserves system integrity while enabling flexible UI patterns:</span><span>Maintain unique ProductIDs and URLs for each size</span><span>Introduce a parent grouping attribute for logical association</span><span><strong>Impact</strong></span><span>Preserves SEO, analytics, and deep-linking</span><span>Enables flexible UI (single card or multiple cards)</span><span>Creates a scalable foundation for future products</span></div></div>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
-
-
-    <!-- Carousel (shared component: css/carousel.css + js/carousel.js) -->
-    <div class="container">
-      <section class="cs-section">
-        <div class="cs-section-title">
-          <div class="cs-section-icon">🔑</div>
-          <h2>Key Design Decisions</h2>
-        </div>
-        <div class="carousel" data-carousel>
-          <script type="application/json" data-carousel-slides>
-          [
-            {
-              "title": "Improving clarity in the short term while larger issues were defined",
-              "text": "Because this test was already live across multiple products, we prioritized a quick UI refinement across key areas of the product card.\u003cbr>We replaced slashes in serving sizes with commas to avoid misreading, surfaced “available in 3 sizes” as its own line to improve scanability, and updated pricing to call out promotions more explicitly (e.g., “Save $2.00 on Medium”).\u003cbr>These updates reduced confusion, made key details easier to scan, and allowed promotional pricing to be more visible—without slowing down delivery.",
-              "img": "images/sizeconsolidation-key-desicion-1.png"
-            },
-            {
-              "title": "Balancing usability insights with engineering feasibility",
-              "text": "I explored 20+ product card variations and narrowed them to three concepts for usability testing, focusing on how clearly customers could recognize size options.\u003cbr>All concepts performed well, but Prototype A stood out in preference due to its clearer size and pricing presentation. However, since Prototype C already met usability goals and was actively in development, we moved forward with it to avoid additional engineering effort.\u003cbr>This ensured we delivered a validated solution while staying aligned with timeline and feasibility constraints.",
-              "img": "images/sizeconsolidation-key-desicion-2.png"
-            },
-            {
-              "title": "Establishing a scalable structure for size variants",
-              "text": "To address issues from the earlier test, we re-established unique ProductIDs for each size while introducing a parent grouping to connect them.\u003cbr>This maintained size-level flexibility while enabling a unified product experience when appropriate.\u003cbr>By documenting this structure, we aligned teams on a scalable model that supports consistent backend logic, flexible UI patterns, and reliable identifiers for analytics and linking—ensuring future work builds on a stable foundation.",
-              "img": "images/sizeconsolidation-key-desicion-3.png"
-            }
-          ]
-          </script>
-        </div>
-      </section>
-    </div>
-
-
-    <script src="js/carousel.js" defer></script>
-
-
-
-      <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
-
-      <div class="container">
-        <section class="cs-section">
-          <div class="cs-section-title"><div class="cs-section-icon">💭</div><h2>Reflections</h2></div>
-          <div class="cs-inner">
-            <p class="cs-body">This project reinforced that small UI changes can have significant system-level consequences.</p>
-            <p class="cs-body">What initially appeared to be a simple UX improvement surfaced deeper dependencies across analytics, marketing, SEO, and backend architecture.</p>
-            <p class="cs-body">By addressing both the user experience and underlying system design, we ensured the solution not only improves usability—but also protects and enables long-term business performance.</p>
-            <div class="cs-reflections-box">
-              <h3>What I’d Do Differently</h3>
-              <ul>
-                <li>Validate architectural implications earlier before testing UI changes</li>
-                <li>Align more closely with engineering on system dependencies upfront</li>
-                <li>Define success metrics prior to test implementation</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div class="wave-divider"><img src="images/divider-purple.png" alt="" aria-hidden="true" /></div>
-
-      <div class="container">
-        <div style="padding: 2rem 0 5rem;">
-          <a href="index.html" style="font-size:13px;font-weight:500;color:var(--purple);text-decoration:underline;text-underline-offset:2px;">← Back to portfolio</a>
-        </div>
-      </div>
-
-
-
-  <script src="js/nav.js" defer></script>
-</body>
+<body style="background:#FFF9EF"><a href="./#size" style="color:#723B7D;font-family:sans-serif">Simplified size selection</a></body>
 </html>

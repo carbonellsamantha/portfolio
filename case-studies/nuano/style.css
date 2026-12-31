@@ -88,7 +88,7 @@ html.edges #nav .veil.tint{-webkit-mask:linear-gradient(#000 55%,transparent),li
 #hero h1 em{display:block;font:italic 700 10.4rem/1 var(--serif);letter-spacing:-.02em;padding-top:.1165em;margin-bottom:-.1165em}
 #hero h1 span{display:block;font-size:9.6rem;margin-top:0.8rem}
 #hero .intro{font-size:2.4rem;line-height:1.219;font-weight:600;width:61.8rem;margin-top:2.4rem}
-.tags{display:flex;gap:1rem;list-style:none;padding:0;margin-top:2.3rem}
+.tags{display:flex;flex-wrap:wrap;max-width:58rem;gap:1rem;list-style:none;padding:0;margin-top:2.3rem}   /* a tag that would reach the phone goes to a second row (user, 2026-12-31) */
 /* orange badge: cardstock ripped at both ends (user, 2026-12-28), the same on the home and every case study. The picture keeps its ends and fits the middle to the text; --h is the badge height. Made by tools/tear-badge.py */
 .tag{--h:2.8rem;position:relative;isolation:isolate;height:var(--h);padding:0.4rem 1.4rem;color:#fff;font:italic 700 1.5rem/2rem var(--serif);letter-spacing:.02em;white-space:nowrap}
 .tag::before{content:"";position:absolute;z-index:-1;inset:0;border:0 solid transparent;border-image:url(img/tear-1.webp) 20 84 5 fill/calc(var(--h)*.2299) calc(var(--h)*.9655) calc(var(--h)*.0575)/calc(var(--h)*.4138) repeat stretch}
@@ -728,4 +728,4 @@ html.edges #nav .veil{left:calc(50% - 736*var(--et));right:calc(50% - 736*var(--
 #more{height:78.7rem}@media (max-width:900px){#more{height:56rem}}   /* a little more purple, for the edge to move over */
 /* end footer */
 
-@media (min-width:901px){.live{top:47.4rem}}
+@media (min-width:901px){.live{top:51.2rem}}

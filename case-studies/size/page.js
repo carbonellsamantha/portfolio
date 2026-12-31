@@ -13,7 +13,7 @@ const narrow = () => innerWidth <= 900;
    Seen = scrolled through the first quarter. Kept in this browser only ('riso-seen'); if storage is blocked, for as long as the home stays open. All seen: the card written in the page. */
 { const L = {   // in the homepage's order, with the homepage's titles
     checkout: ['checkout<br>conversions<br>2 min faster', 'Accelerated Checkout', 'The redesigned checkout playing on a phone'],
-    nuano: ['concept to<br>beta launch<br>in 3 months', 'Nuano', 'The Nuano website playing on a phone'],
+    nuano: ['Concept to<br>beta in<br>3 months', 'Nuano', 'The Nuano website playing on a phone'],
     size: ['Simplified<br>Size Selection', 'Simplified Size Selection', 'The catering menu and its size picker playing on a phone'] }, K = Object.keys(L);
   const me = location.pathname.split('/').slice(-2)[0], held = () => { try { return parent.risoSeen = parent.risoSeen || {}; } catch (_) { return {}; } };
   const seen = () => { let s = {}; try { s = JSON.parse(localStorage.getItem('riso-seen')) || {}; } catch (_) {} return { ...held(), ...s }; };

@@ -218,6 +218,7 @@ html:not(.cursor) #work .stage,html:not(.cursor) #loop{cursor:pointer;-webkit-ta
 #ld .ch button.au:hover{border-color:#e6d6ec}
 #ld .ch button:focus-visible{outline:2px solid #e6d6ec;outline-offset:3px}
 #ld .ch svg{flex:none;display:block}
+html.direct #ld{display:none}
 #ld:not(.ask) .ch{opacity:0;pointer-events:none}
 #ld.ask .ch{animation:chIn .6s cubic-bezier(.16,1,.3,1) both}
 @keyframes chIn{from{opacity:0;transform:translateY(8px)}}
@@ -393,6 +394,8 @@ html.gl .pos.head{mix-blend-mode:normal}
 <div id="frame"></div>
 <div id="tip" role="status" aria-live="polite"><div class="b"><span class="t"></span></div></div>
 <div id="cur" aria-hidden="true"><i class="ring"></i><i class="dot"></i></div>
+<script>/* a case study link never shows the Welcome screen: set before anything is painted. Same names as STUDY below */
+if(/^#(checkout|nuano|size)$/.test(location.hash)) document.documentElement.classList.add('incase','direct');</script>
 <div id="ld" role="dialog" aria-label="Welcome"><div class="hole"></div><div class="cover" aria-hidden="true"><div class="art"><canvas></canvas></div><div class="grain"></div></div><div class="gate"><div class="lg"><img alt="" src="img/logo-lg.webp?v=patch"></div><div class="ch"><button class="au" type="button" data-a="1"><svg width="18" height="18" viewBox="0 0 18.011 18" fill="none" aria-hidden="true"><path d="M1.5 4.4925C1.10218 4.4925 0.720644 4.65054 0.43934 4.93184C0.158035 5.21314 0 5.59468 0 5.9925L0 12.003C0 12.4008 0.158035 12.7824 0.43934 13.0637C0.720644 13.345 1.10218 13.503 1.5 13.503H3.6L9 18V0L3.6 4.4925H1.5ZM7.5 3.201V14.7968L4.14375 12.0052H1.5V5.99475H4.14375L7.5 3.201Z" fill="currentColor"/>
 <path d="M14.9998 9.00039C14.9996 8.00533 14.6046 7.05101 13.9016 6.34684C13.1985 5.64267 12.2448 5.24618 11.2498 5.24439H10.4998V6.74439H11.2498C11.8475 6.74439 12.4207 6.98184 12.8434 7.4045C13.2661 7.82716 13.5035 8.40041 13.5035 8.99814C13.5035 9.59587 13.2661 10.1691 12.8434 10.5918C12.4207 11.0144 11.8475 11.2519 11.2498 11.2519H10.4998V12.7519H11.2498C12.244 12.7499 13.1969 12.354 13.8997 11.6508C14.6026 10.9477 14.9982 9.9946 14.9998 9.00039V9.00039Z" fill="currentColor"/>
 <path d="M11.2498 2.23822H10.4998V3.73822H11.2498C12.6445 3.73822 13.9822 4.29229 14.9684 5.27855C15.9547 6.2648 16.5088 7.60245 16.5088 8.99722C16.5088 10.392 15.9547 11.7296 14.9684 12.7159C13.9822 13.7021 12.6445 14.2562 11.2498 14.2562H10.4998V15.7562H11.2498C13.043 15.7562 14.7627 15.0439 16.0307 13.7759C17.2987 12.5079 18.011 10.7882 18.011 8.99497C18.011 7.20178 17.2987 5.48203 16.0307 4.21405C14.7627 2.94606 13.043 2.23372 11.2498 2.23372V2.23822Z" fill="currentColor"/></svg>Enter with audio</button><button type="button" data-a="0"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M1.5 4.4925C1.10218 4.4925 0.720644 4.65054 0.43934 4.93184C0.158035 5.21314 0 5.59468 0 5.9925L0 12.003C0 12.4008 0.158035 12.7824 0.43934 13.0637C0.720644 13.345 1.10218 13.503 1.5 13.503H3.6L9 18V0L3.6 4.4925H1.5ZM7.5 3.201V14.7968L4.14375 12.0052H1.5V5.99475H4.14375L7.5 3.201Z" fill="currentColor"/>
@@ -460,7 +463,7 @@ const L={
     work:{
       plants:{x:-208.5,y:180,w:1857,h:560,d:.2,dx:.14},
       back:{x:7,y:18,w:1340,h:893,d:.1},front:{x:59,y:28,w:1340,h:893,d:-.1},
-      heads:[{x:1022,y:187.3,t:['Checkout','conversions','2 min faster'],d:.14},{x:232,y:575.3,t:['Concept to','beta launch','in 3 months'],r:1,d:.06}],
+      heads:[{x:1022,y:187.3,t:['Checkout','conversions','2 min faster'],d:.14},{x:232,y:575.3,t:['Concept to','beta in','3 months'],r:1,d:.06}],
       btns:[{x:1022,y:276,d:.14},{x:331,y:664,d:.06}],
       // 3rd case study (Figma 2275:36289): phone 1 leaves up, Nuano grows into its place, a 3rd phone rises in, sakura blow in
       third:{x:59,y:28,w:1340,h:893,d:.1},
@@ -488,7 +491,7 @@ const L={
       // mobile shows one case study per screen (user, 2026-12-19): text and phone switch sides every step and the next phone peeks in below.
       // checkout-style phones (1, 3, 5) sit top right, Nuano-style phones (2, 4) top left. Bases here are each phone's on-screen spot.
       back:{x:-242,y:-54,w:920,h:613,d:.08},front:{x:-287,y:86,w:920,h:613,d:-.08},
-      heads:[{x:46,y:181,t:['Checkout','conversions','2 min faster'],d:.12},{x:160,y:181,t:['Concept to','beta launch','in 3 months'],r:1,d:.12}],
+      heads:[{x:46,y:181,t:['Checkout','conversions','2 min faster'],d:.12},{x:160,y:181,t:['Concept to','beta in','3 months'],r:1,d:.12}],
       btns:[{x:46,y:254,d:.1,sm:1},{x:277,y:254,d:.1,sm:1}],
       steps:{seg:1.2,hold:.3,botR:[7,329.5],botL:[-7,329.5],peek:.965},
       // zig zag on mobile too (user, 2026-12-18): Nuano/phone 4 sit high on the left, phones 3/5 low on the right, the button under Nuano
@@ -974,7 +977,8 @@ document.addEventListener('click',e=>{ let t=e.target.closest&&e.target.closest(
   if(t.closest('#foot')) return;   // the footer's links just open
   // the logo always goes to the top of the riso homepage, from the case study too (user, 2026-12-22); Portfolio returns to where you were
   if(CASE.el&&t.matches('#nav .logo,#nav a.on')){ if(t.matches('.logo')) CASE.y=0; caseBack(); }
-  else if(t.matches('#nav .logo,#nav a.on')) scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+  // the logo goes to the top, Portfolio to the first case study (user, 2026-12-31: from the hero it did nothing)
+  else if(t.matches('#nav .logo,#nav a.on')) scrollTo({top:t.matches('.logo')?0:work.offsetTop,behavior:reduce?'auto':'smooth'});
   if(t.matches('[data-soon],a.btn[href="#"],.head')){ const n=studyOf('head',t.dataset.n); if(n) location.hash=n; else{ e.preventDefault(); soon(e,t,/^(head|btn)4$/.test(t.dataset.n)); } } });   // the View buttons are plain #checkout, #nuano and #size links
 /* a case study opens in the page at #checkout or #nuano, so the border and the music never reload and Back
    returns to the same spot. The pages are made by scripts/case.py, in case-studies/<name>. The canvas and videos rest while one is open.
@@ -1023,7 +1027,8 @@ window.caseHome=caseBack;   // called straight from the case study's Back patch 
 // fetch a study's first scene while the visitor is looking at its phone, so it opens without a wait
 function casePreload(n){ const S=STUDY[n], d='case-studies/'+n+'/'; if(S.got||(navigator.connection&&navigator.connection.saveData)) return; S.got=1;
   fetch(d+'preload.json').then(r=>r.json()).then(l=>l.forEach(u=>fetch(d+u).catch(()=>{}))).catch(()=>{}); }
-addEventListener('hashchange',()=>{ if(studyNow()) CASE.pushed=true; caseRoute(); });
+addEventListener('hashchange',()=>{ if(!booted&&studyNow()){ location.reload(); return; }   // a case study link pasted while the Welcome screen is up skips it too
+  if(studyNow()) CASE.pushed=true; caseRoute(); });
 addEventListener('message',e=>{ if(!CASE.el||e.source!==CASE.win) return;
   if(e.data==='riso-ready') caseShow(); else if(typeof e.data==='string'&&e.data.startsWith('riso-go:')) caseGo(e.data.slice(8)); else if(e.data==='riso-back') caseBack();
   else if(e.data==='riso-sound')caseMusic();   // the music bars in the case study's own nav
@@ -2472,6 +2477,8 @@ async function entryArt(ld){
 async function boot(){
   const navLogo=nav.querySelector('.logo img'); const ld=document.getElementById('ld');
   history.scrollRestoration='manual'; scrollTo(0,0); sy=0;
+  // a direct case study link (#checkout, #nuano, #size) skips the Welcome screen and opens the study at once, with the sound off; the music bars still turn it on (user, 2026-12-31)
+  if(studyNow()){ ld.remove(); CALM.on=true; start(); return; }
   ld.style.setProperty('--bw',lay.bw+'px');
   if(GLON){ entryArt(ld).catch(()=>{}); let at; const again=()=>{ if(!ld.isConnected){ removeEventListener('resize',again); return; } clearTimeout(at); at=setTimeout(()=>entryArt(ld).catch(()=>{}),300); }; addEventListener('resize',again); }
   let asked=false; try{ asked=sessionStorage.getItem('riso-entered')==='1'; }catch(_){}
@@ -2493,7 +2500,7 @@ async function boot(){
 }
 
 
-if(studyNow()) document.documentElement.classList.add('incase');   // a direct link goes from the entry screen straight to the case study
+if(studyNow()) document.documentElement.classList.add('incase');   // a direct link goes straight to the case study
 boot();
 }
 </script>
